@@ -3128,11 +3128,15 @@ app.post('/api/create-order', async (req, res) => {
         if (!itemId) return res.status(400).json({ error: 'Missing item ID.' });
 
         const cleanId = path.basename(String(itemId)).trim();
-        let actualPrice = 49; // Default fallback
+        let canonicalItemId = cleanId;
+        let actualPrice = 49;
 
-        // Look up the true price on the server
+        // Verify the item actually exists on disk and read its authoritative server-side price
         if (cleanId.toUpperCase().endsWith('.PDF')) {
-            actualPrice = parsePdfMetadata(cleanId).price || 49;
+            const pdfPath = resolveSafeNotePath(cleanId) || resolveSafeDescriptivePath(cleanId);
+            if (!pdfPath) return res.status(404).json({ error: 'Item not found.' });
+            canonicalItemId = path.basename(pdfPath);
+            actualPrice = parsePdfMetadata(canonicalItemId).price || 49;
         } else {
             const quizPath = resolveSafeQuizPath(cleanId);
             if (!quizPath) return res.status(404).json({ error: 'Item not found.' });
@@ -3141,12 +3145,22 @@ app.post('/api/create-order', async (req, res) => {
         }
 
         const order = await razorpay.orders.create({
-            amount: Math.round(actualPrice * 100), // Enforce server-side price
+            amount: Math.round(actualPrice * 100),
             currency: "INR",
             receipt: `rcpt_${Date.now().toString().slice(-8)}`,
-            notes: { itemId: cleanId }
+            notes: {
+                itemId: canonicalItemId,
+                email: authCheck.email
+            }
         });
-        
+
+        // Bind this Razorpay order ID strictly to this student email and item ID on the server
+        await stateStore.set(`rzp:order:${order.id}`, {
+            email: authCheck.email,
+            itemId: canonicalItemId,
+            amount: order.amount
+        }, 60 * 60 * 24);
+
         res.json({ success: true, orderId: order.id, amount: order.amount, keyId: CLEAN_RAZORPAY_KEY_ID });
     } catch (err) {
         console.error('Order creation error:', err);
@@ -3162,25 +3176,72 @@ app.post('/api/verify-payment', async (req, res) => {
         if (!authCheck.valid) return res.status(401).json({ error: authCheck.error });
         syncAuthCookieIfNeeded(req, res, token);
 
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, itemId } = req.body;
-        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !itemId) {
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
             return res.status(400).json({ error: 'Missing payment verification details.' });
         }
 
-        const body = razorpay_order_id + "|" + razorpay_payment_id;
+        const cleanOrderId = String(razorpay_order_id).trim();
+        const body = `${cleanOrderId}|${String(razorpay_payment_id).trim()}`;
         const expectedSignature = crypto
-            .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET || '')
-            .update(body.toString())
+            .createHmac('sha256', CLEAN_RAZORPAY_KEY_SECRET)
+            .update(body)
             .digest('hex');
 
-        if (safeCompareHex(expectedSignature, razorpay_signature)) {
-            const tenYearsSec = 60 * 60 * 24 * 365 * 10;
-            await stateStore.set(`user:purchases:${authCheck.email}:${itemId}`, '1', tenYearsSec);
-            await stateStore.sadd(`user:purchases:${authCheck.email}`, itemId);
-            res.json({ success: true });
-        } else {
-            res.status(400).json({ error: 'Invalid payment signature.' });
+        if (!safeCompareHex(expectedSignature, razorpay_signature)) {
+            return res.status(400).json({ error: 'Invalid payment signature.' });
         }
+
+        // Look up the authoritative (email, itemId) bound to this order on the server — NEVER trust req.body.itemId
+        let orderBinding = null;
+        try {
+            const rawBinding = await stateStore.get(`rzp:order:${cleanOrderId}`);
+            if (rawBinding) {
+                orderBinding = typeof rawBinding === 'string' ? JSON.parse(rawBinding) : rawBinding;
+            }
+        } catch {}
+
+        // Fallback to Razorpay Orders API if Redis cache expired or server restarted mid-checkout
+        if ((!orderBinding || !orderBinding.itemId || !orderBinding.email) && razorpay) {
+            try {
+                const fetchedOrder = await razorpay.orders.fetch(cleanOrderId);
+                if (fetchedOrder && fetchedOrder.notes && fetchedOrder.notes.itemId && fetchedOrder.notes.email) {
+                    orderBinding = {
+                        email: String(fetchedOrder.notes.email).trim().toLowerCase(),
+                        itemId: String(fetchedOrder.notes.itemId).trim(),
+                        amount: fetchedOrder.amount
+                    };
+                }
+            } catch {}
+        }
+
+        if (!orderBinding || !orderBinding.itemId || !orderBinding.email) {
+            return res.status(400).json({ error: 'Order record not found or expired.' });
+        }
+
+        if (orderBinding.email !== authCheck.email) {
+            return res.status(403).json({ error: 'Security Alert: This payment order belongs to a different account.' });
+        }
+
+        const verifiedItemId = orderBinding.itemId;
+        const tenYearsSec = 60 * 60 * 24 * 365 * 10;
+        const claimValue = `${authCheck.email}::${verifiedItemId}`;
+
+        // Single-use redemption lock (prevents replaying one payment across multiple items)
+        const claimed = await stateStore.setNx(`rzp:used:${cleanOrderId}`, claimValue, tenYearsSec);
+        if (!claimed) {
+            const existingClaim = await stateStore.get(`rzp:used:${cleanOrderId}`);
+            if (existingClaim === claimValue) {
+                return res.json({ success: true });
+            }
+            return res.status(409).json({ error: 'This payment order has already been redeemed.' });
+        }
+
+        await stateStore.set(`user:purchases:${authCheck.email}:${verifiedItemId}`, '1', tenYearsSec);
+        await stateStore.sadd(`user:purchases:${authCheck.email}`, verifiedItemId);
+        await stateStore.del(`rzp:order:${cleanOrderId}`);
+
+        res.json({ success: true });
     } catch (err) {
         console.error('Payment verification error:', err);
         res.status(500).json({ error: 'Payment verification failed.' });
