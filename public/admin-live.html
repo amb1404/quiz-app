@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="googlebot" content="noindex, nofollow, noarchive">
     <title>Admin - Live Dashboard</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -161,7 +163,7 @@
             border-color: #60a5fa;
             box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
         }
-        #admin-key { -webkit-text-security: disc; }
+        input::placeholder { color: #64748b; }
         button {
             padding: 6px 12px;
             background: #2563eb;
@@ -657,7 +659,7 @@
                     <span id="otp-display"></span>
                 </div>
                 <div class="room-controls-row">
-                    <input type="text" id="admin-key" name="pp_admin_secret_field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly placeholder="Admin Secret Key" style="width: 190px;">
+                    <input type="password" id="admin-key" autocomplete="current-password" placeholder="Admin Secret Key" style="width: 190px;">
                     <button id="show-create-room-btn" type="button" style="background: #2563eb;">➕ Create Room</button>
                     <div id="create-room-box" style="display: none; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <input type="text" id="quiz-id" placeholder="Room Name (e.g. Physics-X)" style="width: 185px;">
@@ -1237,7 +1239,10 @@
             try {
                 const { adminKey } = getAdminCreds();
                 if (!adminKey) throw new Error("Admin Secret Key missing. Please re-enter it.");
-                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin&adminKey=${encodeURIComponent(adminKey)}`);
+                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin`, {
+                    method: 'GET',
+                    headers: { 'X-Admin-Key': adminKey }
+                });
                 if (!res.ok) {
                     let serverErr = '';
                     try { serverErr = (await res.json())?.error || ''; } catch (e) {}
@@ -2087,10 +2092,7 @@
     }
 
     window.saveAdminPanelState = saveAdminPanelState;
-    document.getElementById('admin-key')?.addEventListener('input', (e) => {
-        if (e && e.isTrusted === false) return;
-        saveAdminPanelState();
-    });
+    document.getElementById('admin-key')?.addEventListener('input', () => saveAdminPanelState());
 
     function getSavedAdminKey() {
         let key = document.getElementById('admin-key')?.value.trim() || '';
@@ -2710,16 +2712,7 @@
         updateCountAndDots();
     })();
 
-    // Unlock #admin-key on user interaction (readonly on load blocks browser password manager autofill)
-    const adminKeyInputEl = document.getElementById('admin-key');
-    if (adminKeyInputEl) {
-        const unlockAdminKeyInput = () => adminKeyInputEl.removeAttribute('readonly');
-        adminKeyInputEl.addEventListener('focus', unlockAdminKeyInput);
-        adminKeyInputEl.addEventListener('pointerdown', unlockAdminKeyInput);
-        adminKeyInputEl.addEventListener('keydown', unlockAdminKeyInput);
-    }
-
-    // --- 3. Require Secret Key on New Visits; Keep Key on Refresh or Active Room in Same Tab ---
+    // --- 3. Allow Saved Key on New Visits; Keep Key on Refresh or Active Room in Same Tab ---
     window.addEventListener('DOMContentLoaded', async () => {
         try {
             const navEntries = (window.performance && window.performance.getEntriesByType)
@@ -2734,14 +2727,7 @@
             const hasActiveRoomInTab = Boolean(savedRoom && savedRoom.quizId);
 
             if (!isPageRefresh && !hasActiveRoomInTab) {
-                // Brand-new visit with no active room in this tab: start blank
                 sessionStorage.removeItem(ADMIN_PANEL_STORAGE_KEY);
-                if (keyEl) {
-                    keyEl.value = '';
-                    setTimeout(() => {
-                        if (document.activeElement !== keyEl) keyEl.value = '';
-                    }, 100);
-                }
                 return;
             }
 

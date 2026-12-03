@@ -5600,7 +5600,7 @@ const { AccessToken } = require('livekit-server-sdk');
 
 app.get('/api/livekit/token', async (req, res) => {
     try {
-        const { quizId, studentName, adminKey } = req.query;
+        const { quizId, studentName } = req.query;
         if (!process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET) {
             return res.status(500).json({ error: "Missing SFU keys." });
         }
@@ -5610,9 +5610,16 @@ app.get('/api/livekit/token', async (req, res) => {
         const isAdmin = rawName.toLowerCase() === 'admin';
 
         if (isAdmin) {
-            if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
+            const clientIp = getClientIp(req);
+            if (isAdminAuthLocked(clientIp)) {
+                return res.status(429).json({ error: "Too many failed admin attempts. Please wait 15 minutes." });
+            }
+            const adminKey = extractAdminKey(req);
+            if (!APPS_SECRET || !adminKey || !safeCompareStrings(adminKey, APPS_SECRET)) {
+                recordAdminAuthFailure(clientIp);
                 return res.status(403).json({ error: "Unauthorized Admin LiveKit token request." });
             }
+            clearAdminAuthFailures(clientIp);
         }
 
         let canStudentPublish = true;
