@@ -607,6 +607,7 @@ if (typeof io !== 'undefined') {
         }
 
         if (data.status === 'ended') {
+            if (!testActive) return;
             testActive = false;
             sessionStorage.removeItem('live_student_session');
             if (document.fullscreenElement && document.exitFullscreen) {
@@ -1248,7 +1249,7 @@ function renderQuestion(data) {
 }
 
 function renderLiveMockResults(scorecard, breakdown) {
-    const percentage = ((scorecard.correct / scorecard.total) * 100).toFixed(1);
+    const percentage = scorecard.total > 0 ? ((scorecard.correct / scorecard.total) * 100).toFixed(1) : '0.0';
     
     // Fallback escaper
     const esc = str => {

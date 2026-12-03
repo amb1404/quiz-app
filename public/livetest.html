@@ -665,6 +665,9 @@
             await room.connect('wss://pioneers-prep-efmg740j.livekit.cloud:443', token, {
                 autoSubscribe: false
             });
+            const pipBox = document.getElementById('student-pip-box');
+            if (pipBox) pipBox.style.display = 'flex';
+            document.body.classList.add('rtc-stream-active');
             reattachAllAdminFeeds();
         } catch (err) {
             console.error("LiveKit connection failed:", err);
@@ -774,6 +777,17 @@
         if (pipBox) pipBox.style.display = 'none'; // Hide instead of .remove() so rejoin works seamlessly
         document.body.classList.remove('rtc-stream-active', 'rtc-presentation-active', 'rtc-both-active');
     };
+
+    // Release student mic & disconnect LiveKit immediately on refresh/tab close so Admin's green dot clears instantly
+    function releaseStudentLiveKitOnUnload() {
+        if (studentMicTrack) { try { studentMicTrack.onended = null; studentMicTrack.stop(); } catch (e) {} studentMicTrack = null; }
+        if (studentMicStream) { try { studentMicStream.getTracks().forEach(t => t.stop()); } catch (e) {} studentMicStream = null; }
+        if (room && room.state !== 'disconnected') {
+            try { room.disconnect(); } catch (e) {}
+        }
+    }
+    window.addEventListener('pagehide', releaseStudentLiveKitOnUnload);
+    window.addEventListener('beforeunload', releaseStudentLiveKitOnUnload);
 
     let isMicToggling = false;
     document.getElementById('btn-student-call').addEventListener('click', async (e) => {

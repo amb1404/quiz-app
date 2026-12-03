@@ -129,6 +129,9 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
             activeQuizFile = data.activeQuizFile || "";
             totalQuestions = data.totalQuestions || 0;
             currentIndex = data.currentIndex || 0;
+            activeQuizFile2 = (data.screen2 && data.screen2.activeQuizFile) || "";
+            totalQuestions2 = (data.screen2 && Number(data.screen2.totalQuestions)) || 0;
+            currentIndex2 = (data.screen2 && Number(data.screen2.currentIndex)) || 0;
 
             document.title = `Admin - ${data.roomName}`;
             document.getElementById('quiz-id').value = quizId;
@@ -152,7 +155,7 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
             startBtn.style.opacity = '0.7';
             startBtn.style.cursor = 'not-allowed';
 
-            await populateAdminQuizDropdown(activeQuizFile);
+            await populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
             updateQuestionControlsUI();
             startDashboardSync();
             if (typeof window.ensureAdminLiveKitConnected === 'function') {
@@ -276,6 +279,9 @@ document.getElementById('start-btn').addEventListener('click', async () => {
             activeQuizFile = data.activeQuizFile || "";
             totalQuestions = data.totalQuestions || 0;
             currentIndex = data.currentIndex || 0;
+            activeQuizFile2 = (data.screen2 && data.screen2.activeQuizFile) || "";
+            totalQuestions2 = (data.screen2 && Number(data.screen2.totalQuestions)) || 0;
+            currentIndex2 = (data.screen2 && Number(data.screen2.currentIndex)) || 0;
 
             document.title = `Admin - ${data.roomName}`;
             document.getElementById('otp-display').innerText = `🟢 Active Room: ${data.roomName}`;
@@ -295,7 +301,7 @@ document.getElementById('start-btn').addEventListener('click', async () => {
             startBtn.style.opacity = '0.7';
             startBtn.style.cursor = 'not-allowed';
 
-            await populateAdminQuizDropdown(activeQuizFile);
+            await populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
             updateQuestionControlsUI();
             startDashboardSync();
             if (typeof window.ensureAdminLiveKitConnected === 'function') {

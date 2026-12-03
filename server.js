@@ -4828,11 +4828,17 @@ app.post('/api/live/admin/select-quiz', async (req, res) => {
 
         const nextRawFile = String(questionFile || '').trim();
         const prevActiveFile = String(targetSlot.activeQuizFile || '').trim();
+        const nextCompareId = nextRawFile.toLowerCase().endsWith('.pdf')
+            ? nextRawFile
+            : (nextRawFile ? path.basename(nextRawFile).trim().replace(/\.json$/i, '') : '');
+        const isSwitchingFile = prevActiveFile !== nextCompareId;
+        const ansField = screenNum === 2 ? 'answers2' : 'answers';
+
         if (
             prevActiveFile &&
             !prevActiveFile.toLowerCase().endsWith('.pdf') &&
             targetSlot.activeQuizType !== 'pdf' &&
-            prevActiveFile !== nextRawFile.replace(/\.json$/i, '')
+            isSwitchingFile
         ) {
             await archiveLiveRoomReports(cleanId, state, { onlyIfAnswersExist: true, screen: screenNum });
         }
@@ -4844,6 +4850,14 @@ app.post('/api/live/admin/select-quiz', async (req, res) => {
             targetSlot.totalQuestions = 0;
             targetSlot.title = state.roomName || cleanId;
             await stateStore.set(`live:state:${cleanId}`, state, 60 * 60 * 8);
+            if (isSwitchingFile) {
+                await updateBoardSecurely(cleanId, (board) => {
+                    Object.keys(board).forEach(student => {
+                        if (board[student]) board[student][ansField] = {};
+                    });
+                    return board;
+                });
+            }
             await emitRoomStateToAll(cleanId);
             await emitAdminBoard(cleanId);
             return res.json({ success: true, screen: screenNum, activeQuizFile: '', totalQuestions: 0, currentIndex: 0 });
@@ -4892,6 +4906,15 @@ app.post('/api/live/admin/select-quiz', async (req, res) => {
         targetSlot.totalQuestions = content.questions.length;
         targetSlot.title = `${state.roomName || cleanId} — ${content.title || cleanQuizFile}`;
         targetSlot.questionStartTime = Date.now();
+
+        if (isSwitchingFile) {
+            await updateBoardSecurely(cleanId, (board) => {
+                Object.keys(board).forEach(student => {
+                    if (board[student]) board[student][ansField] = {};
+                });
+                return board;
+            });
+        }
 
         await stateStore.set(`live:state:${cleanId}`, state, 60 * 60 * 8);
         await emitRoomStateToAll(cleanId);
