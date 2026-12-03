@@ -445,6 +445,9 @@ const fsCache = {
 // ============================================================================
 function verifyJsonComplexity(req, res, buf) {
     if (!buf || buf.length === 0) return;
+    if (req.path === '/api/razorpay-webhook') {
+        req.rawBody = Buffer.from(buf);
+    }
     let depth = 0;
     let maxDepth = 0;
     let inString = false;
@@ -2912,7 +2915,6 @@ function extractInvisibleWatermarkBits(leakedText) {
 
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
     // 0. Never allow secrets or admin keys in URL query parameters
@@ -3006,12 +3008,12 @@ function requireAdminAuth(req, res, next) {
         return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
     }
     clearAdminAuthFailures(clientIp);
-    if (req.body && typeof req.body === 'object') {
-        delete req.body.adminKey;
-    }
     res.setHeader('Cache-Control', 'no-store');
     next();
 }
+
+// Protect every admin HTTP endpoint with IP brute-force lockout + Cache-Control: no-store
+app.use(['/api/admin', '/api/live/admin', '/api/live/rtc/admin'], requireAdminAuth);
 
 function validateRoomId(raw) {
     if (typeof raw !== 'string') return null;
@@ -3185,15 +3187,17 @@ app.post('/api/verify-payment', async (req, res) => {
     }
 });
 // Server-Side Webhook to catch dropped connections during payment
-app.post('/api/razorpay-webhook', express.json({ type: 'application/json' }), async (req, res) => {
+app.post('/api/razorpay-webhook', async (req, res) => {
     try {
-        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-        if (webhookSecret) {
-            const signature = req.get('X-Razorpay-Signature');
-            const expectedSig = crypto.createHmac('sha256', webhookSecret).update(JSON.stringify(req.body)).digest('hex');
-            if (!safeCompareHex(signature, expectedSig)) {
-                return res.status(400).json({ error: 'Invalid webhook signature' });
-            }
+        const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+        if (!webhookSecret) {
+            return res.status(503).json({ error: 'Webhook verification not configured.' });
+        }
+        const signature = req.get('X-Razorpay-Signature') || '';
+        const rawPayload = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
+        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(rawPayload).digest('hex');
+        if (!safeCompareHex(signature, expectedSig)) {
+            return res.status(400).json({ error: 'Invalid webhook signature' });
         }
 
         const event = req.body.event;
@@ -3878,12 +3882,7 @@ app.post('/api/auth/mail-app/send', async (req, res) => {
             })
         });
 
-        res.json({
-            success: true,
-            hasExistingProfile: Boolean(existingProfile && existingProfile.firstName && existingProfile.firstName !== 'STUDENT'),
-            firstName: existingProfile ? existingProfile.firstName : '',
-            lastName: existingProfile ? existingProfile.lastName : ''
-        });
+        res.json({ success: true });
     } catch (err) {
         res.status(500).json({ success: false, error: 'Could not send verification email.' });
     }
@@ -4019,9 +4018,18 @@ app.post('/api/auth/mail-app/verify', async (req, res) => {
 
         const savedCode = await stateStore.get(`mailauth:otp:${cleanEmail}`);
         if (!savedCode || !safeCompareStrings(String(savedCode), code)) {
+            const failKey = `mailauth:fails:${cleanEmail}`;
+            const failCount = Number(await stateStore.get(failKey) || 0) + 1;
+            if (failCount >= 5) {
+                await stateStore.del(`mailauth:otp:${cleanEmail}`);
+                await stateStore.del(failKey);
+                return res.status(401).json({ success: false, error: 'Too many wrong codes. Please request a new OTP.' });
+            }
+            await stateStore.set(failKey, String(failCount), 600);
             return res.status(401).json({ success: false, error: 'Invalid or expired code. Please check your Gmail / Mail app.' });
         }
         await stateStore.del(`mailauth:otp:${cleanEmail}`);
+        await stateStore.del(`mailauth:fails:${cleanEmail}`);
 
         const existingProfile = await getRegisteredStudentProfile(cleanEmail);
         const finalFirstName = inputFirst || (existingProfile ? existingProfile.firstName : cleanEmail.split('@')[0].toUpperCase());
@@ -6536,7 +6544,7 @@ setInterval(() => {
 const server = http.createServer(app);
 const { Server } = require("socket.io");
 const io = new Server(server, {
-    cors: { origin: "*" },
+    cors: { origin: [SITE_URL, 'https://www.pioneersprep.in'] },
     pingInterval: 4000,
     pingTimeout: 4000
 });
@@ -6744,9 +6752,22 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("join-admin-room", async ({ quizId, adminKey }) => {
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) return;
-        const cleanId = path.basename(String(quizId || '')).trim();
+    socket.on("join-admin-room", async ({ quizId, adminKey } = {}) => {
+        const sockIp = String(
+            socket.handshake.headers['cf-connecting-ip'] ||
+            (socket.handshake.headers['x-forwarded-for'] || '').split(',')[0] ||
+            socket.handshake.address ||
+            'unknown'
+        ).trim().slice(0, 64);
+
+        if (isAdminAuthLocked(sockIp)) return;
+        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
+            recordAdminAuthFailure(sockIp);
+            return;
+        }
+        clearAdminAuthFailures(sockIp);
+
+        const cleanId = validateRoomId(quizId);
         if (!cleanId) return;
         for (const r of socket.rooms) {
             if (r.startsWith('admin-') && r !== `admin-${cleanId}`) socket.leave(r);

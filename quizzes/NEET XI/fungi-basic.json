@@ -1,0 +1,716 @@
+{
+  "title": "Biological Classification: Kingdom Fungi - Basic NEET Set",
+  "category": "neet",
+  "classLevel": "xi",
+  "subject": "Biology",
+  "unit": "Unit I: Diversity in the Living World",
+  "chapter": "Biological Classification",
+  "topic": "Kingdom Fungi - Basic",
+  "duration": 3000,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "question": "Kingdom Fungi constitutes a unique kingdom of organisms that are exclusively:",
+      "marks": 1,
+      "options": [
+        "Chemoautotrophic",
+        "Prokaryotic",
+        "Photoautotrophic",
+        "Heterotrophic"
+      ],
+      "answer": 3,
+      "explanation": "Fungi are eukaryotic, achlorophyllous organisms that cannot synthesize their own food and are strictly heterotrophic in nutrition."
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "question": "Why do we keep food items inside a refrigerator to prevent spoilage?",
+      "marks": 1,
+      "options": [
+        "To prevent food from going bad due to bacterial or fungal infections",
+        "To destroy the chitin present in food grains",
+        "To convert fungal saprophytes into autotrophs",
+        "To promote the rapid growth of edible fungi"
+      ],
+      "answer": 0,
+      "explanation": "Fungi prefer to grow in warm and humid places. Keeping food in a refrigerator lowers the temperature and inhibits bacterial and fungal growth."
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "question": "Which of the following is an exception to the filamentous body organization of Kingdom Fungi because it is unicellular?",
+      "marks": 1,
+      "options": [
+        "Yeast (Saccharomyces)",
+        "Penicillium",
+        "Rhizopus",
+        "Agaricus"
+      ],
+      "answer": 0,
+      "explanation": "With the exception of yeasts, which are unicellular, fungi are filamentous and consist of long, slender thread-like structures called hyphae."
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "question": "The long, slender thread-like structures that make up the body of a filamentous fungus are called:",
+      "marks": 1,
+      "options": [
+        "Trichomes",
+        "Cilia",
+        "Hyphae",
+        "Rhizoids"
+      ],
+      "answer": 2,
+      "explanation": "The body of filamentous fungi consists of long, slender thread-like structures called hyphae, and the network of hyphae is known as mycelium."
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "question": "A network of interconnected fungal hyphae is collectively termed:",
+      "marks": 1,
+      "options": [
+        "Protonema",
+        "Plasmodium",
+        "Thallus",
+        "Mycelium"
+      ],
+      "answer": 3,
+      "explanation": "Hyphae branch and intertwine to form a tangled network called the mycelium."
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "question": "Continuous tubular hyphae filled with multinucleated cytoplasm without cross-walls are called:",
+      "marks": 1,
+      "options": [
+        "Dikaryotic hyphae",
+        "Septate hyphae",
+        "Coenocytic hyphae",
+        "Ascogenous hyphae"
+      ],
+      "answer": 2,
+      "explanation": "Some hyphae are continuous tubes filled with multinucleated cytoplasm; these are called coenocytic hyphae (characteristic of Phycomycetes)."
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "question": "The cell walls of fungi are primarily composed of:",
+      "marks": 1,
+      "options": [
+        "Silica and algin",
+        "Peptidoglycan and muramic acid",
+        "Chitin and polysaccharides",
+        "Cellulose and pectin"
+      ],
+      "answer": 2,
+      "explanation": "Unlike plant cell walls (made of cellulose) and bacterial cell walls (made of peptidoglycan), fungal cell walls are composed of chitin and polysaccharides."
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "question": "Fungi that absorb soluble organic matter from dead substrates are called:",
+      "marks": 1,
+      "options": [
+        "Saprophytes",
+        "Holozoic organisms",
+        "Obligate parasites",
+        "Photoautotrophs"
+      ],
+      "answer": 0,
+      "explanation": "Most fungi are heterotrophic and absorb soluble organic matter from dead and decaying substrates, hence they are called saprophytes."
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "question": "The mutually beneficial symbiotic association between fungi and algae is known as:",
+      "marks": 1,
+      "options": [
+        "Mycorrhiza",
+        "Lichen",
+        "Bacteriophage",
+        "Protocooperation"
+      ],
+      "answer": 1,
+      "explanation": "Fungi live as symbionts in association with algae to form lichens, where the fungal partner (mycobiont) absorbs water/minerals and the algal partner (phycobiont) prepares food."
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "question": "Mycorrhiza represents a symbiotic association between fungi and:",
+      "marks": 1,
+      "options": [
+        "Intestines of ruminants",
+        "Cyanobacteria in water",
+        "Roots of higher plants",
+        "Leaves of bryophytes"
+      ],
+      "answer": 2,
+      "explanation": "Fungi form symbiotic associations with the roots of higher plants (such as Pinus), known as mycorrhiza."
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "question": "The white spots commonly seen on mustard leaves are caused by which parasitic fungus?",
+      "marks": 1,
+      "options": [
+        "Trichoderma",
+        "Albugo",
+        "Ustilago",
+        "Neurospora"
+      ],
+      "answer": 1,
+      "explanation": "Albugo is a parasitic fungus belonging to Phycomycetes that causes white rust (white spots) on mustard leaves."
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "question": "Which fungus is a well-known source of the antibiotic penicillin?",
+      "marks": 1,
+      "options": [
+        "Mucor",
+        "Aspergillus",
+        "Penicillium",
+        "Claviceps"
+      ],
+      "answer": 2,
+      "explanation": "Penicillium (specifically Penicillium notatum / P. chrysogenum) belongs to Ascomycetes and is the source of the antibiotic penicillin."
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "question": "Which of the following are the three common means of vegetative reproduction in fungi?",
+      "marks": 1,
+      "options": [
+        "Fragmentation, fission, and budding",
+        "Plasmogamy, karyogamy, and meiosis",
+        "Zoospores, conidia, and aplanospores",
+        "Oospores, ascospores, and basidiospores"
+      ],
+      "answer": 0,
+      "explanation": "In fungi, vegetative reproduction takes place by fragmentation, fission, and budding."
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "question": "Which of the following is strictly an asexual spore in fungi?",
+      "marks": 1,
+      "options": [
+        "Oospore",
+        "Basidiospore",
+        "Ascospore",
+        "Conidia"
+      ],
+      "answer": 3,
+      "explanation": "Asexual reproduction in fungi occurs by spores called conidia, sporangiospores, or zoospores. Oospores, ascospores, and basidiospores are sexual spores."
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "question": "Which of the following groups consists exclusively of sexual spores produced by fungi?",
+      "marks": 1,
+      "options": [
+        "Zoospores, basidiospores, and chlamydospores",
+        "Sporangiospores, conidia, and oospores",
+        "Conidia, zoospores, and aplanospores",
+        "Oospores, ascospores, and basidiospores"
+      ],
+      "answer": 3,
+      "explanation": "Sexual reproduction in fungi is carried out by oospores, ascospores, and basidiospores, which are produced in distinct structures called fruiting bodies."
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "question": "Identify the correct chronological sequence of the three steps in the sexual cycle of fungi:",
+      "marks": 1,
+      "options": [
+        "Plasmogamy -> Karyogamy -> Meiosis in zygote",
+        "Karyogamy -> Plasmogamy -> Meiosis in zygote",
+        "Meiosis -> Plasmogamy -> Karyogamy",
+        "Plasmogamy -> Meiosis -> Karyogamy"
+      ],
+      "answer": 0,
+      "explanation": "The fungal sexual cycle consists of: (1) Plasmogamy (fusion of protoplasm), (2) Karyogamy (fusion of two nuclei), and (3) Meiosis in the zygote resulting in haploid spores."
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "question": "The fusion of protoplasm between two motile or non-motile gametes in fungi is called:",
+      "marks": 1,
+      "options": [
+        "Plasmogamy",
+        "Karyogamy",
+        "Syngamy",
+        "Parthenogenesis"
+      ],
+      "answer": 0,
+      "explanation": "Plasmogamy is the first step of the fungal sexual cycle, involving the fusion of protoplasm between two compatible gametes."
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "question": "What does the term 'Karyogamy' specifically refer to in the fungal sexual cycle?",
+      "marks": 1,
+      "options": [
+        "Fusion of two cell walls",
+        "Formation of an asexual sporangium",
+        "Division of a diploid zygote into haploid spores",
+        "Fusion of two nuclei"
+      ],
+      "answer": 3,
+      "explanation": "Karyogamy is the fusion of two haploid nuclei to form a diploid (2n) nucleus."
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "question": "In which two fungal classes does an intervening dikaryotic stage (n + n, two nuclei per cell) occur between plasmogamy and karyogamy?",
+      "marks": 1,
+      "options": [
+        "Basidiomycetes and Deuteromycetes",
+        "Phycomycetes and Ascomycetes",
+        "Ascomycetes and Basidiomycetes",
+        "Phycomycetes and Deuteromycetes"
+      ],
+      "answer": 2,
+      "explanation": "In Ascomycetes and Basidiomycetes, plasmogamy is not immediately followed by karyogamy, creating an intervening dikaryotic condition (n + n) called the dikaryophase."
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "question": "In fungi, meiosis takes place inside the zygote to produce:",
+      "marks": 1,
+      "options": [
+        "Triploid endospores",
+        "Haploid spores",
+        "Diploid gametes",
+        "Coenocytic hyphae"
+      ],
+      "answer": 1,
+      "explanation": "Fungi exhibit zygotic meiosis: the diploid zygote undergoes meiosis inside fruiting bodies to generate haploid (n) spores."
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "question": "The division of Kingdom Fungi into various classes is primarily based on:",
+      "marks": 1,
+      "options": [
+        "Type of chlorophyll pigment and stored food material",
+        "Shape of the cell wall and presence of flagella in somatic hyphae",
+        "Morphology of the mycelium, mode of spore formation, and fruiting bodies",
+        "Mode of nutrition and geographical distribution"
+      ],
+      "answer": 2,
+      "explanation": "According to NCERT, the morphology of the mycelium, mode of spore formation, and fruiting bodies form the basis for dividing Kingdom Fungi into Phycomycetes, Ascomycetes, Basidiomycetes, and Deuteromycetes."
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "question": "Yeast (Saccharomyces) is widely used commercially in the food and beverage industry for making:",
+      "marks": 1,
+      "options": [
+        "Bread and beer",
+        "Curd and cheese",
+        "Antibiotics and vaccines",
+        "Biofertilizers for paddy fields"
+      ],
+      "answer": 0,
+      "explanation": "Unicellular yeast (Saccharomyces cerevisiae) performs anaerobic fermentation and is used to make bread and beer."
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "question": "Members of Phycomycetes are typically found in:",
+      "marks": 1,
+      "options": [
+        "Aquatic habitats, decaying wood in moist and damp places, or as obligate parasites on plants",
+        "Dry desert sands exclusively",
+        "Deep marine hydrothermal vents only",
+        "Extreme hot sulphur springs above 100°C"
+      ],
+      "answer": 0,
+      "explanation": "Phycomycetes occur in aquatic habitats and on decaying wood in moist and damp places, or as obligate parasites on plants (e.g., Albugo)."
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "question": "What type of mycelium is characteristic of class Phycomycetes?",
+      "marks": 1,
+      "options": [
+        "Aseptate and coenocytic",
+        "Branched and septate",
+        "Septate and dikaryotic",
+        "Unicellular and non-mycelial"
+      ],
+      "answer": 0,
+      "explanation": "In Phycomycetes, the mycelium is aseptate (lacking cross-walls) and coenocytic (multinucleate)."
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "question": "In Phycomycetes, asexual reproduction takes place by motile _____ or by non-motile _____:",
+      "marks": 1,
+      "options": [
+        "Ascospores; zoospores",
+        "Zoospores; aplanospores",
+        "Conidia; basidiospores",
+        "Aplanospores; conidia"
+      ],
+      "answer": 1,
+      "explanation": "In Phycomycetes, asexual reproduction occurs via motile zoospores or non-motile aplanospores, both produced endogenously inside a sporangium."
+    },
+    {
+      "id": "Q26",
+      "type": "mcq",
+      "question": "Where are zoospores and aplanospores produced in Phycomycetes?",
+      "marks": 1,
+      "options": [
+        "Exogenously on a basidium",
+        "Endogenously inside a sporangium",
+        "Exogenously on conidiophores",
+        "Endogenously inside an ascus"
+      ],
+      "answer": 1,
+      "explanation": "Both zoospores and aplanospores in Phycomycetes are produced endogenously (internally) inside a sac-like structure called a sporangium."
+    },
+    {
+      "id": "Q27",
+      "type": "mcq",
+      "question": "In Phycomycetes, a zygospore is formed by the fusion of two gametes. If the fusing gametes are morphologically similar, they are termed:",
+      "marks": 1,
+      "options": [
+        "Oogamous",
+        "Anisogamous",
+        "Heterogamous",
+        "Isogamous"
+      ],
+      "answer": 3,
+      "explanation": "When two fusing gametes are similar in morphology, the sexual fusion is called isogamous; when dissimilar, it is anisogamous or oogamous."
+    },
+    {
+      "id": "Q28",
+      "type": "mcq",
+      "question": "Which fungus belonging to Phycomycetes is commonly known as the 'bread mould'?",
+      "marks": 1,
+      "options": [
+        "Aspergillus",
+        "Rhizopus",
+        "Puccinia",
+        "Alternaria"
+      ],
+      "answer": 1,
+      "explanation": "Rhizopus is commonly called the bread mould and belongs to the class Phycomycetes."
+    },
+    {
+      "id": "Q29",
+      "type": "mcq",
+      "question": "Which of the following sets contains examples belonging exclusively to Phycomycetes?",
+      "marks": 1,
+      "options": [
+        "Mucor, Rhizopus, and Albugo",
+        "Aspergillus, Claviceps, and Neurospora",
+        "Alternaria, Colletotrichum, and Trichoderma",
+        "Agaricus, Ustilago, and Puccinia"
+      ],
+      "answer": 0,
+      "explanation": "Mucor, Rhizopus (bread mould), and Albugo (parasitic fungus on mustard) are the three standard NCERT examples of Phycomycetes."
+    },
+    {
+      "id": "Q30",
+      "type": "mcq",
+      "question": "Members of the class Ascomycetes are commonly known as:",
+      "marks": 1,
+      "options": [
+        "Sac-fungi",
+        "Club-fungi",
+        "Imperfect fungi",
+        "Algal fungi"
+      ],
+      "answer": 0,
+      "explanation": "Ascomycetes are commonly called sac-fungi because their sexual spores (ascospores) are formed inside sac-like structures called asci."
+    },
+    {
+      "id": "Q31",
+      "type": "mcq",
+      "question": "Fungi belonging to Ascomycetes that specifically grow on animal dung are termed:",
+      "marks": 1,
+      "options": [
+        "Halophilous",
+        "Coprophilous",
+        "Thermophilous",
+        "Epiphytic"
+      ],
+      "answer": 1,
+      "explanation": "Ascomycetes are saprophytic, decomposers, parasitic, or coprophilous (growing on dung)."
+    },
+    {
+      "id": "Q32",
+      "type": "mcq",
+      "question": "How is the mycelium of Ascomycetes structurally characterized?",
+      "marks": 1,
+      "options": [
+        "Branched and septate",
+        "Motile with flagella",
+        "Unbranched and aseptate",
+        "Coenocytic without septa"
+      ],
+      "answer": 0,
+      "explanation": "The mycelium of Ascomycetes (as well as Basidiomycetes and Deuteromycetes) is branched and septate."
+    },
+    {
+      "id": "Q33",
+      "type": "mcq",
+      "question": "In Ascomycetes, asexual spores called conidia are produced:",
+      "marks": 1,
+      "options": [
+        "Exogenously on club-shaped basidia",
+        "Endogenously inside sac-like asci",
+        "Endogenously inside a sporangium",
+        "Exogenously on special mycelium called conidiophores"
+      ],
+      "answer": 3,
+      "explanation": "In Ascomycetes, asexual conidia are produced exogenously on specialized stalks called conidiophores; on germination, conidia produce new mycelium."
+    },
+    {
+      "id": "Q34",
+      "type": "mcq",
+      "question": "In Ascomycetes, sexual spores called ascospores are produced:",
+      "marks": 1,
+      "options": [
+        "Endogenously in sporangia without fruiting bodies",
+        "Exogenously on conidiophores",
+        "Endogenously in sac-like asci arranged in fruiting bodies called ascocarps",
+        "Exogenously on basidia inside basidiocarps"
+      ],
+      "answer": 2,
+      "explanation": "Ascospores are sexual spores produced endogenously inside sac-like asci (singular: ascus), which are arranged in various types of fruiting bodies called ascocarps."
+    },
+    {
+      "id": "Q35",
+      "type": "mcq",
+      "question": "Which fungus belonging to Ascomycetes is extensively used in biochemical and genetic work?",
+      "marks": 1,
+      "options": [
+        "Rhizopus",
+        "Ustilago",
+        "Neurospora",
+        "Colletotrichum"
+      ],
+      "answer": 2,
+      "explanation": "Neurospora (often called the 'Drosophila of the plant kingdom') is an ascomycete extensively used in biochemical and genetic research."
+    },
+    {
+      "id": "Q36",
+      "type": "mcq",
+      "question": "Which of the following members of Ascomycetes are edible and considered culinary delicacies?",
+      "marks": 1,
+      "options": [
+        "Puccinia and Ustilago",
+        "Morels and truffles",
+        "Claviceps and Aspergillus",
+        "Albugo and Mucor"
+      ],
+      "answer": 1,
+      "explanation": "Many members of Ascomycetes like morels and truffles are edible and are considered delicacies."
+    },
+    {
+      "id": "Q37",
+      "type": "mcq",
+      "question": "Which of the following combinations lists examples belonging exclusively to Ascomycetes?",
+      "marks": 1,
+      "options": [
+        "Aspergillus, Claviceps, and Neurospora",
+        "Trichoderma, Alternaria, and Colletotrichum",
+        "Agaricus, Puccinia, and Ustilago",
+        "Mucor, Albugo, and Rhizopus"
+      ],
+      "answer": 0,
+      "explanation": "Aspergillus, Claviceps, Neurospora, Penicillium, Saccharomyces (yeast), morels, and truffles are members of Ascomycetes."
+    },
+    {
+      "id": "Q38",
+      "type": "mcq",
+      "question": "Mushrooms, bracket fungi, and puffballs are commonly known forms belonging to which fungal class?",
+      "marks": 1,
+      "options": [
+        "Ascomycetes",
+        "Basidiomycetes",
+        "Deuteromycetes",
+        "Phycomycetes"
+      ],
+      "answer": 1,
+      "explanation": "Commonly known forms of Basidiomycetes include mushrooms, bracket fungi, and puffballs."
+    },
+    {
+      "id": "Q39",
+      "type": "mcq",
+      "question": "In Basidiomycetes, what is the status of asexual spores and vegetative reproduction?",
+      "marks": 1,
+      "options": [
+        "Conidia are produced abundantly on conidiophores.",
+        "Motile zoospores are the primary mode of reproduction.",
+        "Neither asexual spores nor vegetative reproduction occurs.",
+        "Asexual spores are generally not found, but vegetative reproduction by fragmentation is common."
+      ],
+      "answer": 3,
+      "explanation": "In Basidiomycetes, asexual spores are generally not found, whereas vegetative reproduction by fragmentation is very common."
+    },
+    {
+      "id": "Q40",
+      "type": "mcq",
+      "question": "Sex organs are absent in Basidiomycetes. How is plasmogamy brought about in this class?",
+      "marks": 1,
+      "options": [
+        "By fusion of motile flagellated zoospores",
+        "By transfer of nuclei through a pollen tube",
+        "By direct fusion of two conidia",
+        "By fusion of two vegetative or somatic cells of different strains or genotypes"
+      ],
+      "answer": 3,
+      "explanation": "Although distinct sex organs are absent in Basidiomycetes, plasmogamy occurs through the fusion of two vegetative (somatic) cells belonging to different strains or genotypes, forming a dikaryotic structure."
+    },
+    {
+      "id": "Q41",
+      "type": "mcq",
+      "question": "In Basidiomycetes, where do karyogamy and meiosis occur, and how many basidiospores are produced?",
+      "marks": 1,
+      "options": [
+        "Inside the conidiophore, producing two conidia exogenously",
+        "Inside the sporangium, producing numerous zoospores endogenously",
+        "Inside the basidium, producing four basidiospores exogenously",
+        "Inside the ascus, producing eight ascospores endogenously"
+      ],
+      "answer": 2,
+      "explanation": "Karyogamy and meiosis take place in the basidium, producing four haploid basidiospores exogenously on the basidium."
+    },
+    {
+      "id": "Q42",
+      "type": "mcq",
+      "question": "The fruiting bodies in which basidia are arranged in Basidiomycetes are called:",
+      "marks": 1,
+      "options": [
+        "Basidiocarps",
+        "Ascocarps",
+        "Conidiophores",
+        "Sporangiophores"
+      ],
+      "answer": 0,
+      "explanation": "The basidia in Basidiomycetes are arranged in fruiting bodies known as basidiocarps."
+    },
+    {
+      "id": "Q43",
+      "type": "mcq",
+      "question": "Wheat rust disease is caused by which parasitic fungus belonging to Basidiomycetes?",
+      "marks": 1,
+      "options": [
+        "Claviceps",
+        "Alternaria",
+        "Puccinia",
+        "Albugo"
+      ],
+      "answer": 2,
+      "explanation": "Puccinia (rust fungus) is a basidiomycete that causes wheat rust in living plant bodies."
+    },
+    {
+      "id": "Q44",
+      "type": "mcq",
+      "question": "Match the common names correctly with their Basidiomycetes genera: Mushroom, Smut fungus, and Rust fungus are respectively:",
+      "marks": 1,
+      "options": [
+        "Ustilago, Agaricus, and Puccinia",
+        "Agaricus, Ustilago, and Puccinia",
+        "Puccinia, Agaricus, and Ustilago",
+        "Agaricus, Puccinia, and Ustilago"
+      ],
+      "answer": 1,
+      "explanation": "In Basidiomycetes, Agaricus is the common edible mushroom, Ustilago is the smut fungus, and Puccinia is the rust fungus."
+    },
+    {
+      "id": "Q45",
+      "type": "mcq",
+      "question": "Why are members of class Deuteromycetes commonly known as 'imperfect fungi'?",
+      "marks": 1,
+      "options": [
+        "Because their mycelium is completely aseptate and unbranched",
+        "Because only the asexual or vegetative phases of these fungi are known",
+        "Because they are incapable of decomposing organic matter",
+        "Because they lack a chitinous cell wall"
+      ],
+      "answer": 1,
+      "explanation": "Deuteromycetes are called imperfect fungi because only their asexual or vegetative phases have been discovered; their sexual (perfect) stages are unknown."
+    },
+    {
+      "id": "Q46",
+      "type": "mcq",
+      "question": "What happens taxonomically when the sexual (perfect) form of a fungus initially placed in Deuteromycetes is discovered?",
+      "marks": 1,
+      "options": [
+        "It is retained in Deuteromycetes as a separate sub-class",
+        "It is reclassified into Kingdom Protista",
+        "It is moved into its rightful class, often Ascomycetes or Basidiomycetes",
+        "It is permanently moved into Phycomycetes"
+      ],
+      "answer": 2,
+      "explanation": "Once the sexual stages of members of Deuteromycetes are discovered, they are moved into the classes they rightly belong to—most often Ascomycetes or Basidiomycetes."
+    },
+    {
+      "id": "Q47",
+      "type": "mcq",
+      "question": "Deuteromycetes reproduce exclusively by asexual spores known as:",
+      "marks": 1,
+      "options": [
+        "Basidiospores",
+        "Oospores",
+        "Conidia",
+        "Zoospores"
+      ],
+      "answer": 2,
+      "explanation": "Deuteromycetes reproduce only by asexual spores known as conidia, and their mycelium is septate and branched."
+    },
+    {
+      "id": "Q48",
+      "type": "mcq",
+      "question": "What is the major ecological role played by a large number of fungi belonging to Deuteromycetes?",
+      "marks": 1,
+      "options": [
+        "They fix atmospheric nitrogen directly in legume root nodules",
+        "They act as decomposers of litter and help in mineral cycling",
+        "They act as primary producers fixing atmospheric carbon dioxide",
+        "They form the chief photosynthetic base of marine food chains"
+      ],
+      "answer": 1,
+      "explanation": "While some members of Deuteromycetes are saprophytes or parasites, a large number of them are decomposers of litter and play a vital role in mineral cycling."
+    },
+    {
+      "id": "Q49",
+      "type": "mcq",
+      "question": "Which of the following groups contains examples belonging exclusively to Deuteromycetes?",
+      "marks": 1,
+      "options": [
+        "Mucor, Rhizopus, and Albugo",
+        "Alternaria, Colletotrichum, and Trichoderma",
+        "Aspergillus, Neurospora, and Claviceps",
+        "Agaricus, Ustilago, and Puccinia"
+      ],
+      "answer": 1,
+      "explanation": "Alternaria, Colletotrichum, and Trichoderma are the three classic NCERT examples of Deuteromycetes."
+    },
+    {
+      "id": "Q50",
+      "type": "mcq",
+      "question": "Which fungal class has aseptate, coenocytic mycelium, whereas the other three classes (Ascomycetes, Basidiomycetes, and Deuteromycetes) have septate and branched mycelium?",
+      "marks": 1,
+      "options": [
+        "Basidiomycetes",
+        "Deuteromycetes",
+        "Ascomycetes",
+        "Phycomycetes"
+      ],
+      "answer": 3,
+      "explanation": "Phycomycetes is the only fungal class among the four with aseptate and coenocytic mycelium; Ascomycetes, Basidiomycetes, and Deuteromycetes all possess branched and septate mycelium."
+    }
+  ]
+}
