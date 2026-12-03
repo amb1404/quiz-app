@@ -510,6 +510,18 @@ document.addEventListener('click', async (e) => {
         }
 
         clearInterval(dashInterval);
+            quizId = "";
+            activeQuizFile = "";
+            currentIndex = 0;
+            totalQuestions = 0;
+            activeQuizFile2 = "";
+            currentIndex2 = 0;
+            totalQuestions2 = 0;
+            window.latestAdminBoard = {};
+            const boardBodyEl = document.getElementById('board-body');
+            if (boardBodyEl) boardBodyEl.innerHTML = '';
+            updateQuestionControlsUI();
+
             sessionStorage.removeItem('live_admin_session');
             document.getElementById('control-panel').style.display = 'none';
             document.getElementById('board-panel').style.display = 'none';
