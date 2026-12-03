@@ -1,0 +1,716 @@
+{
+  "title": "Kingdom Fungi - Advanced",
+  "category": "neet",
+  "classLevel": "xi",
+  "subject": "Biology",
+  "unit": "Unit I: Diversity in the Living World",
+  "chapter": "Biological Classification",
+  "topic": "Kingdom Fungi - Advanced",
+  "duration": 3000,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "question": "Statement I: In R.H. Whittaker's Five Kingdom classification, fungi were separated from Plantae and placed in a distinct kingdom based on their heterotrophic nutrition and chitinous cell wall.\nStatement II: Earlier classification systems had placed fungi under Kingdom Plantae solely because fungal cells possess a cell wall.",
+      "marks": 1,
+      "options": [
+        "Both Statement I and Statement II are correct.",
+        "Both Statement I and Statement II are incorrect.",
+        "Statement I is correct but Statement II is incorrect.",
+        "Statement I is incorrect but Statement II is correct."
+      ],
+      "answer": 0,
+      "explanation": "Earlier two-kingdom systems grouped bacteria, blue-green algae, fungi, mosses, ferns, gymnosperms, and angiosperms together under 'Plants' due to the presence of a cell wall. Whittaker separated Fungi into their own kingdom based on chitinous cell walls and heterotrophic absorptive nutrition."
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "question": "Which of the following combinations accurately represents the cell wall monomer and chief reserve food material of true fungi?",
+      "marks": 1,
+      "options": [
+        "N-acetylglucosamine (chitin) and glycogen with oil droplets",
+        "Glucuronic acid and laminarin with mannitol",
+        "N-acetylmuramic acid and floridean starch",
+        "Beta-D-glucose (cellulose) and amylose starch"
+      ],
+      "answer": 0,
+      "explanation": "Fungal cell walls are primarily built of chitin (a homopolymer of N-acetylglucosamine, NAG) and polysaccharides, while reserve food is stored as glycogen and oil globules rather than starch."
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "question": "Select the INCORRECT statement regarding the morphology and cellular organization of Kingdom Fungi:",
+      "marks": 1,
+      "options": [
+        "Coenocytic hyphae are continuous tubular structures filled with multinucleated cytoplasm.",
+        "All members of Kingdom Fungi are multicellular, filamentous, and possess chitinous cell walls.",
+        "The network of hyphae forming the vegetative body of a filamentous fungus is termed mycelium.",
+        "Fungi exhibit immense diversity in morphology and habitat, thriving best in warm and humid environments."
+      ],
+      "answer": 1,
+      "explanation": "Not all fungi are multicellular or filamentous; yeasts (Saccharomyces) are unicellular fungi belonging to Ascomycetes."
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "question": "Assertion (A): Lichens do not grow in areas with high levels of industrial air pollution.\nReason (R): Lichens are extremely sensitive to sulphur dioxide (SO2) and serve as reliable bioindicators of clean air.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Lichens (symbiotic associations of phycobiont and mycobiont) absorb water and dissolved gases across their entire thallus without a protective cuticle, making them highly sensitive to SO2 pollution."
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "question": "In a mycorrhizal association between a fungus (such as Glomus) and the roots of higher plants, which of the following benefits is NOT directly provided by the fungal symbiont?",
+      "marks": 1,
+      "options": [
+        "Absorption of phosphorus from soil and its translocation to the host plant",
+        "Direct fixation of atmospheric nitrogen (N2) into ammonia inside cortical root nodules",
+        "Enhanced resistance to root-borne pathogens",
+        "Increased tolerance to salinity and drought stress"
+      ],
+      "answer": 1,
+      "explanation": "Fungi of genus Glomus form mycorrhiza that absorb phosphorus, improve tolerance to salinity and drought, and confer resistance against root-borne pathogens. Atmospheric N2 fixation is carried out exclusively by prokaryotes (like Rhizobium, Frankia, and cyanobacteria), not fungi."
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "question": "Read the following four statements about fungal nutrition and ecology:\n(I) Most fungi are saprophytes absorbing soluble organic matter from dead substrates.\n(II) Fungi cannot form symbiotic associations with eukaryotic photoautotrophs.\n(III) Some fungi live as obligate parasites on living plants and animals.\n(IV) Fungi are cosmopolitan and occur in air, water, soil, and on animals and plants.\nHow many of these statements are CORRECT?",
+      "marks": 1,
+      "options": [
+        "Three",
+        "One",
+        "Four",
+        "Two"
+      ],
+      "answer": 0,
+      "explanation": "Statements (I), (III), and (IV) are correct. Statement (II) is incorrect because fungi form mutualistic symbioses with eukaryotic photoautotrophs such as green algae (in lichens) and higher plants (in mycorrhiza)."
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "question": "Consider a fungus whose somatic mycelium lacks cross-walls and contains numerous haploid nuclei moving freely in a continuous cytoplasm. Which feature is MOST likely associated with this fungus?",
+      "marks": 1,
+      "options": [
+        "Absence of any known sexual reproductive phase",
+        "Endogenous production of zoospores or aplanospores inside sporangia",
+        "Formation of exogenous basidiospores on club-shaped basidia",
+        "Prolonged dikaryophase (n + n) prior to fruiting body formation"
+      ],
+      "answer": 1,
+      "explanation": "Aseptate, coenocytic mycelium is the diagnostic hallmark of Phycomycetes, which reproduce asexually via endogenous zoospores or aplanospores formed inside a sporangium."
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "question": "Which of the following pairs of fungal genera are BOTH correctly matched with their industrial/biotechnological products in NCERT?",
+      "marks": 1,
+      "options": [
+        "Monascus purpureus -> Streptokinase; Penicillium notatum -> Statins",
+        "Aspergillus niger -> Citric acid; Trichoderma polysporum -> Cyclosporin A",
+        "Saccharomyces cerevisiae -> Acetic acid; Aspergillus niger -> Butyric acid",
+        "Trichoderma polysporum -> Statins; Monascus purpureus -> Cyclosporin A"
+      ],
+      "answer": 1,
+      "explanation": "Aspergillus niger produces citric acid, Trichoderma polysporum yields the immunosuppressive drug cyclosporin A, Monascus purpureus produces blood-cholesterol-lowering statins, and Saccharomyces cerevisiae produces ethanol."
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "question": "Identify the fungal organism used as a biocontrol agent in root ecosystems to combat several plant pathogens, and state its taxonomic class:",
+      "marks": 1,
+      "options": [
+        "Glomus — Ascomycetes",
+        "Albugo — Phycomycetes",
+        "Claviceps — Basidiomycetes",
+        "Trichoderma — Deuteromycetes"
+      ],
+      "answer": 3,
+      "explanation": "Trichoderma species are free-living fungi very common in root ecosystems that act as effective biocontrol agents against several plant pathogens. Taxonomically, Trichoderma is placed in Deuteromycetes."
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "question": "Which statement correctly distinguishes fungal zoospores from fungal conidia?",
+      "marks": 1,
+      "options": [
+        "Zoospores are sexual and haploid; conidia are asexual and diploid.",
+        "Zoospores are motile and formed endogenously in sporangia; conidia are non-motile and formed exogenously on conidiophores.",
+        "Zoospores occur exclusively in Basidiomycetes; conidia occur exclusively in Phycomycetes.",
+        "Zoospores are non-motile and formed exogenously; conidia are flagellated and formed endogenously."
+      ],
+      "answer": 1,
+      "explanation": "Zoospores (found in aquatic Phycomycetes) are flagellated, motile asexual spores formed endogenously inside sporangia, whereas conidia (in Ascomycetes and Deuteromycetes) are non-motile asexual spores produced exogenously on conidiophores."
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "question": "During the sexual cycle of fungi, track the nuclear ploidy across successive stages in Ascomycetes and Basidiomycetes:\n(1) Vegetative mycelium -> (2) Immediately after plasmogamy -> (3) Immediately after karyogamy -> (4) Immediately after meiosis.\nSelect the correct sequence:",
+      "marks": 1,
+      "options": [
+        "n -> (n + n) -> 4n -> 2n",
+        "n -> (n + n) -> 2n -> n",
+        "n -> 2n -> (n + n) -> n",
+        "2n -> (n + n) -> 2n -> n"
+      ],
+      "answer": 1,
+      "explanation": "In Ascomycetes and Basidiomycetes, haploid mycelia (n) undergo plasmogamy to create a dikaryotic phase (n + n, two unfused nuclei per cell). Later, karyogamy fuses the nuclei into a diploid zygote (2n), which undergoes meiosis to yield haploid (n) sexual spores."
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "question": "Assertion (A): In Phycomycetes, a distinct prolonged dikaryophase (n + n) is absent during sexual reproduction.\nReason (R): In lower fungi such as Phycomycetes, the fusion of two haploid cells during plasmogamy immediately results in diploid cells (2n) via prompt karyogamy.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "In some fungi (like Phycomycetes), fusion of two haploid cells immediately results in a diploid (2n) zygote/zygospore. In contrast, an intervening dikaryotic stage (n + n) occurs specifically in Ascomycetes and Basidiomycetes."
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "question": "Which of the following correctly compares the site and mode of origin of ascospores and basidiospores?",
+      "marks": 1,
+      "options": [
+        "Ascospores are produced endogenously inside an ascus; basidiospores are produced exogenously on a basidium.",
+        "Ascospores are produced exogenously on an ascus; basidiospores are produced endogenously inside a basidium.",
+        "Both ascospores and basidiospores are produced endogenously inside fruiting bodies.",
+        "Both ascospores and basidiospores are asexual spores formed by mitotic division."
+      ],
+      "answer": 0,
+      "explanation": "Both ascospores and basidiospores are haploid sexual spores resulting from karyogamy and meiosis, but ascospores develop endogenously within a sac-like ascus, whereas basidiospores bud off exogenously on the outer surface of a basidium."
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "question": "Statement I: Both conidia and basidiospores are produced exogenously in fungi.\nStatement II: Both conidia and basidiospores are sexual spores formed immediately following karyogamy and meiosis.",
+      "marks": 1,
+      "options": [
+        "Both Statement I and Statement II are correct.",
+        "Both Statement I and Statement II are incorrect.",
+        "Statement I is correct but Statement II is incorrect.",
+        "Statement I is incorrect but Statement II is correct."
+      ],
+      "answer": 2,
+      "explanation": "Statement I is correct: conidia (on conidiophores) and basidiospores (on basidia) are both borne exogenously. Statement II is incorrect: basidiospores are sexual meiotic spores, whereas conidia are asexual mitotic spores."
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "question": "Which pair of fungal spores are BOTH produced endogenously, even though one is asexual and the other is sexual?",
+      "marks": 1,
+      "options": [
+        "Conidia and Ascospores",
+        "Conidia and Basidiospores",
+        "Sporangiospores (aplanospores) and Ascospores",
+        "Zoospores and Basidiospores"
+      ],
+      "answer": 2,
+      "explanation": "Asexual sporangiospores (zoospores/aplanospores in Phycomycetes) form endogenously inside sporangia, and sexual ascospores (in Ascomycetes) form endogenously inside asci."
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "question": "In a typical sexual cycle of an ascomycete, if one diploid nucleus inside an ascus undergoes meiosis followed by one mitotic division, how many haploid ascospores are formed inside that single ascus?",
+      "marks": 1,
+      "options": [
+        "16 ascospores",
+        "2 ascospores",
+        "4 ascospores",
+        "8 ascospores"
+      ],
+      "answer": 3,
+      "explanation": "Inside a typical ascus (e.g., Neurospora), karyogamy produces a diploid (2n) nucleus which undergoes meiosis (yielding 4 haploid nuclei) followed by one mitotic division to form 8 haploid ascospores."
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "question": "How many of the following criteria are explicitly used to classify Kingdom Fungi into its four major classes (Phycomycetes, Ascomycetes, Basidiomycetes, Deuteromycetes)?\n(a) Morphology of the mycelium\n(b) Mode of spore formation\n(c) Type of fruiting bodies\n(d) Composition of cell wall\n(e) Mode of nutrition",
+      "marks": 1,
+      "options": [
+        "Two — (a) and (d)",
+        "All five — (a), (b), (c), (d), and (e)",
+        "Four — (a), (b), (c), and (e)",
+        "Three — (a), (b), and (c)"
+      ],
+      "answer": 3,
+      "explanation": "NCERT explicitly states that the morphology of the mycelium, mode of spore formation, and fruiting bodies form the basis for the division of Kingdom Fungi into various classes."
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "question": "Which of the following combinations of spore types can ALL be observed within a single fungal class — Ascomycetes?",
+      "marks": 1,
+      "options": [
+        "Exogenous asexual conidia and exogenous sexual basidiospores",
+        "Exogenous asexual conidia and endogenous sexual ascospores",
+        "Endogenous motile zoospores and endogenous sexual ascospores",
+        "Endogenous aplanospores and sexual zygospores"
+      ],
+      "answer": 1,
+      "explanation": "Ascomycetes produce asexual conidia exogenously on conidiophores and sexual ascospores endogenously inside asci arranged in ascocarps."
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "question": "A newly isolated fungus has branched septate hyphae, lacks distinct sex organs, forms no asexual spores, propagates vegetatively via fragmentation, and undergoes somatogamy (fusion of two vegetative cells of different strains). Which structure will it eventually develop for meiosis?",
+      "marks": 1,
+      "options": [
+        "Thick-walled zygospore without a fruiting body",
+        "Ascus arranged inside an ascocarp",
+        "Basidium arranged inside a basidiocarp",
+        "Multinucleate sporangium bearing zoospores"
+      ],
+      "answer": 2,
+      "explanation": "Absence of sex organs, absence of asexual spores, vegetative fragmentation, and plasmogamy by fusion of somatic cells of different genotypes are the defining features of Basidiomycetes, where karyogamy and meiosis occur inside the basidium."
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "question": "In fungi exhibiting a dikaryophase, the cellular condition immediately preceding karyogamy is best described as:",
+      "marks": 1,
+      "options": [
+        "A single cell containing two genetically distinct haploid nuclei (n + n)",
+        "Two adjacent uninucleate cells separated by an imperforate septum",
+        "A single cell containing one tetraploid nucleus (4n)",
+        "A multinucleate coenocytic tube formed without plasmogamy"
+      ],
+      "answer": 0,
+      "explanation": "Dikaryon means two unfused haploid nuclei per cell (n + n) derived from two compatible mating strains after plasmogamy; later, these two parental nuclei fuse during karyogamy."
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "question": "Match Column I (Phycomycetes / Ascomycetes Genera) with Column II (Characteristic Role / Feature):\nA. Albugo — (i) Bread mould with aseptate coenocytic hyphae\nB. Rhizopus — (ii) Obligate parasitic fungus causing white rust on mustard\nC. Neurospora — (iii) Extensively used in biochemical and genetic work\nD. Claviceps — (iv) Ascomycete parasitizing rye/cereals (ergot fungus)",
+      "marks": 1,
+      "options": [
+        "A-(iv), B-(i), C-(ii), D-(iii)",
+        "A-(ii), B-(iii), C-(i), D-(iv)",
+        "A-(i), B-(ii), C-(iii), D-(iv)",
+        "A-(ii), B-(i), C-(iii), D-(iv)"
+      ],
+      "answer": 3,
+      "explanation": "Albugo causes white spots (white rust) on mustard leaves; Rhizopus is bread mould; Neurospora is the model organism for biochemical genetics (Beadle & Tatum's one gene-one enzyme hypothesis); Claviceps is an ascomycete (ergot fungus)."
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "question": "Which of the following statements regarding sexual reproduction in Phycomycetes is TRUE?",
+      "marks": 1,
+      "options": [
+        "A zygospore is formed by the fusion of two gametes that may be isogamous, anisogamous, or oogamous.",
+        "Sexual spores are produced exogenously on specialized fruiting bodies called zygocarps.",
+        "Gametes are strictly non-motile and fusion occurs exclusively by somatogamy.",
+        "Plasmogamy is always delayed by a long dikaryophase lasting several months."
+      ],
+      "answer": 0,
+      "explanation": "In Phycomycetes, sexual reproduction forms a zygospore (or oospore) by the fusion of two gametes, which can be similar in morphology (isogamous) or dissimilar (anisogamous or oogamous)."
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "question": "Read the following features carefully:\n1. Presence of aseptate and coenocytic mycelium\n2. Occurrence in aquatic habitats and decaying wood in damp places\n3. Endogenous asexual spores in sporangia\n4. Absence of fruiting bodies like ascocarps or basidiocarps\nHow many of the genera listed below satisfy ALL FOUR features?\n[Mucor, Penicillium, Rhizopus, Albugo, Aspergillus, Agaricus, Ustilago]",
+      "marks": 1,
+      "options": [
+        "Four (Mucor, Rhizopus, Albugo, Aspergillus)",
+        "Three (Mucor, Rhizopus, Albugo)",
+        "Two (Mucor, Rhizopus)",
+        "Five (Mucor, Rhizopus, Albugo, Penicillium, Aspergillus)"
+      ],
+      "answer": 1,
+      "explanation": "All four features define Phycomycetes. Among the seven genera listed, only Mucor, Rhizopus, and Albugo belong to Phycomycetes. Penicillium and Aspergillus are Ascomycetes; Agaricus and Ustilago are Basidiomycetes."
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "question": "Why is Neurospora crassa widely preferred in genetic and biochemical studies (often called the 'Drosophila of the plant kingdom')?",
+      "marks": 1,
+      "options": [
+        "It has a haploid vegetative phase where recessive mutations express immediately, a short life cycle, and produces ordered linear ascospores.",
+        "It is a diploid prokaryote that divides every 20 minutes by binary fission.",
+        "It reproduces exclusively by vegetative fragmentation with zero meiosis.",
+        "It lacks a cell wall, making DNA extraction instantaneous without enzymes."
+      ],
+      "answer": 0,
+      "explanation": "Neurospora (an ascomycete) is haploid for most of its life cycle (allowing direct phenotypic detection of induced recessive mutations), grows easily on minimal media, and forms 8 linearly ordered ascospores per ascus ideal for tetrad analysis."
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "question": "Select the INCORRECT statement regarding Class Ascomycetes:",
+      "marks": 1,
+      "options": [
+        "Morels and truffles are edible members of this class considered delicacies.",
+        "All members of Ascomycetes are strictly multicellular and form branched septate hyphae.",
+        "Asexual spores are conidia produced exogenously on conidiophores.",
+        "Members may be saprophytic, decomposers, parasitic, or coprophilous."
+      ],
+      "answer": 1,
+      "explanation": "Ascomycetes are mostly multicellular (e.g., Penicillium), but rarely unicellular—notably yeast (Saccharomyces). Therefore, stating that 'all' members are multicellular is incorrect."
+    },
+    {
+      "id": "Q26",
+      "type": "mcq",
+      "question": "Which of the following pairs represents a unicellular ascomycete and a multicellular ascomycete respectively?",
+      "marks": 1,
+      "options": [
+        "Rhizopus and Aspergillus",
+        "Agaricus and Claviceps",
+        "Saccharomyces and Penicillium",
+        "Trichoderma and Neurospora"
+      ],
+      "answer": 2,
+      "explanation": "Saccharomyces (yeast) is the classic unicellular ascomycete, while Penicillium is a multicellular filamentous ascomycete."
+    },
+    {
+      "id": "Q27",
+      "type": "mcq",
+      "question": "Assertion (A): Morels and truffles are classified under Ascomycetes rather than Basidiomycetes.\nReason (R): Morels and truffles are edible fungi considered culinary delicacies with branched, septate mycelium.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 1,
+      "explanation": "Both A and R are true statements, but R does not explain A: mushrooms (Basidiomycetes) are also edible and possess branched, septate mycelium. Morels and truffles belong to Ascomycetes specifically because they produce endogenous ascospores inside asci."
+    },
+    {
+      "id": "Q28",
+      "type": "mcq",
+      "question": "Which statement correctly differentiates the asexual reproduction of Rhizopus (Phycomycetes) from that of Aspergillus (Ascomycetes)?",
+      "marks": 1,
+      "options": [
+        "Rhizopus forms non-motile sporangiospores endogenously inside sporangia, whereas Aspergillus forms non-motile conidia exogenously in chains on conidiophores.",
+        "Rhizopus produces ascospores asexually, whereas Aspergillus produces basidiospores asexually.",
+        "Both Rhizopus and Aspergillus lack asexual spores and reproduce solely by budding.",
+        "Rhizopus forms exogenous conidia, whereas Aspergillus forms motile flagellated zoospores."
+      ],
+      "answer": 0,
+      "explanation": "Rhizopus is a terrestrial phycomycete forming endogenous aplanospores (sporangiospores) within sporangia, while Aspergillus is an ascomycete forming exogenous conidia on conidiophores."
+    },
+    {
+      "id": "Q29",
+      "type": "mcq",
+      "question": "A coprophilous fungus isolated from herbivore dung displays septate branched hyphae, produces exogenous conidia during favourable seasons, and later develops cup-like fruiting bodies containing sac-like structures with 8 internal spores each. This fungus belongs to:",
+      "marks": 1,
+      "options": [
+        "Phycomycetes",
+        "Deuteromycetes",
+        "Basidiomycetes",
+        "Ascomycetes"
+      ],
+      "answer": 3,
+      "explanation": "Coprophilous habit (growing on dung), septate branched mycelium, exogenous conidia, and endogenous spores inside sac-like asci arranged in ascocarps are hallmark characters of Ascomycetes."
+    },
+    {
+      "id": "Q30",
+      "type": "mcq",
+      "question": "In Mucor and Rhizopus, why are the somatic hyphae described as coenocytic?",
+      "marks": 1,
+      "options": [
+        "Each cell is strictly uninucleate with thick chitinous cross-walls.",
+        "Nuclear divisions occur repeatedly without accompanying cytokinesis or septum formation.",
+        "Two cells fuse to maintain a strict dikaryon (n + n) separated by dolipore septa.",
+        "The cytoplasm completely lacks nuclei and relies on host cell nuclei."
+      ],
+      "answer": 1,
+      "explanation": "Coenocytic hyphae result from repeated nuclear divisions without cross-wall (septum) formation, producing a continuous multinucleate protoplast."
+    },
+    {
+      "id": "Q31",
+      "type": "mcq",
+      "question": "Which of the following is a valid biological contrast between Albugo and Puccinia?",
+      "marks": 1,
+      "options": [
+        "Albugo has aseptate coenocytic mycelium (Phycomycetes), whereas Puccinia has branched septate mycelium with a dikaryophase (Basidiomycetes).",
+        "Albugo is a saprophyte on bread, whereas Puccinia is an obligate parasite on mustard.",
+        "Albugo produces basidiospores, whereas Puccinia produces zoospores.",
+        "Albugo belongs to Deuteromycetes, whereas Puccinia belongs to Ascomycetes."
+      ],
+      "answer": 0,
+      "explanation": "Albugo (white rust of mustard) is a parasitic Phycomycete with aseptate, coenocytic hyphae. Puccinia (wheat rust) is a parasitic Basidiomycete with branched, septate hyphae and a prominent dikaryophase."
+    },
+    {
+      "id": "Q32",
+      "type": "mcq",
+      "question": "Which of the following statements about Basidiomycetes is INCORRECT?",
+      "marks": 1,
+      "options": [
+        "The mycelium is branched and septate, and vegetative reproduction by fragmentation is common.",
+        "Karyogamy and meiosis occur inside the basidium, yielding four exogenous basidiospores.",
+        "They grow in soil, on logs and tree stumps, and inside living plant bodies as parasites (rusts and smuts).",
+        "Distinct male and female sex organs (antheridia and ascogonia) fuse to initiate the dikaryophase."
+      ],
+      "answer": 3,
+      "explanation": "Sex organs are completely absent in Basidiomycetes. Instead, plasmogamy is brought about by the fusion of two vegetative or somatic cells of different strains or genotypes."
+    },
+    {
+      "id": "Q33",
+      "type": "mcq",
+      "question": "In Agaricus (common mushroom), the edible umbrella-like fruiting body seen above ground is technically a:",
+      "marks": 1,
+      "options": [
+        "Monokaryotic ascocarp bearing asci on its cap",
+        "Coenocytic sporangiophore bearing aplanospores",
+        "Dikaryotic basidiocarp bearing basidia on its gills",
+        "Haploid gametophyte bearing antheridia and archegonia"
+      ],
+      "answer": 2,
+      "explanation": "In Basidiomycetes like Agaricus, somatic fusion produces a dikaryotic (n + n) mycelium that ultimately gives rise to the fruiting body (basidiocarp), on whose gills club-shaped basidia undergo karyogamy and meiosis."
+    },
+    {
+      "id": "Q34",
+      "type": "mcq",
+      "question": "What is the ploidy of: (i) primary mycelium, (ii) secondary mycelium (dikaryophase), (iii) young basidium immediately after karyogamy, and (iv) basidiospore in Basidiomycetes?",
+      "marks": 1,
+      "options": [
+        "(i) n, (ii) n + n, (iii) 2n, (iv) n",
+        "(i) 2n, (ii) n + n, (iii) 2n, (iv) n",
+        "(i) n, (ii) n, (iii) n + n, (iv) n",
+        "(i) n, (ii) 2n, (iii) 4n, (iv) 2n"
+      ],
+      "answer": 0,
+      "explanation": "Haploid basidiospores (n) germinate into primary mycelium (n). Somatogamy produces dikaryotic secondary mycelium (n + n). Inside the basidium, karyogamy forms a transient diploid nucleus (2n), which undergoes meiosis to produce four haploid basidiospores (n)."
+    },
+    {
+      "id": "Q35",
+      "type": "mcq",
+      "question": "Match Column I (Plant Disease / Common Name) with Column II (Causative Fungal Genus & Class):\nA. White spots on mustard — (i) Puccinia (Basidiomycetes)\nB. Wheat rust — (ii) Ustilago (Basidiomycetes)\nC. Smut disease — (iii) Albugo (Phycomycetes)\nD. Red rot of sugarcane — (iv) Colletotrichum (Deuteromycetes)",
+      "marks": 1,
+      "options": [
+        "A-(iv), B-(i), C-(ii), D-(iii)",
+        "A-(iii), B-(i), C-(ii), D-(iv)",
+        "A-(iii), B-(ii), C-(i), D-(iv)",
+        "A-(i), B-(iii), C-(ii), D-(iv)"
+      ],
+      "answer": 1,
+      "explanation": "Albugo (Phycomycetes) causes white rust/spots on mustard; Puccinia (Basidiomycetes) causes wheat rust; Ustilago (Basidiomycetes) causes smut; Colletotrichum (Deuteromycetes) causes red rot of sugarcane."
+    },
+    {
+      "id": "Q36",
+      "type": "mcq",
+      "question": "Statement I: Members of Deuteromycetes possess aseptate, coenocytic mycelium and reproduce exclusively by motile zoospores.\nStatement II: Once the sexual (perfect) stage of a member placed in Deuteromycetes is discovered, it is moved into its rightful class, often Ascomycetes or Basidiomycetes.",
+      "marks": 1,
+      "options": [
+        "Both Statement I and Statement II are correct.",
+        "Both Statement I and Statement II are incorrect.",
+        "Statement I is correct but Statement II is incorrect.",
+        "Statement I is incorrect but Statement II is correct."
+      ],
+      "answer": 3,
+      "explanation": "Statement I is incorrect because Deuteromycetes have branched, septate mycelium and reproduce only by asexual conidia (not zoospores). Statement II is correct per NCERT."
+    },
+    {
+      "id": "Q37",
+      "type": "mcq",
+      "question": "Why are fungi initially placed in Deuteromycetes almost always moved to Ascomycetes or Basidiomycetes—and rarely to Phycomycetes—once their sexual stage is discovered?",
+      "marks": 1,
+      "options": [
+        "Because Deuteromycetes possess branched, septate mycelium (and produce conidia), matching Ascomycetes and Basidiomycetes rather than the aseptate coenocytic Phycomycetes.",
+        "Because Deuteromycetes have cellulosic cell walls identical to Basidiomycetes.",
+        "Because Phycomycetes completely lack sexual reproduction.",
+        "Because Deuteromycetes produce motile zoospores similar to Ascomycetes."
+      ],
+      "answer": 0,
+      "explanation": "Deuteromycetes share branched, septate hyphae with Ascomycetes and Basidiomycetes (and exogenous conidia with Ascomycetes), whereas Phycomycetes have aseptate, coenocytic hyphae."
+    },
+    {
+      "id": "Q38",
+      "type": "mcq",
+      "question": "Assertion (A): Even after the asexual and vegetative stages of a fungus were assigned one name under Deuteromycetes and its newly discovered sexual stage was assigned another name under Ascomycetes, modern taxonomy merges them under one rightful class.\nReason (R): A single biological species of fungus cannot permanently be classified into two separate fungal classes based on its life-cycle stages.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "NCERT explicitly notes that historically, asexual stages were placed under Deuteromycetes and sexual stages under another class, but once linkages were established, they were correctly identified and moved out of Deuteromycetes into their rightful class."
+    },
+    {
+      "id": "Q39",
+      "type": "mcq",
+      "question": "Which of the following combinations accurately characterizes Class Deuteromycetes?",
+      "marks": 1,
+      "options": [
+        "Mycelium: Unicellular | Asexual spores: Budding only | Sexual spores: Ascospores | Ecological role: Baking and brewing",
+        "Mycelium: Branched and septate | Asexual spores: Absent | Sexual spores: Basidiospores | Ecological role: Exclusive edible mushrooms",
+        "Mycelium: Aseptate and coenocytic | Asexual spores: Zoospores | Sexual spores: Zygospores | Ecological role: Obligate aquatic parasites",
+        "Mycelium: Branched and septate | Asexual spores: Conidia | Sexual spores: Unknown | Ecological role: Major litter decomposers aiding mineral cycling"
+      ],
+      "answer": 3,
+      "explanation": "Deuteromycetes have septate, branched mycelium, reproduce solely by asexual conidia, lack known sexual stages, and play a major ecological role as decomposers of litter and drivers of mineral cycling."
+    },
+    {
+      "id": "Q40",
+      "type": "mcq",
+      "question": "Identify the odd one out with respect to the taxonomic class within Kingdom Fungi:",
+      "marks": 1,
+      "options": [
+        "Claviceps",
+        "Alternaria",
+        "Trichoderma",
+        "Colletotrichum"
+      ],
+      "answer": 0,
+      "explanation": "Alternaria, Colletotrichum, and Trichoderma are all members of Deuteromycetes, whereas Claviceps belongs to Ascomycetes."
+    },
+    {
+      "id": "Q41",
+      "type": "mcq",
+      "question": "Identify the odd one out with respect to the mode of origin (endogenous vs. exogenous) of fungal spores:",
+      "marks": 1,
+      "options": [
+        "Basidiospores",
+        "Zoospores",
+        "Ascospores",
+        "Aplanospores"
+      ],
+      "answer": 0,
+      "explanation": "Zoospores and aplanospores (inside sporangia in Phycomycetes) and ascospores (inside asci in Ascomycetes) are all produced endogenously. Basidiospores are produced exogenously on the basidium."
+    },
+    {
+      "id": "Q42",
+      "type": "mcq",
+      "question": "Which fungal pairing shows BOTH a member of Ascomycetes and a member of Basidiomycetes that are well-known plant parasites?",
+      "marks": 1,
+      "options": [
+        "Albugo and Ustilago",
+        "Alternaria and Colletotrichum",
+        "Rhizopus and Agaricus",
+        "Claviceps and Puccinia"
+      ],
+      "answer": 3,
+      "explanation": "Claviceps (ergot of rye/bajra) is a parasitic Ascomycete, and Puccinia (wheat rust) is a parasitic Basidiomycete. Albugo is a Phycomycete; Alternaria and Colletotrichum are Deuteromycetes; Rhizopus and Agaricus are saprophytes."
+    },
+    {
+      "id": "Q43",
+      "type": "mcq",
+      "question": "Match Column I (Fungal Class) with Column II (Diagnostic Feature Combination):\nA. Phycomycetes — (i) Septate hyphae, exogenous conidia, endogenous ascospores\nB. Ascomycetes — (ii) Septate hyphae, no asexual spores, exogenous basidiospores\nC. Basidiomycetes — (iii) Aseptate coenocytic hyphae, endogenous zoospores/aplanospores\nD. Deuteromycetes — (iv) Septate hyphae, exogenous conidia, sexual stage absent",
+      "marks": 1,
+      "options": [
+        "A-(iv), B-(i), C-(ii), D-(iii)",
+        "A-(iii), B-(ii), C-(i), D-(iv)",
+        "A-(i), B-(iii), C-(ii), D-(iv)",
+        "A-(iii), B-(i), C-(ii), D-(iv)"
+      ],
+      "answer": 3,
+      "explanation": "Phycomycetes: aseptate coenocytic + endogenous zoospores/aplanospores (iii); Ascomycetes: septate + exogenous conidia + endogenous ascospores (i); Basidiomycetes: septate + asexual spores generally absent + exogenous basidiospores (ii); Deuteromycetes: septate + exogenous conidia + sexual phase unknown (iv)."
+    },
+    {
+      "id": "Q44",
+      "type": "mcq",
+      "question": "How many of the following fungal genera produce fruiting bodies (either ascocarps or basidiocarps) during their sexual cycle?\n[Mucor, Aspergillus, Neurospora, Agaricus, Puccinia, Albugo, Alternaria, Trichoderma, Ustilago, Claviceps]",
+      "marks": 1,
+      "options": [
+        "Eight (all except Alternaria and Trichoderma)",
+        "Six (Aspergillus, Neurospora, Agaricus, Puccinia, Ustilago, Claviceps)",
+        "Four (Aspergillus, Neurospora, Agaricus, Claviceps)",
+        "Five (Aspergillus, Neurospora, Agaricus, Puccinia, Ustilago)"
+      ],
+      "answer": 1,
+      "explanation": "Ascocarps (Ascomycetes: Aspergillus, Neurospora, Claviceps) and basidiocarps (Basidiomycetes: Agaricus, Puccinia, Ustilago) are fruiting bodies—totalling 6 genera. Mucor and Albugo (Phycomycetes) lack fruiting bodies; Alternaria and Trichoderma (Deuteromycetes) lack a known sexual cycle."
+    },
+    {
+      "id": "Q45",
+      "type": "mcq",
+      "question": "Compare the fungal classes Ascomycetes and Basidiomycetes. Which set of features is COMMON to BOTH classes?",
+      "marks": 1,
+      "options": [
+        "Aseptate coenocytic mycelium, motile zoospores, and zygospore formation",
+        "Unicellular thallus, absence of karyogamy, and chlorophyll pigments",
+        "Branched septate mycelium, presence of dikaryophase (n + n), and fruiting body formation",
+        "Exogenous conidia, absence of sex organs, and endogenous sexual spores"
+      ],
+      "answer": 2,
+      "explanation": "Both Ascomycetes and Basidiomycetes possess branched septate hyphae, undergo an intervening dikaryophase (n + n) between plasmogamy and karyogamy, and form distinct fruiting bodies (ascocarps and basidiocarps)."
+    },
+    {
+      "id": "Q46",
+      "type": "mcq",
+      "question": "Which of the following statements accurately distinguishes Slime Moulds (Kingdom Protista) from True Fungi (Kingdom Fungi)?",
+      "marks": 1,
+      "options": [
+        "Slime moulds are photosynthetic autotrophs, whereas true fungi are chemosynthetic.",
+        "Slime moulds possess dikaryotic ascocarps, whereas true fungi form plasmodia.",
+        "Slime moulds form a naked multinucleate plasmodium lacking cell walls in the vegetative phase (though their spores have true cell walls), whereas true fungi possess chitinous cell walls throughout their vegetative hyphae.",
+        "Slime moulds are prokaryotes lacking a nuclear membrane, whereas true fungi are eukaryotes."
+      ],
+      "answer": 2,
+      "explanation": "Although slime moulds are saprophytic protists that superficially resemble fungi by producing fruiting bodies with true-walled spores during unfavourable conditions, their vegetative aggregation (plasmodium) lacks a cell wall—unlike true fungi which have chitinous cell walls."
+    },
+    {
+      "id": "Q47",
+      "type": "mcq",
+      "question": "Consider the following five statements about Kingdom Fungi:\n(I) All fungi are eukaryotic and lack chlorophyll.\n(II) Both Ascomycetes and Deuteromycetes reproduce asexually by exogenous conidia.\n(III) In Basidiomycetes, karyogamy and meiosis take place inside the basidium.\n(IV) In Phycomycetes, asexual spores are always motile zoospores.\n(V) Penicillium and Saccharomyces both belong to Ascomycetes.\nWhich option lists ALL the CORRECT statements?",
+      "marks": 1,
+      "options": [
+        "(I), (III), and (IV) only",
+        "(II), (III), and (V) only",
+        "(I), (II), (III), (IV), and (V)",
+        "(I), (II), (III), and (V) only"
+      ],
+      "answer": 3,
+      "explanation": "Statements (I), (II), (III), and (V) are completely accurate. Statement (IV) is false because asexual spores in Phycomycetes can be EITHER motile zoospores OR non-motile aplanospores (e.g., in terrestrial Rhizopus/Mucor)."
+    },
+    {
+      "id": "Q48",
+      "type": "mcq",
+      "question": "A student examines microscopic slides of four unknown fungi (W, X, Y, Z) and records the following observations:\n- Slide W: Aseptate multinucleate hyphae with globular sporangia containing endogenous spores.\n- Slide X: Septate branched hyphae with brush-like conidiophores and sac-like structures holding 8 internal spores.\n- Slide Y: Septate hyphae bearing club-shaped cells with 4 stalked external spores.\n- Slide Z: Septate hyphae with multicellular dark conidia, no sexual structures observed.\nIdentify W, X, Y, and Z respectively:",
+      "marks": 1,
+      "options": [
+        "W: Mucor | X: Trichoderma | Y: Penicillium | Z: Puccinia",
+        "W: Aspergillus | X: Mucor | Y: Ustilago | Z: Neurospora",
+        "W: Albugo | X: Agaricus | Y: Claviceps | Z: Trichoderma",
+        "W: Rhizopus | X: Penicillium | Y: Agaricus | Z: Alternaria"
+      ],
+      "answer": 3,
+      "explanation": "W is a Phycomycete (Rhizopus); X is an Ascomycete with brush-like conidiophores and asci (Penicillium); Y is a Basidiomycete with 4 exogenous basidiospores per basidium (Agaricus); Z is a Deuteromycete with only conidia and no sexual stage (Alternaria)."
+    },
+    {
+      "id": "Q49",
+      "type": "mcq",
+      "question": "Assertion (A): In lichens, the fungal component (mycobiont) is heterotrophic while the algal component (phycobiont) is autotrophic.\nReason (R): The fungal partner prepares organic food by photosynthesis, while the algal partner absorbs mineral nutrients and provides structural shelter.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R reverses the roles: it is the autotrophic algal partner (phycobiont) that prepares food by photosynthesis, while the heterotrophic fungal partner (mycobiont) provides shelter and absorbs water and mineral nutrients."
+    },
+    {
+      "id": "Q50",
+      "type": "mcq",
+      "question": "Which of the following combinations of fungal features is biologically IMPOSSIBLE according to the classification of Kingdom Fungi?",
+      "marks": 1,
+      "options": [
+        "Branched septate mycelium forming exogenous conidia and endogenous ascospores",
+        "Branched septate mycelium lacking sex organs and undergoing somatogamy to form a dikaryon",
+        "Aseptate coenocytic mycelium forming dikaryotic basidiocarps with exogenous basidiospores",
+        "Unicellular body reproducing vegetatively by budding and sexually by endogenous ascospores"
+      ],
+      "answer": 2,
+      "explanation": "Basidiocarps and dikaryotic exogenous basidiospores occur exclusively in Basidiomycetes, which ALWAYS have branched, septate mycelium—never aseptate coenocytic mycelium (which is unique to Phycomycetes)."
+    }
+  ]
+}
