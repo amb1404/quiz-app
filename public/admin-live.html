@@ -2757,6 +2757,9 @@ if (adminKeyInputEl) {
                 if (typeof window.startDashboardSync === 'function') {
                     window.startDashboardSync();
                 }
+                if (typeof window.populateAdminQuizDropdown === 'function') {
+                    window.populateAdminQuizDropdown(savedRoom.activeQuizFile || '', savedRoom.activeQuizFile2 || '');
+                }
 
                 // Immediately pre-connect LiveKit on refresh so Audio, Video & PPT buttons respond instantly
                 if (savedRoom.quizId) {

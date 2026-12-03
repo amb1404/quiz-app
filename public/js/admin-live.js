@@ -12,8 +12,18 @@ async function populateAdminQuizDropdown(selectedFile = "", selectedFile2 = "") 
     const selectEl = document.getElementById('admin-quiz-select');
     const selectEl2 = document.getElementById('admin-quiz-select-2');
     if (!selectEl && !selectEl2) return;
+
+    const { adminKey: activeKey } = getActiveAdminCreds();
+    if (!activeKey) return;
+
+    const target1 = selectedFile || activeQuizFile || (selectEl ? selectEl.value : "");
+    const target2 = selectedFile2 || activeQuizFile2 || (selectEl2 ? selectEl2.value : "");
+
     try {
-        const res = await fetch('/api/live/list');
+        const res = await fetch('/api/live/list', {
+            headers: { 'X-Admin-Key': activeKey }
+        });
+        if (!res.ok) return;
         const data = await res.json();
         const tests = (data.success && Array.isArray(data.tests)) ? data.tests : [];
 
@@ -23,7 +33,7 @@ async function populateAdminQuizDropdown(selectedFile = "", selectedFile2 = "") 
                 const opt = document.createElement('option');
                 opt.value = test.id;
                 opt.textContent = `${test.title} (${test.id})`;
-                if (test.id === selectedFile) opt.selected = true;
+                if (test.id === target1) opt.selected = true;
                 selectEl.appendChild(opt);
             });
         }
@@ -33,12 +43,24 @@ async function populateAdminQuizDropdown(selectedFile = "", selectedFile2 = "") 
                 const opt = document.createElement('option');
                 opt.value = test.id;
                 opt.textContent = `${test.title} (${test.id})`;
-                if (test.id === selectedFile2) opt.selected = true;
+                if (test.id === target2) opt.selected = true;
                 selectEl2.appendChild(opt);
             });
         }
     } catch (e) {}
 }
+window.populateAdminQuizDropdown = populateAdminQuizDropdown;
+
+// Auto-populate if the dropdown is clicked while still empty (e.g., key entered after load)
+['admin-quiz-select', 'admin-quiz-select-2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', () => {
+        if (el.options.length <= 1) {
+            populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
+        }
+    });
+});
 
 function updateQuestionControlsUI() {
     const qCounter = document.getElementById('q-counter');
