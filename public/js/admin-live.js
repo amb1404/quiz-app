@@ -119,7 +119,7 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
             if (showBtn) showBtn.style.display = 'none';
             removeAllRejoinButtons();
 
-            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile }));
+            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2, adminKey }));
             if (typeof window.saveAdminPanelState === 'function') {
                 window.saveAdminPanelState({ adminKey });
             }
@@ -189,6 +189,13 @@ window.addEventListener('DOMContentLoaded', async () => {
             const parsed = JSON.parse(saved);
             quizId = parsed.quizId;
             activeQuizFile = parsed.activeQuizFile || "";
+            activeQuizFile2 = parsed.activeQuizFile2 || "";
+            if (parsed.adminKey) {
+                adminKey = parsed.adminKey;
+            } else {
+                const panelState = JSON.parse(sessionStorage.getItem('pp_admin_panel_state') || '{}');
+                if (panelState.adminKey) adminKey = panelState.adminKey;
+            }
 
             document.title = `Admin - ${quizId}`;
             document.getElementById('quiz-id').value = quizId;
@@ -206,7 +213,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             startBtn.style.opacity = '0.7';
             startBtn.style.cursor = 'not-allowed';
 
-            await populateAdminQuizDropdown(activeQuizFile);
+            await populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
             startDashboardSync();
         } else {
             await checkAndShowRejoinRoomButton();
@@ -256,7 +263,7 @@ document.getElementById('start-btn').addEventListener('click', async () => {
             if (showCreateRoomBtn) showCreateRoomBtn.style.display = 'none';
             removeAllRejoinButtons();
 
-            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile }));
+            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2, adminKey }));
             if (typeof window.saveAdminPanelState === 'function') {
                 window.saveAdminPanelState({ adminKey });
             }
@@ -340,15 +347,22 @@ if (adminQuizSelect2) {
 const studentModUIState = new Map();
 
 function getActiveAdminCreds() {
+    const inputKey = (document.getElementById('admin-key')?.value || '').trim();
+    const inputQuizId = (document.getElementById('quiz-id')?.value || '').trim();
     let creds = {
-        adminKey: adminKey || (document.getElementById('admin-key')?.value || '').trim(),
-        quizId: quizId || (document.getElementById('quiz-id')?.value || '').trim()
+        adminKey: inputKey || adminKey || '',
+        quizId: quizId || inputQuizId || ''
     };
     try {
         const activeSessionStr = sessionStorage.getItem('live_admin_session');
         if (activeSessionStr) {
             const parsed = JSON.parse(activeSessionStr);
             if (!creds.quizId && parsed.quizId) creds.quizId = parsed.quizId;
+            if (!creds.adminKey && parsed.adminKey) creds.adminKey = parsed.adminKey;
+        }
+        if (!creds.adminKey) {
+            const panelState = JSON.parse(sessionStorage.getItem('pp_admin_panel_state') || '{}');
+            if (panelState.adminKey) creds.adminKey = panelState.adminKey;
         }
     } catch (err) {}
     return creds;
