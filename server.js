@@ -2915,6 +2915,16 @@ app.use((req, res, next) => {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+    // 0. Never allow secrets or admin keys in URL query parameters
+    if (req.path.startsWith('/api/') && req.query) {
+        const forbiddenQueryKeys = ['adminKey', 'adminkey', 'secretKey', 'secretkey', 'timerSecret', 'livekitSecret'];
+        for (const fk of forbiddenQueryKeys) {
+            if (Object.prototype.hasOwnProperty.call(req.query, fk)) {
+                return res.status(400).json({ success: false, error: 'Secrets must not be passed in URL query parameters.' });
+            }
+        }
+    }
+
     // 1. Block Prototype Pollution payloads across body, query, and params
     if (hasPrototypePollutionKeys(req.body) || hasPrototypePollutionKeys(req.query) || hasPrototypePollutionKeys(req.params)) {
         return res.status(400).json({ error: 'Malformed request payload rejected.' });
@@ -2942,13 +2952,121 @@ app.use((req, res, next) => {
     next();
 });
 
+// ============================================================================
+// HARDENED ADMIN AUTH, BRUTE-FORCE PROTECTION & LIVE PAYLOAD VALIDATORS
+// ============================================================================
+const ADMIN_FAIL_MAX = 10;
+const ADMIN_FAIL_WINDOW_MS = 15 * 60 * 1000;
+const adminAuthFailures = new Map();
+
+function isAdminAuthLocked(ip) {
+    const entry = adminAuthFailures.get(ip);
+    if (!entry) return false;
+    if (Date.now() > entry.resetAt) {
+        adminAuthFailures.delete(ip);
+        return false;
+    }
+    return entry.count >= ADMIN_FAIL_MAX;
+}
+
+function recordAdminAuthFailure(ip) {
+    const now = Date.now();
+    const existing = adminAuthFailures.get(ip);
+    if (!existing || now > existing.resetAt) {
+        setBoundedMap(adminAuthFailures, ip, { count: 1, resetAt: now + ADMIN_FAIL_WINDOW_MS });
+    } else {
+        existing.count += 1;
+        adminAuthFailures.set(ip, existing);
+    }
+}
+
+function clearAdminAuthFailures(ip) {
+    adminAuthFailures.delete(ip);
+}
+
+function extractAdminKey(req) {
+    const headerKey = req.get('X-Admin-Key');
+    if (typeof headerKey === 'string' && headerKey.trim()) {
+        return headerKey.trim();
+    }
+    if (req.body && typeof req.body.adminKey === 'string' && req.body.adminKey.trim()) {
+        return req.body.adminKey.trim();
+    }
+    return '';
+}
+
+function requireAdminAuth(req, res, next) {
+    const clientIp = getClientIp(req);
+    if (isAdminAuthLocked(clientIp)) {
+        return res.status(429).json({ success: false, error: 'Too many failed admin attempts. Please wait 15 minutes.' });
+    }
+    const providedKey = extractAdminKey(req);
+    if (!APPS_SECRET || !providedKey || !safeCompareStrings(providedKey, APPS_SECRET)) {
+        recordAdminAuthFailure(clientIp);
+        return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
+    }
+    clearAdminAuthFailures(clientIp);
+    if (req.body && typeof req.body === 'object') {
+        delete req.body.adminKey;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+}
+
+function validateRoomId(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (trimmed.length < 1 || trimmed.length > 80) return null;
+    if (trimmed.includes('..') || /[\/\\\x00-\x1f\x7f]/.test(trimmed)) return null;
+    if (/^admin-/i.test(trimmed)) return null;
+    if (!/^[a-zA-Z0-9_\-\s\(\)\.\+&:,]+$/.test(trimmed)) return null;
+    return path.basename(trimmed).trim();
+}
+
+function validateScreenNumber(raw) {
+    if (raw === undefined || raw === null || raw === '') return 1;
+    const n = Number(raw);
+    if (n === 1 || n === 2) return n;
+    return null;
+}
+
+function validateNonNegativeInt(raw, max = 500) {
+    if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 0 || n > max) return null;
+    return n;
+}
+
+function validateQuestionFile(raw) {
+    if (raw === undefined || raw === null || raw === '') return '';
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (trimmed.length > 200) return null;
+    if (trimmed.includes('..') || trimmed.startsWith('/') || /[\x00-\x1f\x7f\\]/.test(trimmed)) return null;
+    if (!/^[a-zA-Z0-9_\-\s\(\)\.\+\/]+$/.test(trimmed)) return null;
+    return trimmed;
+}
+
+function validateStudentName(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (trimmed.length < 1 || trimmed.length > 120) return null;
+    if (/[\x00-\x1f\x7f]/.test(trimmed)) return null;
+    return trimmed;
+}
+
+function validateModerationAction(raw) {
+    return (raw === 'mute' || raw === 'unmute' || raw === 'kick') ? raw : null;
+}
+
+function validateBroadcastMode(raw) {
+    return (raw === 'question' || raw === 'presentation' || raw === 'both') ? raw : null;
+}
+
 // Admin Endpoint: Decode Invisible Steganographic Watermark from Leaked Text
-app.post('/api/admin/decode-leak', async (req, res) => {
+app.post('/api/admin/decode-leak', requireAdminAuth, async (req, res) => {
     try {
-        const { adminKey, leakedText } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ success: false, error: 'Unauthorized Admin Secret Key.' });
-        }
+        const { leakedText } = req.body;
         const bits = extractInvisibleWatermarkBits(leakedText);
         if (!bits) {
             return res.json({ success: false, message: 'No invisible watermark detected in the pasted text.' });
@@ -4211,7 +4329,7 @@ function resolveLiveMockPdfPath(rawId) {
 }
 
 // Automatically list all available Live Mock Question Sets (JSON + PDF) for the Admin Dropdown
-app.get('/api/live/list', (req, res) => {
+app.get('/api/live/list', requireAdminAuth, (req, res) => {
     try {
         const liveDir = path.join(__dirname, 'livemock');
         if (!fs.existsSync(liveDir)) return res.json({ success: true, tests: [] });
@@ -4245,9 +4363,13 @@ app.get('/api/live/pdf', async (req, res) => {
     try {
         const liveCheck = verifyLiveRoomToken(extractAuthToken(req));
         if (!liveCheck) return res.status(401).send('Unauthorized live session.');
+        if (!checkRamVelocity(liveCheck.email || getClientIp(req), 'live_pdf', 30, 60 * 1000)) {
+            return res.status(429).send('Too many PDF requests.');
+        }
 
         const cleanId = liveCheck.quizId;
-        const screenNum = Number(req.query.screen) === 2 ? 2 : 1;
+        const screenNum = validateScreenNumber(req.query.screen);
+        if (!screenNum) return res.status(400).send('Invalid screen parameter.');
         const stateStr = await stateStore.get(`live:state:${cleanId}`);
         const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
         const activeFile = screenNum === 2
