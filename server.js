@@ -517,7 +517,7 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
-    if (req.path === '/api/submit') return next();
+    if (req.path === '/api/submit' || req.path === '/api/pause-quiz') return next();
     return defaultJsonParser(req, res, (err) => {
         if (err) return res.status(400).json({ success: false, error: 'Malformed or oversized JSON payload.' });
         next();
@@ -967,7 +967,11 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                     var clone = response.clone();
                                     var data = await clone.json();
                                     if (data && data.alreadyAttempted) {
-                                        renderComprehensiveResultScreen(data, true);
+                                        if (data.evaluationType === 'administrator') {
+                                            renderAdminPendingThankYouScreen(data, true);
+                                        } else {
+                                            renderComprehensiveResultScreen(data, true);
+                                        }
                                         return new Promise(function() {}); 
                                     }
                                 } catch (e) {}
@@ -979,7 +983,11 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             p.then(function(response) {
                                 return response.clone().json();
                             }).then(function(data) {
-                                if (data && data.success && Array.isArray(data.breakdownItems)) {
+                                if (data && data.success && data.evaluationType === 'administrator') {
+                                    setTimeout(function() {
+                                        renderAdminPendingThankYouScreen(data, false);
+                                    }, 120);
+                                } else if (data && data.success && Array.isArray(data.breakdownItems)) {
                                     setTimeout(function() {
                                         renderComprehensiveResultScreen(data, false);
                                     }, 120);
@@ -994,6 +1002,61 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                 var d = document.createElement('div');
                 d.textContent = String(str === null || str === undefined ? '' : str);
                 return d.innerHTML;
+            }
+
+            function renderAdminPendingThankYouScreen(data, isSavedAttempt) {
+                try {
+                    document.body.classList.remove('exam-mode');
+                    var pageIntro = document.querySelector('.page-intro');
+                    if (pageIntro) pageIntro.style.display = 'none';
+                    var resultScreen = document.getElementById('result-screen');
+                    if (!resultScreen) {
+                        var mainEl = document.querySelector('main.site-main') || document.body;
+                        resultScreen = document.createElement('div');
+                        resultScreen.id = 'result-screen';
+                        resultScreen.className = 'app-screen hidden';
+                        mainEl.appendChild(resultScreen);
+                    }
+
+                    document.querySelectorAll('.app-screen').forEach(function(scr) {
+                        if (scr.id === 'result-screen') scr.classList.remove('hidden');
+                        else scr.classList.add('hidden');
+                    });
+
+                    var total = Number(data.total) || 0;
+                    var attempted = Number(data.attemptedCount !== undefined ? data.attemptedCount : 0);
+                    var submittedOn = data.timestamp ? new Date(data.timestamp).toLocaleString('en-IN') : new Date().toLocaleString('en-IN');
+                    var statusBadge = isSavedAttempt
+                        ? '📌 Submission Already Recorded'
+                        : '✅ Submitted Successfully';
+
+                    resultScreen.innerHTML =
+                        '<div style="max-width:620px;margin:24px auto;padding:34px 26px;font-family:sans-serif;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,0.08);text-align:center;">' +
+                            '<div style="display:inline-block;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:16px;">' + statusBadge + '</div>' +
+                            '<div style="font-size:52px;line-height:1;margin-bottom:12px;">🎉</div>' +
+                            '<h2 style="margin:0 0 8px 0;color:#1e3a8a;font-size:26px;">Thank You for Submitting!</h2>' +
+                            '<p style="margin:0 0 18px 0;color:#0f172a;font-weight:700;font-size:16px;">' + escHtml(data.chapterTitle || 'Assessment') + '</p>' +
+                            '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:18px;margin-bottom:22px;color:#334155;font-size:15px;line-height:1.6;">' +
+                                'Your answers have been safely received.<br>' +
+                                '<strong>Your result will be available soon once the administrator reviews and releases the results.</strong>' +
+                            '</div>' +
+                            '<div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:24px;font-size:13px;color:#475569;">' +
+                                '<span style="background:#eff6ff;color:#1d4ed8;padding:6px 14px;border-radius:20px;font-weight:600;">Answered: ' + attempted + ' / ' + total + '</span>' +
+                                '<span style="background:#f1f5f9;color:#475569;padding:6px 14px;border-radius:20px;font-weight:600;">Submitted: ' + escHtml(submittedOn) + '</span>' +
+                            '</div>' +
+                            '<button id="btn-admin-thankyou-home" type="button" style="padding:12px 24px;background:#2563eb;color:#ffffff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 4px 10px rgba(37,99,235,0.22);">&larr; Return to Homepage</button>' +
+                        '</div>';
+
+                    var homeBtn = document.getElementById('btn-admin-thankyou-home');
+                    if (homeBtn) {
+                        homeBtn.addEventListener('click', function() {
+                            try { sessionStorage.removeItem('pioneers_prep_state'); } catch (e) {}
+                            window.location.href = '/';
+                        });
+                    }
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (e) {}
             }
 
             function renderComprehensiveResultScreen(data, isSavedAttempt) {
@@ -2296,18 +2359,174 @@ function getOfficialQuizDuration(quizId, clientFallback) {
     return 900;
 }
 
-// Implementation 5: Allow starting a new quiz or switching chapters cleanly in the same global session
-async function getOrCreateExamSession(authSignature, cleanQuizId, clientDurationFallback, forceNew = false) {
+const UPLOADED_ANSWERS_DIR = path.join(__dirname, 'uploaded_answers');
+const PAUSED_EXAMS_FILE_PATH = path.join(__dirname, 'paused_exams_db.json');
+const PAUSED_EXAM_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
+
+function getQuizEvaluationType(content) {
+    return String(content?.type || 'student').trim().toLowerCase() === 'administrator'
+        ? 'administrator'
+        : 'student';
+}
+
+function getNormalizedQuestionType(q) {
+    return String(q?.type || 'mcq').trim().toLowerCase();
+}
+
+async function saveAnswerImage(email, cleanQuizId, dataUrl) {
+    if (!isSafeBase64Image(dataUrl)) return null;
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const imgId = `img_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+    const record = {
+        email: cleanEmail,
+        quizId: cleanQuizId,
+        dataUrl: dataUrl.trim(),
+        savedAt: new Date().toISOString()
+    };
+    const tenYearsSec = 60 * 60 * 24 * 365 * 10;
+    await stateStore.set(`attempt:img:v1:${imgId}`, record, tenYearsSec);
+    try {
+        if (!fs.existsSync(UPLOADED_ANSWERS_DIR)) {
+            fs.mkdirSync(UPLOADED_ANSWERS_DIR, { recursive: true, mode: 0o700 });
+        }
+        await fs.promises.writeFile(
+            path.join(UPLOADED_ANSWERS_DIR, `${imgId}.json`),
+            JSON.stringify(record),
+            { mode: 0o600 }
+        );
+    } catch {}
+    return `IMG_REF::${imgId}`;
+}
+
+async function loadAnswerImage(imgRef, expectedEmail = null, expectedQuizId = null) {
+    if (typeof imgRef !== 'string' || !imgRef.startsWith('IMG_REF::')) return null;
+    const imgId = path.basename(imgRef.slice('IMG_REF::'.length).trim());
+    if (!/^img_[0-9]+_[a-f0-9]+$/i.test(imgId)) return null;
+
+    let record = null;
+    try {
+        const raw = await stateStore.get(`attempt:img:v1:${imgId}`);
+        if (raw) record = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch {}
+
+    if (!record) {
+        try {
+            const fp = path.join(UPLOADED_ANSWERS_DIR, `${imgId}.json`);
+            if (fs.existsSync(fp)) {
+                record = JSON.parse(await fs.promises.readFile(fp, 'utf8'));
+            }
+        } catch {}
+    }
+
+    if (!record || !isSafeBase64Image(record.dataUrl)) return null;
+    if (expectedEmail && record.email !== String(expectedEmail).trim().toLowerCase()) return null;
+    if (expectedQuizId && record.quizId !== expectedQuizId) return null;
+    return record.dataUrl;
+}
+
+async function deleteAnswerImage(imgRef) {
+    if (typeof imgRef !== 'string' || !imgRef.startsWith('IMG_REF::')) return;
+    const imgId = path.basename(imgRef.slice('IMG_REF::'.length).trim());
+    if (!/^img_[0-9]+_[a-f0-9]+$/i.test(imgId)) return;
+    await stateStore.del(`attempt:img:v1:${imgId}`).catch(() => {});
+    try {
+        const fp = path.join(UPLOADED_ANSWERS_DIR, `${imgId}.json`);
+        if (fs.existsSync(fp)) await fs.promises.unlink(fp);
+    } catch {}
+}
+
+async function persistAnswersWithImageRefs(email, cleanQuizId, rawAnswers = {}) {
+    const out = {};
+    const resolvedImagesByKey = {};
+    if (!rawAnswers || typeof rawAnswers !== 'object') return { storedAnswers: out, resolvedImagesByKey };
+
+    for (const [k, v] of Object.entries(rawAnswers)) {
+        if (typeof v === 'string' && v.startsWith('data:image/')) {
+            if (isSafeBase64Image(v)) {
+                const ref = await saveAnswerImage(email, cleanQuizId, v);
+                if (ref) {
+                    out[k] = ref;
+                    resolvedImagesByKey[k] = v.trim();
+                }
+            }
+        } else if (typeof v === 'string' && v.startsWith('IMG_REF::')) {
+            const dataUrl = await loadAnswerImage(v, email, cleanQuizId);
+            if (dataUrl) {
+                out[k] = v;
+                resolvedImagesByKey[k] = dataUrl;
+            }
+        } else if (v !== undefined && v !== null && v !== '') {
+            out[k] = v;
+        }
+    }
+    return { storedAnswers: out, resolvedImagesByKey };
+}
+
+async function savePausedExam(email, cleanQuizId, pausedRecord) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const key = `exam:paused:v1:${cleanEmail}:${cleanQuizId}`;
+    await stateStore.set(key, pausedRecord, PAUSED_EXAM_TTL_SEC);
+    try {
+        let db = {};
+        if (fs.existsSync(PAUSED_EXAMS_FILE_PATH)) {
+            db = JSON.parse(await fs.promises.readFile(PAUSED_EXAMS_FILE_PATH, 'utf8')) || {};
+        }
+        db[`${cleanEmail}__${cleanQuizId}`] = pausedRecord;
+        await fs.promises.writeFile(PAUSED_EXAMS_FILE_PATH, JSON.stringify(db, null, 2), { mode: 0o600 });
+    } catch {}
+}
+
+async function getPausedExam(email, cleanQuizId) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const key = `exam:paused:v1:${cleanEmail}:${cleanQuizId}`;
+    try {
+        const raw = await stateStore.get(key);
+        if (raw) return typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch {}
+    try {
+        if (fs.existsSync(PAUSED_EXAMS_FILE_PATH)) {
+            const db = JSON.parse(await fs.promises.readFile(PAUSED_EXAMS_FILE_PATH, 'utf8')) || {};
+            if (db[`${cleanEmail}__${cleanQuizId}`]) return db[`${cleanEmail}__${cleanQuizId}`];
+        }
+    } catch {}
+    return null;
+}
+
+async function deletePausedExam(email, cleanQuizId) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const key = `exam:paused:v1:${cleanEmail}:${cleanQuizId}`;
+    await stateStore.del(key);
+    try {
+        if (fs.existsSync(PAUSED_EXAMS_FILE_PATH)) {
+            const db = JSON.parse(await fs.promises.readFile(PAUSED_EXAMS_FILE_PATH, 'utf8')) || {};
+            if (db[`${cleanEmail}__${cleanQuizId}`]) {
+                delete db[`${cleanEmail}__${cleanQuizId}`];
+                await fs.promises.writeFile(PAUSED_EXAMS_FILE_PATH, JSON.stringify(db, null, 2), { mode: 0o600 });
+            }
+        }
+    } catch {}
+}
+
+function getSessionRemainingSeconds(session) {
+    if (!session) return 0;
+    const segStart = Number(session.activeSegmentStartTime || session.startTime) || Date.now();
+    const segBudget = Number(session.segmentRemainingSeconds !== undefined ? session.segmentRemainingSeconds : session.duration) || 0;
+    const elapsed = Math.max(0, Math.floor((Date.now() - segStart) / 1000));
+    return Math.max(0, segBudget - elapsed);
+}
+
+// Implementation 5: Allow starting, resuming from pause, or switching chapters cleanly in the same global session
+async function getOrCreateExamSession(authSignature, cleanQuizId, clientDurationFallback, forceNew = false, pausedRecord = null) {
     const sessionKey = `exam:session:${authSignature}`;
-    if (!forceNew) {
+    if (!forceNew && !pausedRecord) {
         const rawExisting = await stateStore.get(sessionKey);
         if (rawExisting) {
             try {
                 const existing = typeof rawExisting === 'string' ? JSON.parse(rawExisting) : rawExisting;
                 if (existing.quizId === cleanQuizId) {
                     const isAlreadySubmitted = await stateStore.get(`exam:used:${existing.signature}`);
-                    const elapsedSec = (Date.now() - existing.startTime) / 1000;
-                    if (!isAlreadySubmitted && elapsedSec < existing.duration) {
+                    const rem = getSessionRemainingSeconds(existing);
+                    if (!isAlreadySubmitted && rem > 0) {
                         return existing;
                     }
                 }
@@ -2315,19 +2534,32 @@ async function getOrCreateExamSession(authSignature, cleanQuizId, clientDuration
         }
     }
 
-    const officialDuration = getOfficialQuizDuration(cleanQuizId, clientDurationFallback);
-    const startTime = Date.now();
-    const dataToSign = `${cleanQuizId}:${officialDuration}:${startTime}`;
-    const signature = crypto.createHmac('sha256', SECRET).update(dataToSign).digest('hex');
-    const xorKey = crypto.randomBytes(16).toString('hex');
+    const now = Date.now();
+    let officialDuration = getOfficialQuizDuration(cleanQuizId, clientDurationFallback);
+    let startTime = now;
+    let signature = '';
+    let segmentRemainingSeconds = officialDuration;
 
+    if (pausedRecord && pausedRecord.seedKey && pausedRecord.originalStartTime) {
+        officialDuration = Number(pausedRecord.duration) || officialDuration;
+        startTime = Number(pausedRecord.originalStartTime);
+        signature = pausedRecord.seedKey;
+        segmentRemainingSeconds = Math.max(1, Math.min(officialDuration, Number(pausedRecord.remainingSeconds) || officialDuration));
+    } else {
+        const dataToSign = `${cleanQuizId}:${officialDuration}:${startTime}`;
+        signature = crypto.createHmac('sha256', SECRET).update(dataToSign).digest('hex');
+    }
+
+    const xorKey = crypto.randomBytes(16).toString('hex');
     const session = {
         quizId: cleanQuizId,
         startTime,
+        activeSegmentStartTime: now,
         duration: officialDuration,
+        segmentRemainingSeconds,
         signature,
         xorKey,
-        expiresAt: startTime + TOKEN_MAX_AGE_MS
+        expiresAt: now + TOKEN_MAX_AGE_MS
     };
     await stateStore.set(sessionKey, session, TOKEN_MAX_AGE_SEC);
     return session;
@@ -2599,7 +2831,9 @@ async function computeQuizCompetitiveStats(cleanQuizId, fullTitle, cleanChapterT
     return { percentile, average: avgScore, totalAttempts, leaderboard };
 }
 
-function buildDetailedQuizBreakdownList(realQuestions, safeUserAnswers, seedKey, cleanQuizId) {
+async function buildDetailedQuizBreakdownList(realQuestions, safeUserAnswers, seedKey, cleanQuizId, options = {}) {
+    const isAdminEval = options.evaluationType === 'administrator';
+    const includeImages = Boolean(options.includeImages);
     const totalCount = realQuestions.length;
     const qOrder = getDeterministicPermutation(totalCount, `${seedKey}:${cleanQuizId}:q`);
     const origToClientIndex = new Array(totalCount);
@@ -2608,32 +2842,56 @@ function buildDetailedQuizBreakdownList(realQuestions, safeUserAnswers, seedKey,
     });
 
     const breakdownItems = [];
-    realQuestions.forEach((q, origIndex) => {
+    for (let origIndex = 0; origIndex < realQuestions.length; origIndex++) {
+        const q = realQuestions[origIndex];
         const clientIdx = origToClientIndex[origIndex];
         const response = safeUserAnswers[clientIdx.toString()] !== undefined ? safeUserAnswers[clientIdx.toString()] : safeUserAnswers[clientIdx];
         const attempted = response !== undefined && response !== null && response !== "";
+        const qType = getNormalizedQuestionType(q);
 
         let status = "Skipped";
         let selectedText = "Skipped";
+        let selectedImage = null;
         let correctText = "N/A";
 
-        if (q.type === 'descriptive' || q.type === 'diagram') {
-            selectedText = attempted ? (isSafeBase64Image(response) ? "[Diagram Image Submitted]" : String(response).slice(0, 2000)) : "Skipped";
-            correctText = q.model_answer || "Refer to marking scheme";
-            if (attempted) status = "Needs Review";
-        } else if (q.type === 'fill_in_the_blanks' || q.type === 'fib') {
+        if (qType === 'fill_in_the_blanks' || qType === 'fib') {
             selectedText = attempted ? String(response).slice(0, 500) : "Skipped";
             correctText = q.answer_text || q.model_answer || "Refer to marking scheme";
-            const isCorrect = attempted && String(response).trim().toLowerCase() === String(q.answer_text || q.model_answer || '').trim().toLowerCase();
-            status = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
-        } else {
+            if (isAdminEval) {
+                status = attempted ? "Pending Review" : "Skipped";
+            } else {
+                const isCorrect = attempted && String(response).trim().toLowerCase() === String(q.answer_text || q.model_answer || '').trim().toLowerCase();
+                status = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
+            }
+        } else if (qType === 'mcq') {
             const clientOptIdx = parseInt(response, 10);
             const optOrder = getSafeOptionPermutation(q.options || [], `${seedKey}:${cleanQuizId}:opt:${origIndex}`);
             const actualOptIdx = (attempted && !isNaN(clientOptIdx) && optOrder[clientOptIdx] !== undefined) ? optOrder[clientOptIdx] : clientOptIdx;
-            const isCorrect = attempted && actualOptIdx === q.answer;
             selectedText = attempted ? (q.options?.[actualOptIdx] || "Unknown") : "Skipped";
             correctText = q.options?.[q.answer] !== undefined ? q.options[q.answer] : "N/A";
-            status = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
+            if (isAdminEval) {
+                status = attempted ? "Pending Review" : "Skipped";
+            } else {
+                const isCorrect = attempted && actualOptIdx === q.answer;
+                status = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
+            }
+        } else {
+            // All other non-MCQ types (descriptive, diagram, numerical, reasoning, etc.)
+            if (attempted) {
+                if (typeof response === 'string' && response.startsWith('IMG_REF::')) {
+                    selectedText = "[Uploaded Answer Image]";
+                    if (includeImages) {
+                        selectedImage = await loadAnswerImage(response);
+                    }
+                } else if (isSafeBase64Image(response)) {
+                    selectedText = "[Uploaded Answer Image]";
+                    if (includeImages) selectedImage = response.trim();
+                } else {
+                    selectedText = String(response).slice(0, 2000);
+                }
+                status = isAdminEval ? "Pending Review" : "Needs Review";
+            }
+            correctText = q.model_answer || "Refer to marking scheme";
         }
 
         let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || '';
@@ -2641,11 +2899,12 @@ function buildDetailedQuizBreakdownList(realQuestions, safeUserAnswers, seedKey,
             qNum: origIndex + 1,
             question: q.question || "N/A",
             selectedText: String(selectedText),
+            selectedImage,
             correctText: String(correctText),
             status,
             explanation: String(rawExp || '').trim()
         });
-    });
+    }
 
     return breakdownItems;
 }
@@ -2654,11 +2913,28 @@ async function buildSavedAttemptResponse(email, cleanId, content) {
     const savedAttempt = await getPermanentStudentAttempt(email, cleanId);
     if (!savedAttempt) return null;
     const realQuestions = content.questions || [];
-    const breakdownItems = buildDetailedQuizBreakdownList(
+    const evalType = savedAttempt.evaluationType || getQuizEvaluationType(content);
+
+    // Administrator-evaluated tests never expose automated scores or breakdowns to students
+    if (evalType === 'administrator') {
+        return {
+            alreadyAttempted: true,
+            evaluationType: 'administrator',
+            quizId: cleanId,
+            chapterTitle: savedAttempt.chapterTitle || content.title || cleanId,
+            attemptedCount: Number(savedAttempt.attempted) || 0,
+            skipped: Number(savedAttempt.skipped) || 0,
+            total: realQuestions.length,
+            timestamp: savedAttempt.timestamp
+        };
+    }
+
+    const breakdownItems = await buildDetailedQuizBreakdownList(
         realQuestions,
         savedAttempt.userAnswers || {},
         savedAttempt.seedKey || '',
-        cleanId
+        cleanId,
+        { evaluationType: 'student', includeImages: false }
     );
     const stats = await computeQuizCompetitiveStats(
         cleanId,
@@ -2670,6 +2946,7 @@ async function buildSavedAttemptResponse(email, cleanId, content) {
     );
     return {
         alreadyAttempted: true,
+        evaluationType: 'student',
         quizId: cleanId,
         chapterTitle: savedAttempt.chapterTitle || content.title || cleanId,
         score: savedAttempt.score,
@@ -2933,7 +3210,7 @@ app.use((req, res, next) => {
     }
 
     // 2. Enforce strict payload size cap on non-diagram endpoints (100 KB max)
-    if (req.method === 'POST' && req.path !== '/api/submit') {
+    if (req.method === 'POST' && req.path !== '/api/submit' && req.path !== '/api/pause-quiz') {
         const contentLength = parseInt(req.headers['content-length'] || '0', 10);
         if (contentLength > 102400) {
             return res.status(413).json({ error: 'Payload too large.' });
@@ -3603,10 +3880,25 @@ app.get('/api/quiz/:id', async (req, res) => {
             return res.json(existingAttemptPayload);
         }
 
+        const evalType = getQuizEvaluationType(content);
+        const pausedRecord = await getPausedExam(authCheck.email, cleanId);
+        if (pausedRecord && Number(pausedRecord.remainingSeconds) > 0) {
+            return res.json({
+                totalQuestions: (content.questions || []).length,
+                isPaused: true,
+                remainingSeconds: Number(pausedRecord.remainingSeconds),
+                evaluationType: evalType
+            });
+        }
+
         const session = await getOrCreateExamSession(authCheck.signature, cleanId, null, false);
         if (session.error) return res.status(403).json({ error: session.error });
 
-        res.json({ totalQuestions: (content.questions || []).length });
+        res.json({
+            totalQuestions: (content.questions || []).length,
+            remainingSeconds: getSessionRemainingSeconds(session),
+            evaluationType: evalType
+        });
     } catch {
         res.status(500).json({ error: "Failed to read quiz file." });
     }
@@ -3702,7 +3994,24 @@ app.post('/api/start-quiz', async (req, res) => {
             return res.json(existingAttemptPayload);
         }
 
-        const session = await getOrCreateExamSession(authCheck.signature, cleanId, duration, true);
+        const evalType = getQuizEvaluationType(content);
+        const pausedRecord = await getPausedExam(authCheck.email, cleanId);
+        let session;
+        let resumedPayload = null;
+
+        if (pausedRecord && Number(pausedRecord.remainingSeconds) > 0) {
+            session = await getOrCreateExamSession(authCheck.signature, cleanId, duration, true, pausedRecord);
+            await deletePausedExam(authCheck.email, cleanId);
+            resumedPayload = {
+                resumed: true,
+                currentQuestionIndex: Number(pausedRecord.currentQuestionIndex) || 0,
+                savedAnswers: pausedRecord.userAnswers || {},
+                skippedQuestions: Array.isArray(pausedRecord.skippedQuestions) ? pausedRecord.skippedQuestions : []
+            };
+        } else {
+            session = await getOrCreateExamSession(authCheck.signature, cleanId, duration, true, null);
+        }
+
         if (session.error) return res.status(403).json({ error: session.error });
 
         // Layer 3: Lock this exam session to the student's current device class
@@ -3711,12 +4020,70 @@ app.post('/api/start-quiz', async (req, res) => {
 
         res.json({
             startTime: session.startTime,
+            activeSegmentStartTime: session.activeSegmentStartTime,
             duration: session.duration,
+            remainingSeconds: session.segmentRemainingSeconds,
             signature: session.signature,
-            cipherKey: session.xorKey
+            cipherKey: session.xorKey,
+            evaluationType: evalType,
+            ...(resumedPayload || { resumed: false })
         });
     } catch {
         res.status(500).json({ error: "Failed to start quiz session." });
+    }
+});
+
+// Pause an active test and freeze exact server-side remaining time + progress
+app.post('/api/pause-quiz', (req, res, next) => {
+    submitJsonParser(req, res, (err) => {
+        if (err) return res.status(400).json({ success: false, error: 'Invalid or oversized pause payload.' });
+        next();
+    });
+}, async (req, res) => {
+    try {
+        const token = extractAuthToken(req);
+        const authCheck = await verifyAuthToken(token, null, false);
+        if (!authCheck.valid) return res.status(401).json({ success: false, error: authCheck.error });
+        syncAuthCookieIfNeeded(req, res, token);
+
+        const { quizId, currentQuestionIndex, userAnswers, skippedQuestions } = req.body || {};
+        const cleanId = path.basename(String(quizId || '')).trim();
+        const filePath = resolveSafeQuizPath(cleanId);
+        if (!filePath) return res.status(400).json({ success: false, error: 'Invalid quiz ID.' });
+
+        const sessionKey = `exam:session:${authCheck.signature}`;
+        const rawSession = await stateStore.get(sessionKey);
+        if (!rawSession) return res.status(400).json({ success: false, error: 'No active quiz session to pause.' });
+
+        const session = typeof rawSession === 'string' ? JSON.parse(rawSession) : rawSession;
+        if (session.quizId !== cleanId) {
+            return res.status(400).json({ success: false, error: 'Active session does not match this quiz.' });
+        }
+
+        const remainingSeconds = getSessionRemainingSeconds(session);
+        if (remainingSeconds <= 1) {
+            return res.status(400).json({ success: false, error: 'Time is almost up; please submit the test.' });
+        }
+
+        const { storedAnswers } = await persistAnswersWithImageRefs(authCheck.email, cleanId, userAnswers || {});
+        const pausedRecord = {
+            quizId: cleanId,
+            duration: session.duration,
+            remainingSeconds,
+            originalStartTime: session.startTime,
+            seedKey: session.signature,
+            currentQuestionIndex: Math.max(0, parseInt(currentQuestionIndex, 10) || 0),
+            userAnswers: storedAnswers,
+            skippedQuestions: Array.isArray(skippedQuestions) ? skippedQuestions.slice(0, 500) : [],
+            pausedAt: new Date().toISOString()
+        };
+
+        await savePausedExam(authCheck.email, cleanId, pausedRecord);
+        await stateStore.del(sessionKey);
+
+        res.json({ success: true, remainingSeconds });
+    } catch (err) {
+        res.status(500).json({ success: false, error: 'Failed to pause quiz.' });
     }
 });
 
@@ -4187,12 +4554,20 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
         return res.status(400).json({ success: false, error: 'Tampered timer token detected.' });
     }
 
-    const elapsedSeconds = (Date.now() - effectiveStartTime) / 1000;
-    if (elapsedSeconds < 0 || elapsedSeconds > effectiveDuration + 120) {
+    // Support pause-resumed timing using active segment start + remaining budget
+    const activeSegStart = (lockedSession && lockedSession.quizId === cleanQuizId && lockedSession.activeSegmentStartTime)
+        ? Number(lockedSession.activeSegmentStartTime)
+        : effectiveStartTime;
+    const allowedWindowSec = (lockedSession && lockedSession.quizId === cleanQuizId && lockedSession.segmentRemainingSeconds !== undefined)
+        ? Number(lockedSession.segmentRemainingSeconds)
+        : effectiveDuration;
+
+    const elapsedSeconds = (Date.now() - activeSegStart) / 1000;
+    if (elapsedSeconds < 0 || elapsedSeconds > allowedWindowSec + 120) {
         return res.status(400).json({ success: false, error: 'Quiz time limit exceeded.' });
     }
 
-    // Per-exam submission lock & replay guard (prevents double-submitting the same attempt without burning the global login token)
+    // Per-exam submission lock & replay guard
     const lockKey = `sub:lock:${expectedTimerSig}`;
     const acquired = await stateStore.setNx(lockKey, '1', 60);
     if (!acquired) {
@@ -4205,16 +4580,22 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
         return res.status(403).json({ success: false, error: 'This quiz attempt has already been submitted.' });
     }
     await stateStore.del(sessionKey);
+    await deletePausedExam(email, cleanQuizId);
 
     try {
         const safeUserAnswers = (userAnswers && typeof userAnswers === 'object') ? userAnswers : {};
         const content = getCachedQuizContent(filePath);
         const realQuestions = content.questions || [];
+        const evalType = getQuizEvaluationType(content);
+        const isAdminEval = (evalType === 'administrator');
+
+        // Persist uploaded answer images cleanly into dedicated storage keys (IMG_REF::<id>)
+        const { storedAnswers: sanitizedAnswersToSave, resolvedImagesByKey } =
+            await persistAnswersWithImageRefs(email, cleanQuizId, safeUserAnswers);
 
         let correctCount = 0, incorrectCount = 0, attemptedCount = 0;
         const totalCount = realQuestions.length;
 
-        // Backward compatible seed check: supports both new per-exam signature seed and active pre-deploy authSignature seed
         const seedCandidates = [expectedTimerSig];
         if (authCheck.signature && authCheck.signature !== expectedTimerSig) {
             seedCandidates.push(authCheck.signature);
@@ -4233,35 +4614,54 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
 
             realQuestions.forEach((q, origIndex) => {
                 const clientIdx = origToClientIndex[origIndex];
-                const response = safeUserAnswers[clientIdx.toString()] !== undefined ? safeUserAnswers[clientIdx.toString()] : safeUserAnswers[clientIdx];
+                const keyStr = clientIdx.toString();
+                const response = sanitizedAnswersToSave[keyStr] !== undefined ? sanitizedAnswersToSave[keyStr] : sanitizedAnswersToSave[clientIdx];
+                const resolvedImg = resolvedImagesByKey[keyStr] || resolvedImagesByKey[clientIdx] || null;
                 const attempted = response !== undefined && response !== null && response !== "";
                 if (attempted) aCount++;
 
+                const qType = getNormalizedQuestionType(q);
                 let isCorrect = false, selText = "Skipped", corrText = "N/A", rawStatus = "Skipped", statusColor = "yellow";
 
-                if (q.type === 'descriptive' || q.type === 'diagram') {
-                    if (attempted && isSafeBase64Image(response)) selText = `<img src="${response.trim()}" style="max-width:200px;border-radius:4px;" />`;
-                    else selText = attempted ? escapeHtml(String(response).slice(0, 2000)) : "Skipped";
-                    corrText = escapeHtml(q.model_answer || "Refer to marking scheme");
-                    if (attempted) { rawStatus = "Needs Review"; statusColor = "orange"; }
-                } else if (q.type === 'fill_in_the_blanks' || q.type === 'fib') {
+                if (qType === 'fill_in_the_blanks' || qType === 'fib') {
                     selText = attempted ? escapeHtml(String(response).slice(0, 500)) : "Skipped";
                     corrText = escapeHtml(q.answer_text || q.model_answer || "Refer to marking scheme");
-                    isCorrect = attempted && String(response).trim().toLowerCase() === String(q.answer_text || q.model_answer || '').trim().toLowerCase();
-                    if (isCorrect) cCount++; else if (attempted) iCount++;
-                    rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
-                    statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
-                } else {
+                    if (isAdminEval) {
+                        rawStatus = attempted ? "Pending Review" : "Skipped";
+                        statusColor = attempted ? "lightblue" : "yellow";
+                    } else {
+                        isCorrect = attempted && String(response).trim().toLowerCase() === String(q.answer_text || q.model_answer || '').trim().toLowerCase();
+                        if (isCorrect) cCount++; else if (attempted) iCount++;
+                        rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
+                        statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
+                    }
+                } else if (qType === 'mcq') {
                     const clientOptIdx = parseInt(response, 10);
                     const optOrder = getSafeOptionPermutation(q.options || [], `${seedKey}:${cleanQuizId}:opt:${origIndex}`);
                     const actualOptIdx = (attempted && !isNaN(clientOptIdx) && optOrder[clientOptIdx] !== undefined) ? optOrder[clientOptIdx] : clientOptIdx;
 
-                    isCorrect = attempted && actualOptIdx === q.answer;
-                    if (isCorrect) cCount++; else if (attempted) iCount++;
                     selText = attempted ? escapeHtml(q.options?.[actualOptIdx] || "Unknown") : "Skipped";
                     corrText = q.options?.[q.answer] !== undefined ? escapeHtml(q.options[q.answer]) : "N/A";
-                    rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
-                    statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
+                    if (isAdminEval) {
+                        rawStatus = attempted ? "Pending Review" : "Skipped";
+                        statusColor = attempted ? "lightblue" : "yellow";
+                    } else {
+                        isCorrect = attempted && actualOptIdx === q.answer;
+                        if (isCorrect) cCount++; else if (attempted) iCount++;
+                        rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
+                        statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
+                    }
+                } else {
+                    if (attempted && resolvedImg) {
+                        selText = `<img src="${resolvedImg}" style="max-width:260px;border-radius:4px;" />`;
+                    } else {
+                        selText = attempted ? escapeHtml(String(response).slice(0, 2000)) : "Skipped";
+                    }
+                    corrText = escapeHtml(q.model_answer || "Refer to marking scheme");
+                    if (attempted) {
+                        rawStatus = isAdminEval ? "Pending Review" : "Needs Review";
+                        statusColor = isAdminEval ? "lightblue" : "orange";
+                    }
                 }
 
                 let questionText = escapeHtml(q.question || "N/A");
@@ -4279,31 +4679,25 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
             if (lockedSession && lockedSession.signature === expectedTimerSig) break;
         }
 
-        correctCount = bestEval.cCount;
-        incorrectCount = bestEval.iCount;
+        correctCount = isAdminEval ? null : bestEval.cCount;
+        incorrectCount = isAdminEval ? null : bestEval.iCount;
         attemptedCount = bestEval.aCount;
         const winningSeedKey = bestEval.seedKey || expectedTimerSig;
         const breakdownHtml = bestEval.html;
 
         const skippedCount = Math.max(0, totalCount - attemptedCount);
-        const scorePercentage = totalCount > 0 ? Number(((correctCount / totalCount) * 100).toFixed(1)) : 0.0;
-        const accuracyPercentage = attemptedCount > 0 ? Number(((correctCount / attemptedCount) * 100).toFixed(1)) : 0.0;
+        const scorePercentage = (!isAdminEval && totalCount > 0) ? Number(((correctCount / totalCount) * 100).toFixed(1)) : null;
+        const accuracyPercentage = (!isAdminEval && attemptedCount > 0) ? Number(((correctCount / attemptedCount) * 100).toFixed(1)) : null;
 
         const cleanClassName = String(className || '').trim().slice(0, 40);
         const cleanChapterTitle = String(chapterTitle || content.title || 'Quiz').trim().slice(0, 120);
         const fullTitle = (cleanClassName && !cleanChapterTitle.startsWith(cleanClassName)) ? `${cleanClassName} - ${cleanChapterTitle}` : cleanChapterTitle;
         const timestampIso = new Date().toISOString();
 
-        const sanitizedAnswersToSave = {};
-        Object.entries(safeUserAnswers).forEach(([k, v]) => {
-            sanitizedAnswersToSave[k] = (typeof v === 'string' && v.startsWith('data:image/'))
-                ? '[Diagram Image Submitted]'
-                : v;
-        });
-
         await savePermanentStudentAttempt(email, cleanQuizId, {
             quizId: cleanQuizId,
             chapterTitle: fullTitle,
+            evaluationType: evalType,
             seedKey: winningSeedKey,
             userAnswers: sanitizedAnswersToSave,
             score: correctCount,
@@ -4319,43 +4713,66 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
 
         const payload = {
             quizId: cleanQuizId,
+            evaluationType: evalType,
             firstName: escapeHtml(firstName), lastName: escapeHtml(lastName), email: escapeHtml(email),
             className: escapeHtml(cleanClassName), chapterTitle: escapeHtml(fullTitle),
             subject: `New Quiz Submission - ${fullTitle} - ${firstName} ${lastName}`.trim(),
-            score: correctCount, total: totalCount, attempted: attemptedCount, skipped: skippedCount,
-            correct: correctCount, incorrect: incorrectCount,
-            scorePercentage, accuracyPercentage,
+            score: isAdminEval ? 'Pending Admin Review' : correctCount,
+            total: totalCount, attempted: attemptedCount, skipped: skippedCount,
+            correct: isAdminEval ? 'Pending' : correctCount,
+            incorrect: isAdminEval ? 'Pending' : incorrectCount,
+            scorePercentage: isAdminEval ? 'Pending' : scorePercentage,
+            accuracyPercentage: isAdminEval ? 'Pending' : accuracyPercentage,
             breakdown: breakdownHtml, targetEmail: ADMIN_EMAIL, secretKey: APPS_SECRET
         };
 
-        const lightweightBreakdown = breakdownHtml.replace(/<img src="data:image\/[^;]+;base64,[^"]+"[^>]*>/g, '[Image submitted - Refer to email]');
-        const lightweightPayload = { ...payload, breakdown: lightweightBreakdown };
+        const lightweightBreakdown = breakdownHtml.replace(/<img src="data:image\/[^;]+;base64,[^"]+"[^>]*>/g, '[Image submitted - View in Admin Portal PDF]');
+        const lightweightPayload = { ...payload, score: correctCount, breakdown: lightweightBreakdown };
 
         await queueSubmissionBackup({ timestamp: timestampIso, ...lightweightPayload });
 
-        const stats = await computeQuizCompetitiveStats(cleanQuizId, fullTitle, cleanChapterTitle, email, correctCount, totalCount);
-        const breakdownItems = buildDetailedQuizBreakdownList(realQuestions, sanitizedAnswersToSave, winningSeedKey, cleanQuizId);
+        if (isAdminEval) {
+            res.json({
+                success: true,
+                evaluationType: 'administrator',
+                quizId: cleanQuizId,
+                chapterTitle: fullTitle,
+                attemptedCount,
+                skipped: skippedCount,
+                total: totalCount,
+                timestamp: timestampIso
+            });
+        } else {
+            const stats = await computeQuizCompetitiveStats(cleanQuizId, fullTitle, cleanChapterTitle, email, correctCount, totalCount);
+            const breakdownItems = await buildDetailedQuizBreakdownList(
+                realQuestions,
+                sanitizedAnswersToSave,
+                winningSeedKey,
+                cleanQuizId,
+                { evaluationType: 'student', includeImages: false }
+            );
 
-        // Send all competitive data + detailed breakdown to the frontend
-        res.json({ 
-            success: true, 
-            quizId: cleanQuizId,
-            chapterTitle: fullTitle,
-            score: correctCount, 
-            total: totalCount,
-            correct: correctCount,
-            incorrect: incorrectCount,
-            attemptedCount,
-            skipped: skippedCount,
-            scorePercentage,
-            accuracyPercentage,
-            percentile: stats.percentile,
-            average: stats.average,
-            totalAttempts: stats.totalAttempts,
-            leaderboard: stats.leaderboard,
-            breakdownItems,
-            timestamp: timestampIso
-        });
+            res.json({
+                success: true,
+                evaluationType: 'student',
+                quizId: cleanQuizId,
+                chapterTitle: fullTitle,
+                score: correctCount,
+                total: totalCount,
+                correct: correctCount,
+                incorrect: incorrectCount,
+                attemptedCount,
+                skipped: skippedCount,
+                scorePercentage,
+                accuracyPercentage,
+                percentile: stats.percentile,
+                average: stats.average,
+                totalAttempts: stats.totalAttempts,
+                leaderboard: stats.leaderboard,
+                breakdownItems,
+                timestamp: timestampIso
+            });
+        }
 
         const scriptURL = process.env.APP_SCRIPT_URL;
         if (scriptURL && APPS_SECRET) {
@@ -6025,15 +6442,17 @@ app.post('/api/admin/quiz-attempts', async (req, res) => {
         const attempts = [];
         const seenEmails = new Set();
 
-        const addAttemptRecord = (email, name, score, total, timestamp) => {
+        const addAttemptRecord = (email, name, score, total, timestamp, evaluationType = 'student') => {
             const cleanEm = String(email || 'unknown').trim().toLowerCase();
             const uniqueKey = `${cleanEm}_${timestamp}`;
             if (!seenEmails.has(uniqueKey)) {
                 seenEmails.add(uniqueKey);
+                const isAdminEval = evaluationType === 'administrator' || score === null || score === 'Pending Admin Review';
                 attempts.push({
                     email: cleanEm,
                     name: name || 'Student',
-                    score: Number(score) || 0,
+                    evaluationType: isAdminEval ? 'administrator' : 'student',
+                    score: isAdminEval ? null : (Number(score) || 0),
                     total: Number(total) || 1,
                     timestamp: timestamp || new Date().toISOString()
                 });
@@ -6071,23 +6490,29 @@ app.post('/api/admin/quiz-attempts', async (req, res) => {
 });
 
 function getQuizzesFolderCatalog() {
-    const quizzesDir = path.join(__dirname, 'quizzes');
+    const folders = [
+        { dir: path.join(__dirname, 'quizzes'), label: 'Mock Test (/quizzes)' },
+        { dir: path.join(__dirname, 'descriptive'), label: 'Descriptive Test (/descriptive)' }
+    ];
     const byId = new Map();
     const byTitle = new Map();
-    if (!fs.existsSync(quizzesDir)) return { byId, byTitle };
 
-    const files = getAllJsonFiles(quizzesDir);
-    for (const filePath of files) {
-        try {
-            const fileBase = path.basename(filePath, '.json');
-            const normId = fileBase.trim().toLowerCase();
-            const content = getCachedQuizContent(filePath);
-            const title = (content && content.title) ? String(content.title).trim() : fileBase;
-            const total = Array.isArray(content?.questions) ? content.questions.length : 0;
-            const meta = { id: fileBase, normId, title, filePath, total };
-            byId.set(normId, meta);
-            byTitle.set(title.toLowerCase(), meta);
-        } catch {}
+    for (const { dir, label } of folders) {
+        if (!fs.existsSync(dir)) continue;
+        const files = getAllJsonFiles(dir);
+        for (const filePath of files) {
+            try {
+                const fileBase = path.basename(filePath, '.json');
+                const normId = fileBase.trim().toLowerCase();
+                const content = getCachedQuizContent(filePath);
+                const title = (content && content.title) ? String(content.title).trim() : fileBase;
+                const total = Array.isArray(content?.questions) ? content.questions.length : 0;
+                const evalType = getQuizEvaluationType(content);
+                const meta = { id: fileBase, normId, title, filePath, total, folderLabel: label, evaluationType: evalType };
+                if (!byId.has(normId)) byId.set(normId, meta);
+                if (!byTitle.has(title.toLowerCase())) byTitle.set(title.toLowerCase(), meta);
+            } catch {}
+        }
     }
     return { byId, byTitle };
 }
@@ -6187,19 +6612,22 @@ async function getQuizFolderAttemptReports() {
         if (deduped.has(key)) return;
 
         const storedQuizId = path.basename(String(att.quizId || rawQuizId || meta.id)).trim().replace(/\.json$/i, '');
+        const evalType = att.evaluationType || meta.evaluationType || 'student';
+        const isAdminEval = evalType === 'administrator';
         const total = Number(att.total) || meta.total || 0;
-        const correct = Number(att.correct !== undefined ? att.correct : att.score) || 0;
-        const attempted = att.attempted !== undefined ? Number(att.attempted) : correct;
-        const incorrect = Number(att.incorrect !== undefined ? att.incorrect : Math.max(0, attempted - correct));
+        const correct = isAdminEval ? null : (Number(att.correct !== undefined ? att.correct : att.score) || 0);
+        const attempted = att.attempted !== undefined ? Number(att.attempted) : (correct || 0);
+        const incorrect = isAdminEval ? null : Number(att.incorrect !== undefined ? att.incorrect : Math.max(0, attempted - correct));
         const skipped = Number(att.skipped !== undefined ? att.skipped : Math.max(0, total - attempted));
-        const percentage = total > 0 ? Number(((correct / total) * 100).toFixed(1)) : 0.0;
+        const percentage = (!isAdminEval && total > 0) ? Number(((correct / total) * 100).toFixed(1)) : null;
         const studentName = nameMap.get(cleanEmail) || fallbackName || cleanEmail.split('@')[0].toUpperCase();
 
         deduped.set(key, {
             reportId: encodeQuizAttemptReportId(cleanEmail, storedQuizId),
             sessionId: `quiz::${meta.normId}`,
             sourceType: 'quiz',
-            roomName: 'Mock Test (/quizzes)',
+            evaluationType: evalType,
+            roomName: meta.folderLabel || 'Mock Test (/quizzes)',
             quizId: storedQuizId,
             quizFile: meta.id,
             quizTitle: meta.title,
@@ -6207,6 +6635,7 @@ async function getQuizFolderAttemptReports() {
             email: cleanEmail,
             correct,
             incorrect,
+            attempted,
             skipped,
             total,
             percentage,
@@ -6287,30 +6716,34 @@ async function getQuizFolderAttemptDetail(reportId) {
     }
 
     if (savedAttempt) {
-        const breakdown = buildDetailedQuizBreakdownList(
+        const evalType = savedAttempt.evaluationType || meta.evaluationType || 'student';
+        const isAdminEval = evalType === 'administrator';
+        const breakdown = await buildDetailedQuizBreakdownList(
             realQuestions,
             savedAttempt.userAnswers || {},
             savedAttempt.seedKey || '',
-            savedAttempt.quizId || decoded.quizId
+            savedAttempt.quizId || decoded.quizId,
+            { evaluationType: evalType, includeImages: true }
         );
         const total = realQuestions.length || Number(savedAttempt.total) || 0;
-        const correct = Number(savedAttempt.correct !== undefined ? savedAttempt.correct : savedAttempt.score) || 0;
-        const attempted = savedAttempt.attempted !== undefined ? Number(savedAttempt.attempted) : correct;
-        const incorrect = Number(savedAttempt.incorrect !== undefined ? savedAttempt.incorrect : Math.max(0, attempted - correct));
+        const correct = isAdminEval ? null : (Number(savedAttempt.correct !== undefined ? savedAttempt.correct : savedAttempt.score) || 0);
+        const attempted = savedAttempt.attempted !== undefined ? Number(savedAttempt.attempted) : (correct || 0);
+        const incorrect = isAdminEval ? null : Number(savedAttempt.incorrect !== undefined ? savedAttempt.incorrect : Math.max(0, attempted - correct));
         const skipped = Number(savedAttempt.skipped !== undefined ? savedAttempt.skipped : Math.max(0, total - attempted));
         return {
             reportId,
             sessionId: `quiz::${meta.normId}`,
             sourceType: 'quiz',
-            roomName: 'Mock Test (/quizzes)',
+            evaluationType: evalType,
+            roomName: meta.folderLabel || 'Mock Test (/quizzes)',
             quizId: meta.id,
             quizFile: meta.id,
             quizTitle: meta.title,
             studentName: nameMap.get(decoded.email) || decoded.email.split('@')[0].toUpperCase(),
             email: decoded.email,
-            percentage: total > 0 ? Number(((correct / total) * 100).toFixed(1)) : 0.0,
+            percentage: (!isAdminEval && total > 0) ? Number(((correct / total) * 100).toFixed(1)) : null,
             endedAt: savedAttempt.timestamp || '',
-            scorecard: { correct, incorrect, skipped, total },
+            scorecard: { correct, incorrect, attempted, skipped, total },
             breakdown
         };
     }
@@ -6361,6 +6794,19 @@ async function deleteQuizFolderAttempt(reportId) {
     const { byId } = getQuizzesFolderCatalog();
     const meta = byId.get(normTargetId);
     const normTargetTitle = meta ? meta.title.toLowerCase() : '';
+
+    // 0. Clean up any uploaded answer images attached to this attempt
+    try {
+        const existingAttempt = (await getPermanentStudentAttempt(cleanEmail, decoded.quizId)) ||
+            (meta ? await getPermanentStudentAttempt(cleanEmail, meta.id) : null);
+        if (existingAttempt && existingAttempt.userAnswers) {
+            for (const v of Object.values(existingAttempt.userAnswers)) {
+                if (typeof v === 'string' && v.startsWith('IMG_REF::')) {
+                    await deleteAnswerImage(v);
+                }
+            }
+        }
+    } catch {}
 
     // 1. Delete matching Redis & fallbackMap attempt:v1:<email>:<quizId> keys
     const prefix = `attempt:v1:${cleanEmail}:`;

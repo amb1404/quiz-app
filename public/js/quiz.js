@@ -10,7 +10,11 @@ let skippedQuestions = new Set();
 let timeRemaining = 900;
 let quizDuration = 900;
 let serverStartTime = 0;
+let activeSegmentStartTime = 0;
+let segmentRemainingSeconds = 900;
 let timerSignature = "";
+let activeQuizEvalType = "student";
+let isQuizPaused = false;
 let timerInterval;
 let selectedClassName = "";
 let selectedSubjectName = "";
@@ -103,7 +107,10 @@ function updateState() {
         selectedDescriptiveClass,
         selectedDescriptiveSubject,
         selectedNeetUnit,
-        selectedNeetChapter
+        selectedNeetChapter,
+        activeQuizEvalType,
+        activeSegmentStartTime,
+        segmentRemainingSeconds
     };
     MainNav.saveSessionState(
         CURRENT_ROUTE, currentQuizId, activeQuizTitle, currentQuestionIndex,
@@ -261,6 +268,9 @@ async function restoreSessionState(state) {
         timeRemaining = state.timeRemaining || 900;
         quizDuration = state.quizDuration || 900;
         serverStartTime = state.serverStartTime || 0;
+        activeSegmentStartTime = state.activeSegmentStartTime || serverStartTime || 0;
+        segmentRemainingSeconds = state.segmentRemainingSeconds || quizDuration || 900;
+        activeQuizEvalType = state.activeQuizEvalType || 'student';
         timerSignature = state.timerSignature || '';
         currentQuestionsCount = state.currentQuestionsCount || 0;
         questionCache = state.questionCache || {};
@@ -391,8 +401,20 @@ async function restoreSessionState(state) {
                 }
                 const metaData = await qRes.json();
                 currentQuestionsCount = metaData.totalQuestions || currentQuestionsCount;
-                timeRemaining = Math.max(0, quizDuration - Math.floor((Date.now() - serverStartTime) / 1000));
+                activeQuizEvalType = metaData.evaluationType || activeQuizEvalType || 'student';
+
+                if (metaData.isPaused) {
+                    timeRemaining = Number(metaData.remainingSeconds) || timeRemaining;
+                    showScreen('quiz-screen');
+                    showPausedOverlay(timeRemaining);
+                    return;
+                }
+
+                timeRemaining = metaData.remainingSeconds !== undefined
+                    ? Math.max(0, Number(metaData.remainingSeconds))
+                    : Math.max(0, segmentRemainingSeconds - Math.floor((Date.now() - activeSegmentStartTime) / 1000));
                 showScreen('quiz-screen');
+                ensurePauseButton();
                 await renderQuestion();
                 startTimer();
             } else {
@@ -462,6 +484,8 @@ function goBack() {
 function goHome() {
     screenHistory = [];
     clearInterval(timerInterval);
+    isQuizPaused = false;
+    removePausedOverlay();
     userAnswers = {};
     skippedQuestions = new Set();
     activePremiumPdf = null;
@@ -910,9 +934,14 @@ async function attemptQuizStart() {
         }
 
         serverStartTime = startData.startTime;
+        activeSegmentStartTime = startData.activeSegmentStartTime || Date.now();
         timerSignature = startData.signature;
         quizDuration = startData.duration || timeRemaining;
-        timeRemaining = quizDuration;
+        segmentRemainingSeconds = startData.remainingSeconds !== undefined ? Number(startData.remainingSeconds) : quizDuration;
+        timeRemaining = segmentRemainingSeconds;
+        activeQuizEvalType = startData.evaluationType || 'student';
+        isQuizPaused = false;
+        removePausedOverlay();
 
         const qRes = await fetch('/api/quiz/' + encodeURIComponent(currentQuizId), {
             credentials: 'same-origin',
@@ -928,25 +957,158 @@ async function attemptQuizStart() {
         const metaData = await qRes.json();
         currentQuestionsCount = metaData.totalQuestions || 0;
 
-        currentQuestionIndex = 0;
-        userAnswers = {};
-        skippedQuestions = new Set();
+        if (startData.resumed) {
+            currentQuestionIndex = Math.min(
+                Math.max(0, Number(startData.currentQuestionIndex) || 0),
+                Math.max(0, currentQuestionsCount - 1)
+            );
+            userAnswers = startData.savedAnswers || {};
+            skippedQuestions = new Set(startData.skippedQuestions || []);
+        } else {
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            skippedQuestions = new Set();
+        }
         screenHistory = [];
         questionCache = {};
 
         const qBox = document.getElementById('question-box');
         const oBox = document.getElementById('options-container');
-        if (qBox) qBox.innerText = 'Loading Question 1...';
+        if (qBox) qBox.innerText = `Loading Question ${currentQuestionIndex + 1}...`;
         if (oBox) oBox.innerHTML = '';
 
         showScreen('quiz-screen');
+        ensurePauseButton();
         await renderQuestion();
         startTimer();
+
+        if (startData.resumed) {
+            const rm = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const rs = (timeRemaining % 60).toString().padStart(2, '0');
+            alert(`Test resumed from Question ${currentQuestionIndex + 1} with ${rm}:${rs} remaining.`);
+        }
     } catch (err) {
         alert('Network error while starting quiz. Please try again.');
     }
 }
+function ensurePauseButton() {
+    let pauseBtn = document.getElementById('pause-quiz-btn');
+    if (!pauseBtn) {
+        pauseBtn = document.createElement('button');
+        pauseBtn.id = 'pause-quiz-btn';
+        pauseBtn.type = 'button';
+        pauseBtn.innerText = '⏸ Pause Test';
+        pauseBtn.style.cssText = 'padding:7px 14px;background:#f59e0b;color:#0f172a;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;margin-left:10px;vertical-align:middle;';
+        pauseBtn.addEventListener('click', pauseQuiz);
 
+        const timeEl = document.getElementById('time-left');
+        const submitBtn = document.getElementById('submit-btn');
+        if (timeEl && timeEl.parentNode) {
+            timeEl.insertAdjacentElement('afterend', pauseBtn);
+        } else if (submitBtn && submitBtn.parentNode) {
+            submitBtn.insertAdjacentElement('beforebegin', pauseBtn);
+        }
+    }
+    pauseBtn.disabled = false;
+    pauseBtn.innerText = '⏸ Pause Test';
+    pauseBtn.style.display = 'inline-block';
+}
+
+function removePausedOverlay() {
+    const existing = document.getElementById('quiz-paused-overlay');
+    if (existing) existing.remove();
+}
+
+function showPausedOverlay(remSec) {
+    isQuizPaused = true;
+    clearInterval(timerInterval);
+    MainNav.clearExamMode();
+    removePausedOverlay();
+
+    const m = Math.floor(Math.max(0, remSec) / 60).toString().padStart(2, '0');
+    const s = (Math.max(0, remSec) % 60).toString().padStart(2, '0');
+
+    const overlay = document.createElement('div');
+    overlay.id = 'quiz-paused-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;font-family:sans-serif;backdrop-filter:blur(4px);';
+    overlay.innerHTML =
+        '<div style="background:#ffffff;max-width:440px;width:100%;border-radius:14px;padding:28px 24px;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,0.35);">' +
+            '<div style="font-size:44px;margin-bottom:8px;">⏸️</div>' +
+            '<h2 style="margin:0 0 8px 0;color:#1e3a8a;">Test Paused</h2>' +
+            '<p style="margin:0 0 12px 0;color:#475569;font-size:14px;line-height:1.5;">Your answers and remaining time have been safely saved on the server. You can resume right now or return later from the portal.</p>' +
+            '<div style="display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:8px 18px;border-radius:20px;font-weight:800;font-size:16px;margin-bottom:22px;">⏱ Time Remaining: ' + m + ':' + s + '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                '<button id="btn-resume-paused-now" type="button" style="width:100%;padding:12px;background:#10b981;color:#ffffff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;">▶ Resume Test Now</button>' +
+                '<button id="btn-exit-paused-later" type="button" style="width:100%;padding:11px;background:#e2e8f0;color:#1e293b;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;">🏠 Exit & Resume Later</button>' +
+            '</div>' +
+        '</div>';
+
+    document.body.appendChild(overlay);
+
+    document.getElementById('btn-resume-paused-now')?.addEventListener('click', () => {
+        removePausedOverlay();
+        attemptQuizStart();
+    });
+    document.getElementById('btn-exit-paused-later')?.addEventListener('click', () => {
+        removePausedOverlay();
+        sessionStorage.removeItem('pioneers_prep_state');
+        try { localStorage.removeItem(getBackupStorageKey()); } catch (e) {}
+        goHome();
+    });
+}
+
+async function pauseQuiz() {
+    if (isQuizPaused || !currentQuizId) return;
+    const pauseBtn = document.getElementById('pause-quiz-btn');
+    if (pauseBtn) {
+        pauseBtn.disabled = true;
+        pauseBtn.innerText = 'Pausing...';
+    }
+    clearInterval(timerInterval);
+
+    const token = localStorage.getItem('pp_id_token');
+    try {
+        const res = await fetch('/api/pause-quiz', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                quizId: currentQuizId,
+                currentQuestionIndex,
+                userAnswers,
+                skippedQuestions: Array.from(skippedQuestions)
+            })
+        });
+        if (res.status === 401) {
+            handleExpiredSession();
+            return;
+        }
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            alert(data.error || 'Could not pause test right now.');
+            if (pauseBtn) {
+                pauseBtn.disabled = false;
+                pauseBtn.innerText = '⏸ Pause Test';
+            }
+            startTimer();
+            return;
+        }
+
+        timeRemaining = Number(data.remainingSeconds) || timeRemaining;
+        sessionStorage.removeItem('pioneers_prep_state');
+        showPausedOverlay(timeRemaining);
+    } catch (err) {
+        alert('Network error while pausing test. Please try again.');
+        if (pauseBtn) {
+            pauseBtn.disabled = false;
+            pauseBtn.innerText = '⏸ Pause Test';
+        }
+        startTimer();
+    }
+}
 async function attemptPdfDownload() {
     const token = localStorage.getItem('pp_id_token');
     const first = localStorage.getItem('pp_fname');
@@ -1030,52 +1192,16 @@ async function renderQuestion() {
     }
 
     const q = questionCache[currentQuestionIndex];
+    const qType = String(q.type || 'mcq').trim().toLowerCase();
     questionBox.innerText = `Q.${currentQuestionIndex + 1}: ${q.question}`;
     container.innerHTML = '';
+    ensurePauseButton();
 
-    if (q.type === 'descriptive' || q.type === 'diagram') {
-        const label = document.createElement('label');
-        label.innerText = q.type === 'diagram' ? 'Upload image of your drawn diagram/copy:' : 'Upload image of your written answer copy:';
-        label.style.cssText = 'display:block;font-weight:600;margin-bottom:8px;color:#334155;';
-
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file'; 
-        fileInput.accept = 'image/*';
-        fileInput.setAttribute('capture', 'environment');
-
-        if (userAnswers[currentQuestionIndex] !== undefined) {
-            const preview = document.createElement('p');
-            preview.style.color = '#15803d';
-            preview.textContent = '✅ Image uploaded successfully for this question.';
-            container.appendChild(preview);
-        }
-
-        fileInput.addEventListener('change', e => {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = event => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width, height = img.height;
-                    const maxDim = 800;
-                    if (width > height && width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
-                    else if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
-                    canvas.width = width; canvas.height = height;
-                    const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
-                    userAnswers[currentQuestionIndex] = canvas.toDataURL('image/jpeg', 0.7);
-                    skippedQuestions.delete(currentQuestionIndex);
-                    updateQuizStats();
-                    alert('Image attached successfully! Click Next to proceed.');
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-        container.appendChild(label); container.appendChild(fileInput);
-    } else if (q.type === 'fill_in_the_blanks' || q.type === 'fib') {
+    if (qType === 'fill_in_the_blanks' || qType === 'fib') {
         const input = document.createElement('input');
-        input.type = 'text'; input.placeholder = 'Type your answer here...';
+        input.type = 'text';
+        input.placeholder = 'Type your answer here...';
+        input.style.cssText = 'width:100%;padding:12px 14px;border:2px solid #cbd5e1;border-radius:8px;font-size:15px;box-sizing:border-box;';
         if (userAnswers[currentQuestionIndex] !== undefined) input.value = userAnswers[currentQuestionIndex];
         input.addEventListener('input', e => {
             const v = e.target.value.trim();
@@ -1084,8 +1210,8 @@ async function renderQuestion() {
             updateQuizStats();
         });
         container.appendChild(input);
-    } else {
-        q.options.forEach((opt, idx) => {
+    } else if (qType === 'mcq') {
+        (q.options || []).forEach((opt, idx) => {
             const btn = document.createElement('button');
             btn.className = `option-btn${userAnswers[currentQuestionIndex] === idx ? ' selected' : ''}`;
             btn.innerText = opt;
@@ -1098,6 +1224,97 @@ async function renderQuestion() {
             });
             container.appendChild(btn);
         });
+    } else {
+        // ALL other non-MCQ types -> Styled Image Upload Button + Preview
+        const wrap = document.createElement('div');
+        wrap.className = 'answer-upload-wrap';
+        wrap.style.cssText = 'background:#f8fafc;border:2px dashed #94a3b8;border-radius:10px;padding:18px;text-align:center;';
+
+        const label = document.createElement('p');
+        label.innerText = qType === 'diagram'
+            ? 'Upload a clear photo of your drawn diagram:'
+            : 'Upload a clear photo of your handwritten answer / solution:';
+        label.style.cssText = 'margin:0 0 12px 0;font-weight:600;color:#334155;font-size:14px;';
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        fileInput.style.display = 'none';
+
+        const uploadBtn = document.createElement('button');
+        uploadBtn.type = 'button';
+        uploadBtn.style.cssText = 'padding:11px 20px;background:#2563eb;color:#ffffff;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 8px rgba(37,99,235,0.25);';
+
+        const previewBox = document.createElement('div');
+        previewBox.className = 'upload-preview-box';
+        previewBox.style.marginTop = '12px';
+
+        const renderUploadPreview = () => {
+            const existingVal = userAnswers[currentQuestionIndex];
+            previewBox.innerHTML = '';
+            if (existingVal) {
+                uploadBtn.innerText = '🔄 Replace Uploaded Image';
+                const statusP = document.createElement('p');
+                statusP.style.cssText = 'color:#15803d;font-weight:700;font-size:13.5px;margin:0 0 8px 0;';
+                if (typeof existingVal === 'string' && existingVal.startsWith('data:image/')) {
+                    statusP.textContent = '✅ Image attached for this question:';
+                    previewBox.appendChild(statusP);
+                    const thumb = document.createElement('img');
+                    thumb.src = existingVal;
+                    thumb.alt = 'Uploaded answer preview';
+                    thumb.style.cssText = 'max-width:100%;max-height:260px;border-radius:8px;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(0,0,0,0.08);';
+                    previewBox.appendChild(thumb);
+                } else {
+                    statusP.textContent = '✅ Previously uploaded answer image is safely saved. Upload a new photo only if you want to replace it.';
+                    previewBox.appendChild(statusP);
+                }
+            } else {
+                uploadBtn.innerText = '📷 Upload Answer Image';
+            }
+        };
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            uploadBtn.disabled = true;
+            uploadBtn.innerText = 'Processing image...';
+            const reader = new FileReader();
+            reader.onload = event => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width, height = img.height;
+                    const maxDim = 1200;
+                    if (width > height && width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                    else if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    userAnswers[currentQuestionIndex] = canvas.toDataURL('image/jpeg', 0.78);
+                    skippedQuestions.delete(currentQuestionIndex);
+                    uploadBtn.disabled = false;
+                    renderUploadPreview();
+                    updateQuizStats();
+                };
+                img.onerror = () => {
+                    uploadBtn.disabled = false;
+                    renderUploadPreview();
+                    alert('Could not read the selected image. Please try another photo.');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        renderUploadPreview();
+        wrap.appendChild(label);
+        wrap.appendChild(fileInput);
+        wrap.appendChild(uploadBtn);
+        wrap.appendChild(previewBox);
+        container.appendChild(wrap);
     }
     updateQuizStats();
 }
@@ -1126,6 +1343,11 @@ function clearResponse() {
     document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
     const input = document.querySelector('#options-container input');
     if (input) input.value = '';
+    const uploadWrap = document.querySelector('#options-container .answer-upload-wrap');
+    if (uploadWrap) {
+        renderQuestion();
+        return;
+    }
     updateQuizStats();
 }
 
@@ -1181,7 +1403,10 @@ async function submitQuiz(isAuto = false) {
         }
         const data = await res.json();
         if (res.ok && data.success) {
+            isQuizPaused = false;
+            removePausedOverlay();
             sessionStorage.removeItem('pioneers_prep_state');
+            try { localStorage.removeItem(getBackupStorageKey()); } catch (e) {}
             let resultScreen = document.getElementById('result-screen');
             if (!resultScreen) {
                 const mainEl = document.querySelector('main.site-main') || document.body;
@@ -1201,7 +1426,9 @@ async function submitQuiz(isAuto = false) {
                 };
                 sessionStorage.setItem('pioneers_prep_state', JSON.stringify(resultState));
             } catch (err) {}
-            triggerCelebration();
+            if (data.evaluationType !== 'administrator') {
+                triggerCelebration();
+            }
         } else {
             alert(data.error || 'Submission failed.');
             goHome();

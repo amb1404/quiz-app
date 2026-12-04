@@ -2256,14 +2256,19 @@
                 return;
             }
 
-            tbody.innerHTML = data.attempts.map(att => `
+            tbody.innerHTML = data.attempts.map(att => {
+                const isAdminEval = att.evaluationType === 'administrator' || att.score === null;
+                const scoreCell = isAdminEval
+                    ? `<span style="color:#fbbf24;">Pending Admin Review</span>`
+                    : `${Number(att.score) || 0} / ${Number(att.total) || 1} (${(((Number(att.score) || 0) / (Number(att.total) || 1)) * 100).toFixed(1)}%)`;
+                return `
                 <tr>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${escReportHtml(att.email)}</td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${escReportHtml(att.name)}</td>
-                    <td style="padding: 10px; border-bottom: 1px solid #334155; font-weight:bold; color:#34d399;">${Number(att.score) || 0} / ${Number(att.total) || 1} (${(((Number(att.score) || 0) / (Number(att.total) || 1)) * 100).toFixed(1)}%)</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #334155; font-weight:bold; color:#34d399;">${scoreCell}</td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${escReportHtml(new Date(att.timestamp).toLocaleString('en-IN'))}</td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
         } catch (e) {
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 12px; color:#f87171;">Network error.</td></tr>';
         }
@@ -2302,7 +2307,11 @@
         }
 
         tbody.innerHTML = filtered.map((r) => {
-            const pct = (r.total > 0 ? ((r.correct / r.total) * 100).toFixed(1) : '0.0');
+            const isAdminEval = r.evaluationType === 'administrator' || r.correct === null;
+            const pct = (!isAdminEval && r.total > 0) ? ((r.correct / r.total) * 100).toFixed(1) : '0.0';
+            const scoreLabel = isAdminEval
+                ? `<span style="color:#fbbf24;">Pending Review (${r.attempted !== undefined ? r.attempted : 0}/${r.total} ans)</span>`
+                : `${r.correct} / ${r.total} (${pct}%)`;
             const dateStr = r.endedAt ? new Date(r.endedAt).toLocaleString('en-IN') : '-';
             return `
                 <tr>
@@ -2316,7 +2325,7 @@
                         ${r.email ? `<div style="font-size: 12px; color: #94a3b8;">${escReportHtml(r.email)}</div>` : ''}
                     </td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155; font-weight: bold; color: #34d399;">
-                        ${r.correct} / ${r.total} (${pct}%)
+                        ${scoreLabel}
                     </td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155; display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" style="background:#3b82f6; border: none; border-radius: 4px; color: white; padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer;" data-action="live-report-view" data-report-id="${escReportHtml(r.reportId)}">👁️ View</button>
@@ -2441,13 +2450,17 @@
 
         const scorecard = report.scorecard || { correct: 0, incorrect: 0, skipped: 0, total: 0 };
         const breakdown = Array.isArray(report.breakdown) ? report.breakdown : [];
-        const percentage = scorecard.total > 0 ? ((scorecard.correct / scorecard.total) * 100).toFixed(1) : '0.0';
+        const isAdminEval = report.evaluationType === 'administrator' || scorecard.correct === null;
+        const percentage = (!isAdminEval && scorecard.total > 0) ? ((scorecard.correct / scorecard.total) * 100).toFixed(1) : '0.0';
         const dateText = report.endedAt ? new Date(report.endedAt).toLocaleString('en-IN') : '';
         const isMockQuiz = report.sourceType === 'quiz' || String(report.reportId || '').startsWith('qa_');
-        const reportHeaderTitle = isMockQuiz ? 'Pioneers Prep - Mock Test Report' : 'Pioneers Prep - Live Mock Report';
+        const reportHeaderTitle = isAdminEval
+            ? 'Pioneers Prep - Administrator Evaluation Copy'
+            : (isMockQuiz ? 'Pioneers Prep - Mock Test Report' : 'Pioneers Prep - Live Mock Report');
         const contextLabel = isMockQuiz
-            ? `Mock Test • ${escReportHtml(report.quizTitle || report.quizFile)}${dateText ? ' • ' + escReportHtml(dateText) : ''}`
+            ? `${escReportHtml(report.roomName || 'Mock Test')} • ${escReportHtml(report.quizTitle || report.quizFile)}${dateText ? ' • ' + escReportHtml(dateText) : ''}`
             : `Room: ${escReportHtml(report.roomName || report.quizId)} • ${escReportHtml(report.quizTitle || report.quizFile)}${dateText ? ' • ' + escReportHtml(dateText) : ''}`;
+        const safeFileStudent = String(report.studentName || 'Student').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40);
 
         let html = `
             <div style="max-width: 900px; margin: 0 auto; font-family: sans-serif; background: #fff; color: #0f172a;">
@@ -2467,15 +2480,25 @@
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 26px; text-align: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
                     <div style="font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">${escReportHtml(report.studentName)}${report.email ? ' • ' + escReportHtml(report.email) : ''}</div>
                     <div style="font-size: 13px; color: #64748b; margin-bottom: 14px;">${contextLabel}</div>
-                    <h2 style="margin: 0 0 10px 0; color: #334155;">Final Scorecard</h2>
-                    <h1 style="font-size: 54px; margin: 0; color: #2563eb; line-height: 1;">${percentage}%</h1>
-                    <p style="font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 8px;">${scorecard.correct} / ${scorecard.total} Correct</p>
+                    ${isAdminEval ? `
+                        <h2 style="margin: 0 0 8px 0; color: #1e3a8a;">Administrator Evaluation Sheet</h2>
+                        <p style="font-size: 15px; color: #475569; margin: 4px 0 16px 0;">Automated scoring is disabled for this test. Grade manually below.</p>
+                        <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                            <span style="background: #dbeafe; color: #1d4ed8; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">📝 Attempted: ${scorecard.attempted !== undefined ? scorecard.attempted : (scorecard.total - scorecard.skipped)} / ${scorecard.total}</span>
+                            <span style="background: #fef9c3; color: #854d0e; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">⚠️ Skipped: ${scorecard.skipped}</span>
+                            <span style="background: #f1f5f9; color: #0f172a; border: 1px dashed #64748b; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 15px;">Marks Awarded: ______ / ______</span>
+                        </div>
+                    ` : `
+                        <h2 style="margin: 0 0 10px 0; color: #334155;">Final Scorecard</h2>
+                        <h1 style="font-size: 54px; margin: 0; color: #2563eb; line-height: 1;">${percentage}%</h1>
+                        <p style="font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 8px;">${scorecard.correct} / ${scorecard.total} Correct</p>
 
-                    <div style="display: flex; justify-content: center; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
-                        <span style="background: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">✅ Correct: ${scorecard.correct}</span>
-                        <span style="background: #fee2e2; color: #991b1b; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">❌ Incorrect: ${scorecard.incorrect}</span>
-                        <span style="background: #fef9c3; color: #854d0e; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">⚠️ Skipped: ${scorecard.skipped}</span>
-                    </div>
+                        <div style="display: flex; justify-content: center; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+                            <span style="background: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">✅ Correct: ${scorecard.correct}</span>
+                            <span style="background: #fee2e2; color: #991b1b; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">❌ Incorrect: ${scorecard.incorrect}</span>
+                            <span style="background: #fef9c3; color: #854d0e; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px;">⚠️ Skipped: ${scorecard.skipped}</span>
+                        </div>
+                    `}
                 </div>
 
                 <h3 style="color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 0;">Detailed Question Breakdown</h3>
@@ -2500,10 +2523,23 @@
         }
 
         breakdown.forEach((item) => {
-            const statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : (item.status === 'Needs Review' ? '#2563eb' : '#eab308'));
-            const statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : (item.status === 'Needs Review' ? '#dbeafe' : '#fef9c3'));
-            const selColor = item.status === 'Correct' ? '#15803d' : (item.status === 'Incorrect' ? '#991b1b' : '#64748b');
+            const isReview = item.status === 'Needs Review' || item.status === 'Pending Review';
+            const statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : (isReview ? '#2563eb' : '#eab308'));
+            const statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : (isReview ? '#dbeafe' : '#fef9c3'));
+            const selColor = item.status === 'Correct' ? '#15803d' : (item.status === 'Incorrect' ? '#991b1b' : (isReview ? '#0f172a' : '#64748b'));
             const expText = String(item.explanation || '').trim();
+            const hasSafeImg = typeof item.selectedImage === 'string' && item.selectedImage.startsWith('data:image/');
+            const imgFilename = `${safeFileStudent}_Q${item.qNum}.jpg`;
+
+            const answerCellHtml = hasSafeImg
+                ? `<div class="admin-answer-img-wrap">
+                        <img src="${item.selectedImage}" alt="Q${item.qNum} Answer" style="max-width: 240px; width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 8px;" />
+                        <div class="no-print" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button type="button" data-action="download-answer-img" data-filename="${escReportHtml(imgFilename)}" style="padding: 5px 9px; background: #059669; color: #fff; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer;">⬇️ Download</button>
+                            <button type="button" data-action="preview-answer-img" style="padding: 5px 9px; background: #2563eb; color: #fff; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 Full Size</button>
+                        </div>
+                   </div>`
+                : escReportHtml(item.selectedText);
 
             html += `
                 <tr style="border-bottom: 1px solid #e2e8f0;">
@@ -2512,7 +2548,7 @@
                         <div style="color: #1e293b; font-weight: 500; font-size: 15px;">${escReportHtml(item.question)}</div>
                         ${expText ? `<div style="margin-top: 10px; font-size: 13px; color: #15803d; background: #f0fdf4; padding: 10px; border-radius: 6px; border-left: 4px solid #16a34a;"><strong>Explanation:</strong> ${escReportHtml(expText)}</div>` : ''}
                     </td>
-                    <td style="padding: 16px; vertical-align: top; color: ${selColor}; font-weight: ${item.status === 'Skipped' ? 'normal' : '600'};">${escReportHtml(item.selectedText)}</td>
+                    <td style="padding: 16px; vertical-align: top; color: ${selColor}; font-weight: ${item.status === 'Skipped' ? 'normal' : '600'};">${answerCellHtml}</td>
                     <td style="padding: 16px; vertical-align: top; color: #15803d; font-weight: 600;">${escReportHtml(item.correctText)}</td>
                     <td style="padding: 16px; vertical-align: top; text-align: center;">
                         <span style="background: ${statusBg}; color: ${statusColor}; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; border: 1px solid ${statusColor}40;">${escReportHtml(item.status)}</span>
@@ -2529,7 +2565,6 @@
 
         sheet.innerHTML = html;
         if (!savedTitleBeforeLivePdf) savedTitleBeforeLivePdf = document.title;
-        const safeFileStudent = String(report.studentName || 'Student').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40);
         const safeFileQuiz = String(report.quizTitle || report.quizFile || 'LiveTest').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40);
         document.title = `PioneersPrep_${safeFileStudent}_${safeFileQuiz}`;
 
@@ -2612,6 +2647,35 @@
     document.getElementById('admin-live-report-search')?.addEventListener('input', renderPermanentLiveReportsTable);
 
     document.addEventListener('click', (e) => {
+        const dlImgBtn = e.target.closest('button[data-action="download-answer-img"]');
+        if (dlImgBtn) {
+            const imgEl = dlImgBtn.closest('.admin-answer-img-wrap')?.querySelector('img');
+            if (imgEl && imgEl.src) {
+                fetch(imgEl.src).then(r => r.blob()).then(blob => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = dlImgBtn.getAttribute('data-filename') || 'student_answer.jpg';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+                }).catch(() => {});
+            }
+            return;
+        }
+        const prevImgBtn = e.target.closest('button[data-action="preview-answer-img"]');
+        if (prevImgBtn) {
+            const imgEl = prevImgBtn.closest('.admin-answer-img-wrap')?.querySelector('img');
+            if (imgEl && imgEl.src) {
+                fetch(imgEl.src).then(r => r.blob()).then(blob => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    window.open(blobUrl, '_blank', 'noopener');
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                }).catch(() => {});
+            }
+            return;
+        }
         const viewBtn = e.target.closest('button[data-action="live-report-view"]');
         if (viewBtn) {
             const rId = viewBtn.getAttribute('data-report-id');
