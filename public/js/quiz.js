@@ -112,12 +112,14 @@ function updateState() {
         activeSegmentStartTime,
         segmentRemainingSeconds
     };
-    MainNav.saveSessionState(
-        CURRENT_ROUTE, currentQuizId, activeQuizTitle, currentQuestionIndex,
-        timeRemaining, quizDuration, serverStartTime, timerSignature,
-        userAnswers, skippedQuestions, screenHistory,
-        extraData
-    );
+    try {
+        MainNav.saveSessionState(
+            CURRENT_ROUTE, currentQuizId, activeQuizTitle, currentQuestionIndex,
+            timeRemaining, quizDuration, serverStartTime, timerSignature,
+            userAnswers, skippedQuestions, screenHistory,
+            extraData
+        );
+    } catch (e) {}
     try {
         const activeScr = document.querySelector('.app-screen:not(.hidden)')?.id || 'home-dashboard';
         localStorage.setItem(getBackupStorageKey(), JSON.stringify({
@@ -1286,14 +1288,14 @@ async function renderQuestion() {
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
                     let width = img.width, height = img.height;
-                    const maxDim = 1200;
+                    const maxDim = 960;
                     if (width > height && width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
                     else if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
                     canvas.width = width;
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
-                    userAnswers[currentQuestionIndex] = canvas.toDataURL('image/jpeg', 0.78);
+                    userAnswers[currentQuestionIndex] = canvas.toDataURL('image/jpeg', 0.70);
                     skippedQuestions.delete(currentQuestionIndex);
                     uploadBtn.disabled = false;
                     renderUploadPreview();
@@ -1353,16 +1355,26 @@ function clearResponse() {
 
 function startTimer() {
     clearInterval(timerInterval);
-    const update = () => {
+    const segOrigin = Date.now();
+    const segBudget = Math.max(0, Number(timeRemaining) || 0);
+    const renderClock = () => {
+        const elapsed = Math.floor((Date.now() - segOrigin) / 1000);
+        timeRemaining = Math.max(0, segBudget - elapsed);
         let m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
         let s = (timeRemaining % 60).toString().padStart(2, '0');
-        document.getElementById('time-left').innerText = `Time Left: ${m}:${s}`;
-        updateState();
+        const el = document.getElementById('time-left');
+        if (el) el.innerText = `Time Left: ${m}:${s}`;
     };
-    update();
+    renderClock();
+    updateState();
     timerInterval = setInterval(() => {
-        if (timeRemaining <= 0) { clearInterval(timerInterval); submitQuiz(true); return; }
-        timeRemaining--; update();
+        renderClock();
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            submitQuiz(true);
+            return;
+        }
+        updateState();
     }, 1000);
 }
 

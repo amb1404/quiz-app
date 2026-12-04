@@ -2646,33 +2646,42 @@
     document.getElementById('admin-live-report-session-filter')?.addEventListener('change', renderPermanentLiveReportsTable);
     document.getElementById('admin-live-report-search')?.addEventListener('input', renderPermanentLiveReportsTable);
 
+    function dataUrlToBlob(dataUrl) {
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length !== 2) return null;
+        const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const binStr = atob(parts[1]);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+    }
+
     document.addEventListener('click', (e) => {
         const dlImgBtn = e.target.closest('button[data-action="download-answer-img"]');
         if (dlImgBtn) {
             const imgEl = dlImgBtn.closest('.admin-answer-img-wrap')?.querySelector('img');
-            if (imgEl && imgEl.src) {
-                fetch(imgEl.src).then(r => r.blob()).then(blob => {
-                    const blobUrl = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = dlImgBtn.getAttribute('data-filename') || 'student_answer.jpg';
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-                }).catch(() => {});
+            const blob = imgEl && imgEl.src ? dataUrlToBlob(imgEl.src) : null;
+            if (blob) {
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = dlImgBtn.getAttribute('data-filename') || 'student_answer.jpg';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
             }
             return;
         }
         const prevImgBtn = e.target.closest('button[data-action="preview-answer-img"]');
         if (prevImgBtn) {
             const imgEl = prevImgBtn.closest('.admin-answer-img-wrap')?.querySelector('img');
-            if (imgEl && imgEl.src) {
-                fetch(imgEl.src).then(r => r.blob()).then(blob => {
-                    const blobUrl = URL.createObjectURL(blob);
-                    window.open(blobUrl, '_blank', 'noopener');
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-                }).catch(() => {});
+            const blob = imgEl && imgEl.src ? dataUrlToBlob(imgEl.src) : null;
+            if (blob) {
+                const blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank', 'noopener');
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
             }
             return;
         }

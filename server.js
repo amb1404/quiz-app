@@ -3943,7 +3943,7 @@ app.get('/api/quiz/:id/question/:index', async (req, res) => {
         const qOrder = getDeterministicPermutation(rawQuestions.length, `${seedKey}:${cleanId}:q`);
         const origIdx = qOrder[index];
         const q = rawQuestions[origIdx];
-        const qType = q.type || 'mcq';
+        const qType = getNormalizedQuestionType(q);
         let clientOptions = q.options || [];
 
         if (qType === 'mcq' && Array.isArray(q.options) && q.options.length > 1) {
@@ -6464,7 +6464,7 @@ app.post('/api/admin/quiz-attempts', async (req, res) => {
         history.forEach(s => {
             const sId = path.basename(String(s.quizId || s.chapterTitle || '')).trim().toLowerCase();
             if (sId === cleanQuizId || sId.includes(cleanQuizId)) {
-                addAttemptRecord(s.email, `${s.firstName || ''} ${s.lastName || ''}`.trim(), s.score, s.total, s.timestamp);
+                addAttemptRecord(s.email, `${s.firstName || ''} ${s.lastName || ''}`.trim(), s.score, s.total, s.timestamp, s.evaluationType);
             }
         });
 
@@ -6476,7 +6476,7 @@ app.post('/api/admin/quiz-attempts', async (req, res) => {
                 Object.entries(db).forEach(([compoundKey, att]) => {
                     const [email, qId] = compoundKey.split('__');
                     if (qId && (qId.toLowerCase() === cleanQuizId || att.quizId?.toLowerCase() === cleanQuizId)) {
-                        addAttemptRecord(email, att.name || email, att.score, att.total, att.timestamp);
+                        addAttemptRecord(email, att.name || email, att.score, att.total, att.timestamp, att.evaluationType);
                     }
                 });
             }
