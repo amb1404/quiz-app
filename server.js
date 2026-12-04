@@ -4314,10 +4314,24 @@ app.post('/api/start-quiz', async (req, res) => {
         if (pausedRecord && Number(pausedRecord.remainingSeconds) > 0) {
             session = await getOrCreateExamSession(authCheck.signature, cleanId, duration, true, pausedRecord);
             await deletePausedExam(authCheck.email, cleanId);
+
+            const restoredAnswers = { ...(pausedRecord.userAnswers || {}) };
+            await Promise.all(
+                Object.entries(restoredAnswers).map(async ([k, v]) => {
+                    if (typeof v === 'string' && v.startsWith('IMG_REF::')) {
+                        try {
+                            const dataUrl = await loadAnswerImage(v, authCheck.email, cleanId);
+                            if (dataUrl) restoredAnswers[k] = dataUrl;
+                        } catch {}
+                    }
+                })
+            );
+
+            res.setHeader('Cache-Control', 'no-store');
             resumedPayload = {
                 resumed: true,
                 currentQuestionIndex: Number(pausedRecord.currentQuestionIndex) || 0,
-                savedAnswers: pausedRecord.userAnswers || {},
+                savedAnswers: restoredAnswers,
                 skippedQuestions: Array.isArray(pausedRecord.skippedQuestions) ? pausedRecord.skippedQuestions : []
             };
         } else {
