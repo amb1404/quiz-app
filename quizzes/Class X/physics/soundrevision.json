@@ -1,0 +1,619 @@
+{
+  "title": "Sound - Revision Set",
+  "type": "administrator",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Sound",
+  "topic": "Complete Chapter Assessment (MCQ, Fill-in-Blanks, VSA, Reasoning, Experiments & Numericals)",
+  "duration": 5400,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following correctly states the audible range of frequency for an average human ear and the nature of sound waves travelling through air?",
+      "marks": 1,
+      "options": [
+        "0 Hz to 20 kHz; non-mechanical longitudinal waves",
+        "20 Hz to 20,000 Hz; mechanical longitudinal waves",
+        "200 Hz to 20,000 Hz; mechanical transverse waves",
+        "20 Hz to 20,000 Hz; electromagnetic transverse waves"
+      ],
+      "answer": 1,
+      "explanation": "Human ears detect frequencies between 20 Hz and 20 kHz (20,000 Hz). Sound waves require a material medium and propagate as longitudinal waves (compressions and rarefactions) in air.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What is the minimum distance required between a source of sound and a reflecting surface in air (speed of sound = 340 m s^-1) to hear a distinct echo?",
+      "marks": 1,
+      "options": [
+        "17 m",
+        "8.5 m",
+        "34 m",
+        "170 m"
+      ],
+      "answer": 0,
+      "explanation": "Because the persistence of hearing is 0.1 s, the minimum distance is d = (V × t) / 2 = (340 × 0.1) / 2 = 17 m.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why are ultrasonic waves preferred over audible sound waves in SONAR and medical ultrasonography?",
+      "marks": 1,
+      "options": [
+        "They have very long wavelengths that bend easily around small obstacles.",
+        "They do not require any material medium for propagation.",
+        "They travel undeviated over long distances, can be confined to a narrow beam, and are not easily absorbed in the medium.",
+        "They travel at the speed of light (3 × 10^8 m s^-1) in seawater and human tissues."
+      ],
+      "answer": 2,
+      "explanation": "Ultrasonic waves (frequency > 20 kHz) have very short wavelengths, allowing them to be focused into a narrow beam and travel long distances without appreciable bending (diffraction) or absorption.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Natural (free) vibrations of constant amplitude and constant frequency can strictly occur only in:",
+      "marks": 1,
+      "options": [
+        "Pure water",
+        "A closed glass jar filled with nitrogen",
+        "Vacuum",
+        "Dry air at 0°C"
+      ],
+      "answer": 2,
+      "explanation": "In any material medium, resistive forces (like air friction) continuously dissipate vibrational energy as heat. Hence, ideal natural vibrations of constant amplitude occur only in vacuum.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A stretched string of length l, radius r, density d, and tension T vibrates in its fundamental mode. Which of the following actions will DECREASE its natural frequency?",
+      "marks": 1,
+      "options": [
+        "Decreasing the vibrating length l and increasing the tension T",
+        "Increasing the vibrating length l and decreasing the tension T",
+        "Plucking the string with a larger amplitude while keeping l and T constant",
+        "Using a thinner wire of smaller radius r under greater tension"
+      ],
+      "answer": 1,
+      "explanation": "From f = (1 / 2l) * sqrt(T / (pi * r^2 * d)), natural frequency is inversely proportional to length l and directly proportional to sqrt(T). Increasing l and decreasing T both lower the frequency. Amplitude does not affect natural frequency.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a vibrating tuning fork is struck and held in air, its vibrations gradually die out after a short time. What type of vibrations are these, and what happens to its mechanical energy?",
+      "marks": 1,
+      "options": [
+        "Damped vibrations; mechanical energy is gradually dissipated as heat due to air resistance.",
+        "Natural vibrations; mechanical energy remains strictly conserved.",
+        "Forced vibrations; mechanical energy increases exponentially.",
+        "Resonant vibrations; mechanical energy converts into light energy."
+      ],
+      "answer": 0,
+      "explanation": "Periodic vibrations of a body of decreasing amplitude in the presence of a resistive force (air friction) are called damped vibrations. The vibrating body loses energy continuously as heat to the surrounding medium.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When the stem of a vibrating tuning fork is pressed gently against the top of a large wooden table, a much louder sound is heard. This happens because the tabletop undergoes:",
+      "marks": 1,
+      "options": [
+        "Damped vibrations that reduce the wavelength of sound in air.",
+        "Natural vibrations at its own independent frequency.",
+        "Ultrasonic vibrations that double the speed of sound.",
+        "Forced vibrations, setting a much larger volume of air into vibration due to its large surface area."
+      ],
+      "answer": 3,
+      "explanation": "The tabletop is forced to vibrate with the frequency of the tuning fork (forced vibrations). Because the table has a large surface area, it sets a large volume of air into vibration, dramatically increasing the loudness.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Resonance is a special case of forced vibrations that occurs when the frequency of the externally applied periodic force is:",
+      "marks": 1,
+      "options": [
+        "Independent of the natural frequency of the vibrating body.",
+        "Always greater than 20,000 Hz regardless of the body's natural frequency.",
+        "Equal to (or an integral multiple of) the natural frequency of the vibrating body, producing vibrations of very large amplitude.",
+        "Half the natural frequency of the vibrating body, reducing the amplitude to zero."
+      ],
+      "answer": 2,
+      "explanation": "At resonance, the driving frequency matches the natural frequency of the body, allowing maximum energy transfer in phase and resulting in vibrations of unusually large amplitude.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Assertion (A): While filling a water pitcher kept under a running tap, the pitch of the sound heard becomes progressively shriller as the pitcher fills up.\nReason (R): As the water level rises, the length of the vibrating air column above the water decreases, causing its natural frequency to increase.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "For an air column, natural frequency f is inversely proportional to its length l (f ∝ 1/l). As water rises, air column length decreases, frequency increases, and the sound becomes shriller (higher pitch).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row correctly matches the three subjective characteristics of a musical sound with their corresponding objective physical quantities?",
+      "marks": 1,
+      "options": [
+        "Loudness -> Wavelength | Pitch -> Waveform | Quality (Timbre) -> Intensity",
+        "Loudness -> Frequency | Pitch -> Amplitude | Quality (Timbre) -> Speed",
+        "Loudness -> Intensity | Pitch -> Waveform | Quality (Timbre) -> Frequency",
+        "Loudness -> Intensity (Amplitude^2) | Pitch -> Frequency | Quality (Timbre) -> Waveform"
+      ],
+      "answer": 3,
+      "explanation": "Loudness depends on intensity (proportional to square of amplitude), pitch depends on frequency, and quality (timbre) depends on the waveform (presence and relative strength of subsidiary overtones/harmonics).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Two musical notes of the exact same loudness and the exact same pitch are played simultaneously on a violin and a flute. A listener can still easily tell them apart due to a difference in their:",
+      "marks": 1,
+      "options": [
+        "Speed of propagation through room air.",
+        "Decibel level measured at the listener's ear.",
+        "Fundamental frequency of vibration.",
+        "Quality (Timbre), because they have different waveforms caused by different subsidiary vibrations (overtones)."
+      ],
+      "answer": 3,
+      "explanation": "Quality (timbre) is the characteristic that distinguishes two sounds of the same loudness and same pitch from different instruments; it is governed by the waveform resulting from subsidiary overtones accompanying the fundamental note.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What is the standard unit used to measure the sound level (loudness level), and above approximately what level does sound cause severe noise pollution and physical pain/damage to the human ear?",
+      "marks": 1,
+      "options": [
+        "Hertz (Hz); above 120 Hz causes permanent deafness",
+        "Watt (W); above 20 W causes pain",
+        "Metre per second (m s^-1); above 340 m s^-1 causes noise pollution",
+        "Decibel (dB); above 120 dB causes pain/ear damage (noise pollution begins above 80 dB)"
+      ],
+      "answer": 3,
+      "explanation": "Sound level is measured in decibel (dB), where 1 dB = (1/10) bel. Sounds above 80 dB are considered noise pollution, and sound levels above 120 dB (threshold of pain) can cause headache and permanent ear damage.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A boy claps his hands near a high vertical cliff and hears the echo after 3 seconds. If the speed of sound in air is 340 m s^-1, what is the distance of the cliff from the boy?",
+      "marks": 1,
+      "options": [
+        "170 m",
+        "340 m",
+        "1020 m",
+        "510 m"
+      ],
+      "answer": 3,
+      "explanation": "Using the echo formula d = (V × t) / 2 = (340 × 3) / 2 = 510 m.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Two sound waves P and Q travel in the same medium with the same frequency, and their amplitudes are in the ratio 2 : 3. What is the ratio of their loudness (L_P : L_Q) and their pitch (P_P : P_Q) respectively?",
+      "marks": 1,
+      "options": [
+        "Loudness ratio = 4 : 9; Pitch ratio = 2 : 3",
+        "Loudness ratio = 9 : 4; Pitch ratio = 2 : 3",
+        "Loudness ratio = 4 : 9; Pitch ratio = 1 : 1",
+        "Loudness ratio = 2 : 3; Pitch ratio = 4 : 9"
+      ],
+      "answer": 2,
+      "explanation": "Loudness is proportional to the square of amplitude (L ∝ A^2), so L_P : L_Q = 2^2 : 3^2 = 4 : 9. Pitch depends only on frequency; since both waves have the same frequency, their pitch ratio is 1 : 1.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] Sound waves of frequency greater than 20,000 Hz are called __________ waves.",
+      "marks": 1,
+      "answer_text": "ultrasonic",
+      "model_answer": "ultrasonic",
+      "explanation": "Sound waves with frequencies above the upper audible limit of 20 kHz are termed ultrasonic waves (ultrasound); those below 20 Hz are infrasonic.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The minimum time interval required for the human ear to distinguish an echo from the original sound (persistence of hearing) is __________ second.",
+      "marks": 1,
+      "answer_text": "0.1",
+      "model_answer": "0.1",
+      "explanation": "The sensation of sound persists in our ears for about 0.1 s after the original sound ceases. Thus, the reflected sound must reach the ear at least 0.1 s after the original sound to be heard distinctly.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The periodic vibrations of a body of decreasing amplitude in the presence of a resistive force are called __________ vibrations.",
+      "marks": 1,
+      "answer_text": "damped",
+      "model_answer": "damped",
+      "explanation": "In damped vibrations, resistive/frictional forces continuously oppose motion, causing the amplitude to decay gradually to zero.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] Tuning a radio receiver to a specific broadcasting station is a practical application of the phenomenon of __________.",
+      "marks": 1,
+      "answer_text": "resonance",
+      "model_answer": "resonance",
+      "explanation": "Adjusting the tuning knob varies the capacitance of the receiver circuit until its natural electrical frequency matches the frequency of the desired radio wave, producing electrical resonance.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The subjective characteristic of sound that depends on the waveform (number and relative intensities of subsidiary overtones) is called __________.",
+      "marks": 1,
+      "answer_text": "quality",
+      "model_answer": "quality",
+      "explanation": "Quality (or timbre) distinguishes sounds of identical pitch and loudness from different sources and depends directly on the waveform.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] If the amplitude of a sound wave is tripled while keeping all other factors constant, its loudness increases by a factor of __________.",
+      "marks": 1,
+      "answer_text": "9",
+      "model_answer": "9",
+      "explanation": "Since loudness is directly proportional to the square of amplitude (L ∝ A^2), tripling the amplitude (3A) increases loudness by 3^2 = 9 times.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Definition",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Define an echo. State two essential conditions (other than sufficient intensity) necessary for hearing a distinct echo in air.",
+      "marks": 2,
+      "model_answer": "Definition: An echo is the sound heard after reflection from a distant rigid obstacle (such as a cliff, hillside, or tall building) after the original sound has ceased. Two essential conditions: (1) The minimum distance between the source of sound and the reflector in air must be at least 17 m (so that the reflected sound reaches the ear at least 0.1 s after the original sound). (2) The size of the reflecting surface must be large compared to the wavelength of the sound wave.",
+      "marking_scheme": [
+        "1 mark for accurate definition of echo.",
+        "1 mark for stating both conditions (minimum distance 17 m / time gap >= 0.1 s, and reflector size large compared to wavelength)."
+      ],
+      "explanation": "For distinct perception of an echo, reflection must occur cleanly (large reflector relative to wavelength) and arrive after the 0.1 s persistence of hearing (requiring d >= 17 m at V = 340 m/s).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State two key differences between sound waves (mechanical waves) and light waves (electromagnetic waves).",
+      "marks": 2,
+      "model_answer": "(1) Medium requirement: Sound waves are mechanical waves that require a material medium and cannot travel through vacuum, whereas light waves are electromagnetic waves that can travel through vacuum. (2) Nature and speed: Sound waves in air are longitudinal waves travelling at about 330–340 m/s, whereas light waves are transverse waves travelling at 3 × 10^8 m/s in vacuum/air.",
+      "marking_scheme": [
+        "1 mark for contrasting medium requirement (vacuum propagation).",
+        "1 mark for contrasting wave nature (longitudinal vs. transverse) or speed in air."
+      ],
+      "explanation": "Sound waves propagate by particle oscillations in an elastic medium (longitudinal in fluids), whereas light waves propagate via oscillating electric and magnetic fields perpendicular to wave travel.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Application",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] What does the acronym SONAR stand for? Name the type of waves used in SONAR and explain briefly how it determines the depth of the sea.",
+      "marks": 2,
+      "model_answer": "SONAR stands for Sound Navigation and Ranging. It uses ultrasonic waves (frequency > 20 kHz). Working: A transmitter fitted at the bottom of a ship sends a narrow beam of ultrasonic pulses vertically downwards toward the seabed. The pulses reflect off the seabed and are detected by a receiver on the ship. Measuring the total time interval (t) between transmission and reception and knowing the speed of sound in seawater (V), the depth is calculated using d = (V × t) / 2.",
+      "marking_scheme": [
+        "1 mark for full form of SONAR and naming ultrasonic waves.",
+        "1 mark for explaining echo transmission/reception and stating d = Vt / 2."
+      ],
+      "explanation": "SONAR applies the echo principle using high-frequency ultrasonic pulses that do not diverge widely in seawater.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State two points of distinction between free (natural) vibrations and forced vibrations.",
+      "marks": 2,
+      "model_answer": "(1) Driving force: Free (natural) vibrations occur in the absence of any external periodic force (only under restoring forces), whereas forced vibrations are maintained by an external periodic force. (2) Frequency: In free vibrations, the body vibrates with its own natural frequency determined by its shape and size; in forced vibrations, the body vibrates with the frequency of the external driving force (not its own natural frequency).",
+      "marking_scheme": [
+        "1 mark for distinguishing presence/absence of external periodic force.",
+        "1 mark for contrasting the frequency of vibration."
+      ],
+      "explanation": "Additionally, free vibrations in vacuum have constant amplitude, whereas forced vibration amplitude depends on how close the driving frequency is to the natural frequency.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Differentiate between loudness and intensity of sound (give two points). State the SI unit of intensity of sound.",
+      "marks": 2,
+      "model_answer": "Differences: (1) Loudness is a subjective sensation of the ear (varies from listener to listener depending on ear sensitivity), whereas intensity is an objective measurable physical quantity defined as sound energy passing per second per unit area normal to the direction of propagation. (2) Loudness depends on both the intensity of sound and the sensitivity of the listener's ear, whereas intensity depends strictly on wave parameters (proportional to A^2 f^2 and density of medium) and is independent of the listener. SI unit of intensity: watt per square metre (W m^-2).",
+      "marking_scheme": [
+        "1.5 marks for two valid points of distinction (subjective vs. objective, ear sensitivity).",
+        "0.5 mark for SI unit W m^-2."
+      ],
+      "explanation": "Two sounds of equal physical intensity (in W m^-2) may be perceived as having different loudness by different people or at different frequencies due to varying ear sensitivity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q26",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Concept",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] How does the fundamental frequency of a stretched string depend on its: (i) length, (ii) tension, and (iii) thickness (radius)? State the ratio of frequencies of the first three modes (harmonics) of vibration of a stretched string.",
+      "marks": 3,
+      "model_answer": "Dependence: (i) Inversely proportional to vibrating length (f ∝ 1/l). (ii) Directly proportional to the square root of tension (f ∝ sqrt(T)). (iii) Inversely proportional to thickness/radius (f ∝ 1/r, or inversely proportional to sqrt(mass per unit length)). Ratio of first three modes (fundamental : first overtone : second overtone) = f : 2f : 3f = 1 : 2 : 3.",
+      "marking_scheme": [
+        "2 marks for stating the three dependencies accurately.",
+        "1 mark for stating the harmonic ratio 1 : 2 : 3."
+      ],
+      "explanation": "The formula f = (1 / 2l) * sqrt(T / (pi * r^2 * d)) governs stringed instruments like guitars, sitars, and violins, where plucking at 1/2, 1/4, and 1/6 of the length excites harmonics in the ratio 1:2:3.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q27",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Give a scientific reason why soldiers are ordered to break their step while marching across a suspension bridge.",
+      "marks": 2,
+      "model_answer": "When soldiers march in step, their rhythmic footsteps apply a periodic external force on the bridge. If the frequency of their marching steps happens to match the natural frequency of the suspension bridge, resonance will occur. Due to resonance, the bridge will begin to vibrate with an excessively large amplitude, which could cause the bridge to collapse. Breaking step prevents a regular periodic driving force and avoids resonance.",
+      "marking_scheme": [
+        "1 mark for identifying matching of marching frequency with natural frequency of the bridge (resonance).",
+        "1 mark for noting dangerously large amplitude vibrations leading to structural collapse."
+      ],
+      "explanation": "This is one of the most frequently asked ICSE board questions illustrating destructive mechanical resonance.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q28",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Explain how bats are able to locate obstacles and catch prey while flying in complete darkness.",
+      "marks": 2,
+      "model_answer": "Bats emit high-frequency ultrasonic waves (up to about 100 kHz) as they fly. When these ultrasonic waves strike an obstacle or insect in their path, they get reflected back as echoes. By detecting the reflected ultrasonic waves with their sensitive ears and gauging the time interval and direction of the echo, bats accurately determine the distance, size, and position of obstacles or prey (echolocation).",
+      "marking_scheme": [
+        "1 mark for mentioning emission of ultrasonic waves.",
+        "1 mark for explaining reflection from obstacles/prey and reception of echo to judge distance/direction."
+      ],
+      "explanation": "Ultrasonic waves have short wavelengths, so they reflect sharply even from tiny objects like flying insects without diffracting around them.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q29",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Why are stringed musical instruments such as a guitar or violin provided with a large hollow wooden sound box containing air?",
+      "marks": 2,
+      "model_answer": "A vibrating string alone has a very small surface area and sets very little air in motion, producing a feeble sound. When the string is mounted on a hollow wooden sound box, the box is constructed so that the natural frequency of the enclosed air column matches the frequency of the vibrating string. The string forces the wooden box and enclosed air column into vibration (forced vibrations/resonance), setting a large volume of air into vibration and producing a loud, rich sound.",
+      "marking_scheme": [
+        "1 mark for stating that strings alone have small area and set little air in motion.",
+        "1 mark for explaining forced vibrations/resonance of the hollow sound box and air inside producing loud sound."
+      ],
+      "explanation": "Larger vibrating surface area and sympathetic resonance of the air cavity dramatically amplify the emitted sound.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q30",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Why are the rear-view mirror or certain loose parts of a car sometimes observed to rattle violently at one specific engine speed, while remaining quiet at both lower and higher speeds?",
+      "marks": 2,
+      "model_answer": "The car's engine exerts a periodic driving force whose frequency varies with the engine speed (RPM). At one particular speed, the frequency of the vibrations produced by the engine becomes equal to the natural frequency of the loose part or mirror. Resonance occurs, causing the part to vibrate with a very large amplitude and rattle violently. At speeds lower or higher than this, the frequencies do not match, so resonance ceases.",
+      "marking_scheme": [
+        "1 mark for linking engine speed to driving frequency matching the natural frequency of the part.",
+        "1 mark for citing resonance and large-amplitude rattling."
+      ],
+      "explanation": "Resonance occurs sharply only when driving frequency equals natural frequency; changing engine speed immediately detunes the system.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q31",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Why is an echo NOT heard inside a small furnished room of length 5 m, whereas a clear echo can be heard in front of a tall mountain cliff 50 m away?",
+      "marks": 2,
+      "model_answer": "In a small room of length 5 m, the sound reflected from the walls returns to the ear in t = 2d/V = (2 × 5) / 340 ≈ 0.029 s, which is much less than the persistence of hearing (0.1 s). Hence, the reflected sound merges with the original sound (and furnishings absorb sound energy) so no distinct echo is heard. At 50 m (> 17 m), the echo returns after t = (2 × 50) / 340 ≈ 0.29 s > 0.1 s, allowing the ear to hear it distinctly.",
+      "marking_scheme": [
+        "1 mark for showing 5 m < 17 m (or return time < 0.1 s) so reflected sound merges with original sound.",
+        "1 mark for contrasting with 50 m (> 17 m, return time > 0.1 s) yielding a distinct echo."
+      ],
+      "explanation": "Multiple closely spaced reflections in a small/empty hall produce reverberation rather than a separate echo.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q32",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Why do the strings of a guitar have different thicknesses, and why does a musician press a string against the frets with their fingers while playing?",
+      "marks": 2,
+      "model_answer": "Different thicknesses: Natural frequency is inversely proportional to string thickness/radius (f ∝ 1/r), so thicker strings produce low-pitch (bass) notes and thinner strings produce high-pitch (shrill) notes. Pressing against frets: Pressing a string against different frets shortens its effective vibrating length (l). Since f ∝ 1/l, changing the vibrating length allows the musician to obtain notes of different frequencies (pitches) from the same string.",
+      "marking_scheme": [
+        "1 mark for linking thickness (f ∝ 1/r) to bass vs. shrill notes.",
+        "1 mark for linking fret pressing to changing vibrating length (f ∝ 1/l) to vary pitch."
+      ],
+      "explanation": "A guitarist controls pitch via length (frets), thickness (choice of string), and tension (tuning pegs).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q33",
+      "type": "descriptive",
+      "subtype": "Experiment Analysis (Barton's Pendulums)",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Four pendulums A, B, C, and D are suspended from the same elastic rubber string. Pendulum A (heavy bob) and Pendulum C have the exact same length (l_A = l_C = 50 cm), while Pendulum B is shorter (30 cm) and Pendulum D is longer (70 cm). Pendulum A is set into oscillation perpendicular to the string.\n(i) What observations are made regarding the oscillations of B, C, and D?\n(ii) Name the phenomenon occurring in B and D, and the special phenomenon occurring in C.\n(iii) Give the reason for your observation in Pendulum C.",
+      "marks": 3,
+      "model_answer": "(i) All three pendulums B, C, and D begin to oscillate, but Pendulum C oscillates with a very large amplitude (almost equal to A and in phase/sympathy with A), whereas B and D oscillate with very small amplitudes. (ii) B and D undergo forced vibrations; C undergoes resonance (a special case of forced vibrations). (iii) Because Pendulum C has the same length as Pendulum A, their natural frequencies are equal (f = (1/2pi)sqrt(g/l)). Energy transferred from A via the rubber string matches C's natural frequency, causing resonance.",
+      "marking_scheme": [
+        "1 mark for stating C vibrates with maximum/large amplitude while B and D vibrate with small amplitude.",
+        "1 mark for identifying forced vibrations (B, D) and resonance (C).",
+        "1 mark for explaining equal length -> equal natural frequency."
+      ],
+      "explanation": "This classic Selina textbook experiment (Barton's pendulums) is a favourite 3-mark ICSE board question.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q34",
+      "type": "descriptive",
+      "subtype": "Graph & Waveform Analysis",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Two displacement-time graphs are shown in a physics laboratory:\n- Graph X shows a smooth sine wave whose peak amplitude stays constant at 4 cm for all cycles.\n- Graph Y shows a wave whose peak amplitude starts at 4 cm and progressively shrinks to 3 cm, 2 cm, 1 cm, and 0 cm over successive cycles.\n(i) Identify the type of vibrations represented by Graph X and Graph Y.\n(ii) Give one practical example for Graph Y.\n(iii) Name one physical force responsible for the shape of Graph Y.",
+      "marks": 3,
+      "model_answer": "(i) Graph X represents natural (free/undamped) vibrations (possible strictly in vacuum). Graph Y represents damped vibrations. (ii) Examples of Graph Y: a simple pendulum oscillating in air, a vibrating tuning fork struck in air, or a plucked slim branch of a tree. (iii) Resistive/frictional force of the surrounding medium (such as air resistance or viscous drag).",
+      "marking_scheme": [
+        "1 mark for identifying Graph X (natural/free vibrations) and Graph Y (damped vibrations).",
+        "1 mark for a correct practical example of damped vibrations.",
+        "1 mark for naming frictional/resistive force of the medium."
+      ],
+      "explanation": "In damped vibrations, the frequency remains nearly constant while the amplitude decays exponentially due to energy loss against damping forces.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q35",
+      "type": "descriptive",
+      "subtype": "Resonance in Air Column Experiment",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] A vibrating tuning fork of frequency 512 Hz is held just above the open mouth of a vertical cylindrical glass tube filled with water, connected to a reservoir so the water level can be lowered slowly.\n(i) What is observed when the length of the air column reaches a specific value l_1?\n(ii) Name the phenomenon responsible for this observation.\n(iii) If the water level is lowered further, at approximately what next length (in terms of l_1) will the same effect be heard again? Explain briefly.",
+      "marks": 3,
+      "model_answer": "(i) A sudden, loud booming sound is heard when the air column reaches length l_1. (ii) Resonance (in an air column). (iii) The loud sound is heard again at approximately 3 * l_1 (three times the first resonating length). Reason: In an air column closed at one end (by water), resonance occurs whenever the natural frequency of the air column (or one of its odd harmonics, f, 3f, 5f...) matches the frequency of the tuning fork, which corresponds to air column lengths in the odd ratio l_1 : 3l_1 : 5l_1.",
+      "marking_scheme": [
+        "1 mark for stating a loud sound is heard at length l_1.",
+        "1 mark for naming resonance.",
+        "1 mark for stating the next resonating length is 3 * l_1 and briefly explaining odd harmonics / odd multiples of l_1."
+      ],
+      "explanation": "A closed-end air column resonates at lengths l_1 = lambda/4, l_2 = 3*lambda/4 = 3*l_1, l_3 = 5*lambda/4 = 5*l_1.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q36",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (SONAR)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A ship sends an ultrasonic pulse of frequency 50 kHz vertically downwards into the sea using SONAR and receives the echo from the seabed after 1.6 s. If the speed of sound in seawater is 1450 m s^-1, calculate:\n(i) the depth of the sea beneath the ship, and\n(ii) the wavelength of the ultrasonic wave in seawater.",
+      "marks": 3,
+      "model_answer": "Given: f = 50 kHz = 50,000 Hz, t = 1.6 s, V = 1450 m s^-1.\n(i) Depth of the sea, d = (V × t) / 2 = (1450 × 1.6) / 2 = 1450 × 0.8 = 1160 m.\n(ii) Using V = f × λ => λ = V / f = 1450 / 50,000 = 0.029 m (or 2.9 cm).",
+      "marking_scheme": [
+        "1.5 marks for formula d = Vt/2 and correct calculation d = 1160 m.",
+        "1.5 marks for converting 50 kHz to 50,000 Hz and calculating λ = 0.029 m (2.9 cm)."
+      ],
+      "explanation": "Always divide total round-trip distance (V × t) by 2 for echo/SONAR problems, and convert kHz to Hz before computing wavelength.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q37",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Two Cliffs Echo)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A man standing between two parallel vertical cliffs fires a gun. He hears the first echo after 1.5 s and the second echo after 2.5 s. Taking the speed of sound in air as 340 m s^-1, calculate:\n(i) the distance of the man from each cliff,\n(ii) the total distance between the two cliffs, and\n(iii) the time after firing at which he will hear the third echo.",
+      "marks": 4,
+      "model_answer": "Given: t1 = 1.5 s, t2 = 2.5 s, V = 340 m s^-1.\n(i) Distance from nearer cliff: d1 = (V × t1) / 2 = (340 × 1.5) / 2 = 255 m.\nDistance from farther cliff: d2 = (V × t2) / 2 = (340 × 2.5) / 2 = 425 m.\n(ii) Total distance between the two cliffs: D = d1 + d2 = 255 + 425 = 680 m.\n(iii) The third echo is produced by sound reflecting successively from both cliffs, so time t3 = t1 + t2 = 1.5 + 2.5 = 4.0 s.",
+      "marking_scheme": [
+        "2 marks for computing d1 = 255 m and d2 = 425 m.",
+        "1 mark for total distance D = 680 m.",
+        "1 mark for third echo time t3 = 4.0 s."
+      ],
+      "explanation": "For a person between two cliffs, the third echo occurs simultaneously from both paths (Cliff 1 -> Cliff 2 -> Man and Cliff 2 -> Cliff 1 -> Man), covering total distance 2(d1 + d2) in time t1 + t2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q38",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Moving Observer Echo)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A person standing at a distance x in front of a tall vertical cliff fires a gun and hears its echo after 3 s. He then walks 85 m straight towards the cliff and fires again, hearing the echo after 2.5 s. Calculate:\n(i) the speed of sound in air, and\n(ii) the initial distance x of the person from the cliff.",
+      "marks": 4,
+      "model_answer": "Let V be the speed of sound in air.\nCase 1 (at distance x): V = 2x / 3  =>  2x = 3V  ... (Eq. 1)\nCase 2 (at distance x - 85 m): V = 2(x - 85) / 2.5  =>  2x - 170 = 2.5V  ... (Eq. 2)\n(i) Substituting Eq. 1 into Eq. 2: 3V - 170 = 2.5V => 0.5V = 170 => V = 170 / 0.5 = 340 m s^-1.\n(ii) Initial distance: x = (3 × V) / 2 = (3 × 340) / 2 = 510 m.",
+      "marking_scheme": [
+        "1 mark for framing both echo equations correctly.",
+        "1.5 marks for solving speed of sound V = 340 m s^-1.",
+        "1.5 marks for finding initial distance x = 510 m."
+      ],
+      "explanation": "Shortcut verification: Moving 85 m closer cuts the round-trip path by 2 × 85 = 170 m and saves 3 - 2.5 = 0.5 s, so V = 170 / 0.5 = 340 m/s.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q39",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Stretched String & Wave Equation)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A stretched wire of length 40 cm vibrates in its fundamental mode and produces a note of frequency 256 Hz.\n(i) What length of the same wire under the same tension will produce a note of frequency 512 Hz?\n(ii) If the speed of sound in air is 320 m s^-1, calculate the wavelength of the 256 Hz sound wave produced in air.",
+      "marks": 3,
+      "model_answer": "Given: l1 = 40 cm, f1 = 256 Hz, f2 = 512 Hz, V = 320 m s^-1.\n(i) Under constant tension and thickness, f × l = constant => f1 × l1 = f2 × l2\n=> l2 = (f1 × l1) / f2 = (256 × 40) / 512 = 20 cm.\n(ii) Wavelength in air: λ = V / f1 = 320 / 256 = 1.25 m.",
+      "marking_scheme": [
+        "1.5 marks for applying f1*l1 = f2*l2 and finding l2 = 20 cm.",
+        "1.5 marks for applying λ = V/f and finding λ = 1.25 m."
+      ],
+      "explanation": "Doubling the frequency of a stretched wire (from 256 Hz to 512 Hz, an octave higher) requires halving its vibrating length from 40 cm to 20 cm.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q40",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Loudness & Wavelength Comparison)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] Two sound waves A and B travel through air (speed = 340 m s^-1). Wave A has an amplitude of 3 cm and frequency 250 Hz, whereas Wave B has an amplitude of 6 cm and frequency 500 Hz. Calculate:\n(i) the ratio of their loudness (L_A : L_B),\n(ii) the ratio of their wavelengths (λ_A : λ_B) along with their individual wavelengths, and\n(iii) state which wave is louder and which wave is shriller.",
+      "marks": 4,
+      "model_answer": "Given: A_A = 3 cm, f_A = 250 Hz; A_B = 6 cm, f_B = 500 Hz; V = 340 m s^-1.\n(i) Loudness L ∝ A^2 => L_A : L_B = (3)^2 : (6)^2 = 9 : 36 = 1 : 4.\n(ii) λ_A = V / f_A = 340 / 250 = 1.36 m; λ_B = V / f_B = 340 / 500 = 0.68 m. Ratio λ_A : λ_B = 1.36 : 0.68 = 2 : 1.\n(iii) Wave B is louder (4 times the loudness of A due to greater amplitude) AND Wave B is shriller (higher pitch due to greater frequency of 500 Hz).",
+      "marking_scheme": [
+        "1 mark for computing loudness ratio L_A : L_B = 1 : 4.",
+        "2 marks for computing λ_A = 1.36 m, λ_B = 0.68 m, and ratio 2 : 1.",
+        "1 mark for correctly identifying Wave B as both louder and shriller."
+      ],
+      "explanation": "Loudness depends on the square of amplitude (independent of frequency), whereas pitch/shrillness depends on frequency (higher frequency means shorter wavelength and shriller sound).",
+      "diagram_required": false
+    }
+  ]
+}
