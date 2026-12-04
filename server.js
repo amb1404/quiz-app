@@ -517,7 +517,7 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
-    if (req.path === '/api/submit' || req.path === '/api/pause-quiz') return next();
+    if (req.path === '/api/submit' || req.path === '/api/pause-quiz' || req.path === '/api/admin/live-reports/publish-result') return next();
     return defaultJsonParser(req, res, (err) => {
         if (err) return res.status(400).json({ success: false, error: 'Malformed or oversized JSON payload.' });
         next();
@@ -968,7 +968,11 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                     var data = await clone.json();
                                     if (data && data.alreadyAttempted) {
                                         if (data.evaluationType === 'administrator') {
-                                            renderAdminPendingThankYouScreen(data, true);
+                                            if (data.resultPublished && data.publishedPdfUrl) {
+                                                renderAdminPublishedResultScreen(data);
+                                            } else {
+                                                renderAdminPendingThankYouScreen(data, true);
+                                            }
                                         } else {
                                             renderComprehensiveResultScreen(data, true);
                                         }
@@ -1054,6 +1058,189 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             window.location.href = '/';
                         });
                     }
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (e) {}
+            }
+
+            function ensureStudentPdfJsLoaded() {
+                if (window.pdfjsLib || window['pdfjs-dist/build/pdf']) return Promise.resolve(window.pdfjsLib || window['pdfjs-dist/build/pdf']);
+                function loadScript(src) {
+                    return new Promise(function(resolve, reject) {
+                        var s = document.createElement('script');
+                        s.src = src;
+                        s.setAttribute('nonce', '${nonce}');
+                        s.onload = resolve;
+                        s.onerror = reject;
+                        document.head.appendChild(s);
+                    });
+                }
+                return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js')
+                    .then(function() {
+                        return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js');
+                    })
+                    .then(function() {
+                        return window.pdfjsLib || window['pdfjs-dist/build/pdf'] || null;
+                    })
+                    .catch(function() { return null; });
+            }
+
+            function renderAdminPublishedResultScreen(data) {
+                try {
+                    document.body.classList.remove('exam-mode');
+                    var pageIntro = document.querySelector('.page-intro');
+                    if (pageIntro) pageIntro.style.display = 'none';
+                    var resultScreen = document.getElementById('result-screen');
+                    if (!resultScreen) {
+                        var mainEl = document.querySelector('main.site-main') || document.body;
+                        resultScreen = document.createElement('div');
+                        resultScreen.id = 'result-screen';
+                        resultScreen.className = 'app-screen hidden';
+                        mainEl.appendChild(resultScreen);
+                    }
+
+                    document.querySelectorAll('.app-screen').forEach(function(scr) {
+                        if (scr.id === 'result-screen') scr.classList.remove('hidden');
+                        else scr.classList.add('hidden');
+                    });
+
+                    var publishedOn = data.publishedAt ? new Date(data.publishedAt).toLocaleString('en-IN') : '';
+                    var submittedOn = data.timestamp ? new Date(data.timestamp).toLocaleString('en-IN') : '';
+                    var safeFileName = String(data.publishedFileName || 'Checked_Result.pdf');
+
+                    resultScreen.innerHTML =
+                        '<div style="max-width:940px;margin:0 auto;padding:20px;font-family:sans-serif;background:#ffffff;border-radius:12px;text-align:left;">' +
+                            '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">' +
+                                '<button id="btn-pub-return-home" type="button" style="padding:10px 18px;background:#1e293b;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;">&larr; Return to Homepage</button>' +
+                                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                                    '<button id="btn-pub-open-pdf" type="button" disabled style="padding:10px 16px;background:#2563eb;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;opacity:0.7;">🔍 Open Full PDF</button>' +
+                                    '<button id="btn-pub-download-pdf" type="button" disabled style="padding:10px 18px;background:#059669;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;opacity:0.7;">⬇️ Download Checked PDF</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:18px 20px;text-align:center;margin-bottom:18px;">' +
+                                '<div style="display:inline-block;background:#dcfce7;color:#15803d;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:8px;">✅ Result Published by Administrator</div>' +
+                                '<h2 style="margin:0 0 6px 0;color:#1e3a8a;font-size:21px;">' + escHtml(data.chapterTitle || 'Evaluated Assessment') + '</h2>' +
+                                '<div style="font-size:13px;color:#475569;">' +
+                                    (publishedOn ? 'Published: <strong>' + escHtml(publishedOn) + '</strong>' : '') +
+                                    (publishedOn && submittedOn ? ' &nbsp;•&nbsp; ' : '') +
+                                    (submittedOn ? 'Submitted: ' + escHtml(submittedOn) : '') +
+                                '</div>' +
+                            '</div>' +
+                            '<div id="pub-pdf-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+                                '<span id="pub-pdf-page-info" style="font-size:13px;font-weight:700;color:#334155;">Loading your checked result PDF...</span>' +
+                                '<div style="display:flex;align-items:center;gap:6px;">' +
+                                    '<button id="btn-pub-zoom-out" type="button" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#0f172a;font-weight:bold;cursor:pointer;">−</button>' +
+                                    '<button id="btn-pub-zoom-reset" type="button" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#1e3a8a;font-weight:bold;font-size:12px;cursor:pointer;min-width:52px;">100%</button>' +
+                                    '<button id="btn-pub-zoom-in" type="button" style="padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#0f172a;font-weight:bold;cursor:pointer;">+</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div id="pub-pdf-viewer" style="width:100%;max-height:78vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:10px;padding:12px;box-sizing:border-box;text-align:center;">' +
+                                '<div id="pub-pdf-pages" style="width:100%;margin:0 auto;"></div>' +
+                            '</div>' +
+                        '</div>';
+
+                    var homeBtn = document.getElementById('btn-pub-return-home');
+                    if (homeBtn) {
+                        homeBtn.addEventListener('click', function() {
+                            try { sessionStorage.removeItem('pioneers_prep_state'); } catch (e) {}
+                            window.location.href = '/';
+                        });
+                    }
+
+                    var zoomLevel = 1;
+                    var pagesWrap = document.getElementById('pub-pdf-pages');
+                    var zoomResetBtn = document.getElementById('btn-pub-zoom-reset');
+                    function setPubZoom(next) {
+                        zoomLevel = Math.max(1, Math.min(2.5, Math.round(next * 100) / 100));
+                        if (pagesWrap) pagesWrap.style.width = (zoomLevel * 100) + '%';
+                        if (zoomResetBtn) zoomResetBtn.textContent = Math.round(zoomLevel * 100) + '%';
+                    }
+                    document.getElementById('btn-pub-zoom-out')?.addEventListener('click', function() { setPubZoom(zoomLevel - 0.25); });
+                    document.getElementById('btn-pub-zoom-reset')?.addEventListener('click', function() { setPubZoom(1); });
+                    document.getElementById('btn-pub-zoom-in')?.addEventListener('click', function() { setPubZoom(zoomLevel + 0.25); });
+
+                    var token = localStorage.getItem('pp_id_token') || '';
+                    var pdfBlobUrl = null;
+                    var pageInfoEl = document.getElementById('pub-pdf-page-info');
+                    var dlBtn = document.getElementById('btn-pub-download-pdf');
+                    var openBtn = document.getElementById('btn-pub-open-pdf');
+
+                    fetch(data.publishedPdfUrl, {
+                        credentials: 'same-origin',
+                        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+                    })
+                    .then(function(r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.arrayBuffer();
+                    })
+                    .then(async function(arrayBuf) {
+                        var blob = new Blob([arrayBuf], { type: 'application/pdf' });
+                        pdfBlobUrl = URL.createObjectURL(blob);
+
+                        if (dlBtn) {
+                            dlBtn.disabled = false;
+                            dlBtn.style.opacity = '1';
+                            dlBtn.addEventListener('click', function() {
+                                var a = document.createElement('a');
+                                a.href = pdfBlobUrl;
+                                a.download = safeFileName;
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                            });
+                        }
+                        if (openBtn) {
+                            openBtn.disabled = false;
+                            openBtn.style.opacity = '1';
+                            openBtn.addEventListener('click', function() {
+                                window.open(pdfBlobUrl, '_blank', 'noopener');
+                            });
+                        }
+
+                        var pdfLib = await ensureStudentPdfJsLoaded();
+                        if (!pdfLib) {
+                            if (pageInfoEl) pageInfoEl.textContent = 'Checked PDF ready — click Download or Open Full PDF above.';
+                            return;
+                        }
+                        if (pdfLib.GlobalWorkerOptions && !pdfLib.GlobalWorkerOptions.workerSrc) {
+                            pdfLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                        }
+
+                        var pdfDoc = await pdfLib.getDocument({
+                            data: new Uint8Array(arrayBuf),
+                            isEvalSupported: false,
+                            useSystemFonts: true
+                        }).promise;
+
+                        if (pageInfoEl) {
+                            pageInfoEl.textContent = '📄 Checked Answer Sheet (' + pdfDoc.numPages + ' Page' + (pdfDoc.numPages === 1 ? '' : 's') + ')';
+                        }
+
+                        var viewerEl = document.getElementById('pub-pdf-viewer');
+                        var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+                        var targetCssW = Math.max(280, ((viewerEl && viewerEl.clientWidth > 120) ? (viewerEl.clientWidth - 28) : Math.min(window.innerWidth - 48, 860)));
+
+                        for (var pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+                            var page = await pdfDoc.getPage(pageNum);
+                            var baseVp = page.getViewport({ scale: 1 });
+                            var scale = Math.min((targetCssW / baseVp.width) * dpr, 2400 / baseVp.width, 3400 / baseVp.height);
+                            var vp = page.getViewport({ scale: Math.max(0.75, scale) });
+
+                            var canvas = document.createElement('canvas');
+                            canvas.width = Math.round(vp.width);
+                            canvas.height = Math.round(vp.height);
+                            canvas.style.cssText = 'width:100%;height:auto;display:block;margin:0 auto 14px auto;border-radius:6px;background:#ffffff;box-shadow:0 2px 10px rgba(15,23,42,0.14);';
+                            if (pagesWrap) pagesWrap.appendChild(canvas);
+
+                            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                        }
+                    })
+                    .catch(function() {
+                        if (pageInfoEl) {
+                            pageInfoEl.style.color = '#dc2626';
+                            pageInfoEl.textContent = 'Could not load the checked PDF. Please refresh and try again.';
+                        }
+                    });
 
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 } catch (e) {}
@@ -2435,6 +2622,124 @@ async function deleteAnswerImage(imgRef) {
     } catch {}
 }
 
+const PUBLISHED_RESULTS_DIR = path.join(__dirname, 'published_results');
+const MAX_PUBLISHED_PDF_BYTES = 10 * 1024 * 1024; // 10 MB max checked PDF
+const PDF_REDIS_CHUNK_CHARS = 350000; // Safe under 1 MB Upstash REST request cap
+
+function parseSafeBase64Pdf(rawBase64) {
+    if (typeof rawBase64 !== 'string' || rawBase64.trim().length === 0) return null;
+    const cleaned = rawBase64.trim().replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+    if (!/^[A-Za-z0-9+/=]+$/.test(cleaned)) return null;
+    const buf = Buffer.from(cleaned, 'base64');
+    if (buf.length < 16 || buf.length > MAX_PUBLISHED_PDF_BYTES) return null;
+    // Verify authentic PDF magic header (%PDF-)
+    if (buf.subarray(0, 5).toString('ascii') !== '%PDF-') return null;
+    return { buffer: buf, base64: cleaned };
+}
+
+async function savePublishedResultPdf(email, cleanQuizId, rawFileName, pdfBuffer, pdfBase64) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const pdfId = `res_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+    const safeFileName = path.basename(String(rawFileName || 'Checked_Result.pdf')).replace(/[^a-zA-Z0-9._\-\s()]/g, '_').slice(0, 100) || 'Checked_Result.pdf';
+    const finalFileName = safeFileName.toLowerCase().endsWith('.pdf') ? safeFileName : `${safeFileName}.pdf`;
+    const tenYearsSec = 60 * 60 * 24 * 365 * 10;
+
+    const totalChunks = Math.ceil(pdfBase64.length / PDF_REDIS_CHUNK_CHARS);
+    for (let i = 0; i < totalChunks; i++) {
+        const chunk = pdfBase64.slice(i * PDF_REDIS_CHUNK_CHARS, (i + 1) * PDF_REDIS_CHUNK_CHARS);
+        await stateStore.set(`published:pdf:chunk:v1:${pdfId}:${i}`, chunk, tenYearsSec);
+    }
+
+    const meta = {
+        pdfId,
+        email: cleanEmail,
+        quizId: cleanQuizId,
+        fileName: finalFileName,
+        totalChunks,
+        byteSize: pdfBuffer.length,
+        publishedAt: new Date().toISOString()
+    };
+    await stateStore.set(`published:pdf:meta:v1:${pdfId}`, meta, tenYearsSec);
+
+    try {
+        if (!fs.existsSync(PUBLISHED_RESULTS_DIR)) {
+            fs.mkdirSync(PUBLISHED_RESULTS_DIR, { recursive: true, mode: 0o700 });
+        }
+        await fs.promises.writeFile(path.join(PUBLISHED_RESULTS_DIR, `${pdfId}.pdf`), pdfBuffer, { mode: 0o600 });
+    } catch {}
+
+    return {
+        pdfId,
+        fileName: finalFileName,
+        byteSize: pdfBuffer.length,
+        publishedAt: meta.publishedAt
+    };
+}
+
+async function loadPublishedResultPdf(pdfId, expectedEmail = null) {
+    const cleanPdfId = path.basename(String(pdfId || '').trim());
+    if (!/^res_[0-9]+_[a-f0-9]+$/i.test(cleanPdfId)) return null;
+
+    let meta = null;
+    try {
+        const rawMeta = await stateStore.get(`published:pdf:meta:v1:${cleanPdfId}`);
+        if (rawMeta) meta = typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta;
+    } catch {}
+
+    if (expectedEmail && meta && meta.email !== String(expectedEmail).trim().toLowerCase()) {
+        return null;
+    }
+
+    const localPath = path.join(PUBLISHED_RESULTS_DIR, `${cleanPdfId}.pdf`);
+    try {
+        if (fs.existsSync(localPath)) {
+            const buf = await fs.promises.readFile(localPath);
+            if (buf.length >= 16 && buf.subarray(0, 5).toString('ascii') === '%PDF-') {
+                return { buffer: buf, fileName: (meta && meta.fileName) || 'Checked_Result.pdf' };
+            }
+        }
+    } catch {}
+
+    if (!meta || !Number(meta.totalChunks)) return null;
+    const chunks = [];
+    for (let i = 0; i < Number(meta.totalChunks); i++) {
+        const part = await stateStore.get(`published:pdf:chunk:v1:${cleanPdfId}:${i}`);
+        if (typeof part !== 'string') return null;
+        chunks.push(part);
+    }
+    const buf = Buffer.from(chunks.join(''), 'base64');
+    if (buf.length < 16 || buf.subarray(0, 5).toString('ascii') !== '%PDF-') return null;
+
+    try {
+        if (!fs.existsSync(PUBLISHED_RESULTS_DIR)) {
+            fs.mkdirSync(PUBLISHED_RESULTS_DIR, { recursive: true, mode: 0o700 });
+        }
+        await fs.promises.writeFile(localPath, buf, { mode: 0o600 });
+    } catch {}
+
+    return { buffer: buf, fileName: meta.fileName || 'Checked_Result.pdf' };
+}
+
+async function deletePublishedResultPdf(pdfId) {
+    const cleanPdfId = path.basename(String(pdfId || '').trim());
+    if (!/^res_[0-9]+_[a-f0-9]+$/i.test(cleanPdfId)) return;
+
+    try {
+        const rawMeta = await stateStore.get(`published:pdf:meta:v1:${cleanPdfId}`);
+        const meta = rawMeta ? (typeof rawMeta === 'string' ? JSON.parse(rawMeta) : rawMeta) : null;
+        const count = Number(meta?.totalChunks) || 0;
+        for (let i = 0; i < count; i++) {
+            await stateStore.del(`published:pdf:chunk:v1:${cleanPdfId}:${i}`).catch(() => {});
+        }
+        await stateStore.del(`published:pdf:meta:v1:${cleanPdfId}`).catch(() => {});
+    } catch {}
+
+    try {
+        const fp = path.join(PUBLISHED_RESULTS_DIR, `${cleanPdfId}.pdf`);
+        if (fs.existsSync(fp)) await fs.promises.unlink(fp);
+    } catch {}
+}
+
 async function persistAnswersWithImageRefs(email, cleanQuizId, rawAnswers = {}) {
     const out = {};
     const resolvedImagesByKey = {};
@@ -2915,11 +3220,18 @@ async function buildSavedAttemptResponse(email, cleanId, content) {
     const realQuestions = content.questions || [];
     const evalType = savedAttempt.evaluationType || getQuizEvaluationType(content);
 
-    // Administrator-evaluated tests never expose automated scores or breakdowns to students
+    // Administrator-evaluated tests show the published checked PDF once released, or the Thank You screen until then
     if (evalType === 'administrator') {
+        const pub = savedAttempt.publishedResult && savedAttempt.publishedResult.pdfId
+            ? savedAttempt.publishedResult
+            : null;
         return {
             alreadyAttempted: true,
             evaluationType: 'administrator',
+            resultPublished: Boolean(pub),
+            publishedAt: pub ? pub.publishedAt : null,
+            publishedFileName: pub ? pub.fileName : null,
+            publishedPdfUrl: pub ? `/api/published-result/${encodeURIComponent(cleanId)}?v=${encodeURIComponent(pub.publishedAt || Date.now())}` : null,
             quizId: cleanId,
             chapterTitle: savedAttempt.chapterTitle || content.title || cleanId,
             attemptedCount: Number(savedAttempt.attempted) || 0,
@@ -3210,7 +3522,7 @@ app.use((req, res, next) => {
     }
 
     // 2. Enforce strict payload size cap on non-diagram endpoints (100 KB max)
-    if (req.method === 'POST' && req.path !== '/api/submit' && req.path !== '/api/pause-quiz') {
+    if (req.method === 'POST' && req.path !== '/api/submit' && req.path !== '/api/pause-quiz' && req.path !== '/api/admin/live-reports/publish-result') {
         const contentLength = parseInt(req.headers['content-length'] || '0', 10);
         if (contentLength > 102400) {
             return res.status(413).json({ error: 'Payload too large.' });
@@ -6639,6 +6951,7 @@ async function getQuizFolderAttemptReports() {
             skipped,
             total,
             percentage,
+            publishedResult: (att.publishedResult && att.publishedResult.pdfId) ? att.publishedResult : null,
             endedAt: att.timestamp || ''
         });
     };
@@ -6805,6 +7118,9 @@ async function deleteQuizFolderAttempt(reportId) {
                     await deleteAnswerImage(v);
                 }
             }
+        }
+        if (existingAttempt && existingAttempt.publishedResult && existingAttempt.publishedResult.pdfId) {
+            await deletePublishedResultPdf(existingAttempt.publishedResult.pdfId);
         }
     } catch {}
 
@@ -7015,6 +7331,148 @@ app.post('/api/admin/live-reports/delete', async (req, res) => {
         res.json({ success: true, reportId: cleanReportId });
     } catch (err) {
         res.status(500).json({ error: 'Failed to delete test report.' });
+    }
+});
+
+// 8. Admin: Upload & Publish Checked Result PDF for an Individual Student ("type": "administrator" tests)
+app.post('/api/admin/live-reports/publish-result', (req, res, next) => {
+    submitJsonParser(req, res, (err) => {
+        if (err) return res.status(400).json({ success: false, error: 'PDF payload too large (max 10 MB) or malformed.' });
+        next();
+    });
+}, async (req, res) => {
+    try {
+        const providedKey = extractAdminKey(req);
+        if (!APPS_SECRET || !safeCompareStrings(providedKey, APPS_SECRET)) {
+            return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
+        }
+
+        const { reportId, pdfBase64, fileName } = req.body || {};
+        const decoded = decodeQuizAttemptReportId(String(reportId || '').trim());
+        if (!decoded) {
+            return res.status(400).json({ success: false, error: 'Invalid report ID for result publishing.' });
+        }
+
+        const { byId } = getQuizzesFolderCatalog();
+        const normId = path.basename(decoded.quizId).trim().replace(/\.json$/i, '').toLowerCase();
+        const meta = byId.get(normId);
+        if (!meta) {
+            return res.status(404).json({ success: false, error: 'Quiz file not found.' });
+        }
+
+        let targetQuizId = decoded.quizId;
+        let savedAttempt = await getPermanentStudentAttempt(decoded.email, decoded.quizId);
+        if (!savedAttempt && decoded.quizId !== meta.id) {
+            savedAttempt = await getPermanentStudentAttempt(decoded.email, meta.id);
+            if (savedAttempt) targetQuizId = meta.id;
+        }
+        if (!savedAttempt) {
+            return res.status(404).json({ success: false, error: 'Student submission record not found.' });
+        }
+
+        const evalType = savedAttempt.evaluationType || meta.evaluationType || 'student';
+        if (evalType !== 'administrator') {
+            return res.status(400).json({ success: false, error: 'Checked PDF publishing is only enabled for administrator-evaluated tests.' });
+        }
+
+        const parsedPdf = parseSafeBase64Pdf(pdfBase64);
+        if (!parsedPdf) {
+            return res.status(400).json({ success: false, error: 'Invalid PDF file. Please upload an authentic PDF up to 10 MB.' });
+        }
+
+        // Replace any previously published PDF cleanly
+        if (savedAttempt.publishedResult && savedAttempt.publishedResult.pdfId) {
+            await deletePublishedResultPdf(savedAttempt.publishedResult.pdfId);
+        }
+
+        const publishedResult = await savePublishedResultPdf(
+            decoded.email,
+            targetQuizId,
+            fileName || `${meta.id}_Checked_Result.pdf`,
+            parsedPdf.buffer,
+            parsedPdf.base64
+        );
+
+        savedAttempt.publishedResult = publishedResult;
+        savedAttempt.evaluationType = 'administrator';
+        await savePermanentStudentAttempt(decoded.email, targetQuizId, savedAttempt);
+
+        res.json({ success: true, reportId, publishedResult });
+    } catch (err) {
+        console.error('Publish result PDF error:', err);
+        res.status(500).json({ success: false, error: 'Failed to publish checked PDF.' });
+    }
+});
+
+// 9. Admin: Preview/Download Published Checked PDF
+app.post('/api/admin/live-reports/published-pdf', async (req, res) => {
+    try {
+        const providedKey = extractAdminKey(req);
+        if (!APPS_SECRET || !safeCompareStrings(providedKey, APPS_SECRET)) {
+            return res.status(403).json({ error: 'Unauthorized Admin Key.' });
+        }
+        const decoded = decodeQuizAttemptReportId(String(req.body?.reportId || '').trim());
+        if (!decoded) return res.status(400).json({ error: 'Invalid report ID.' });
+
+        const { byId } = getQuizzesFolderCatalog();
+        const normId = path.basename(decoded.quizId).trim().replace(/\.json$/i, '').toLowerCase();
+        const meta = byId.get(normId);
+
+        let savedAttempt = await getPermanentStudentAttempt(decoded.email, decoded.quizId);
+        if (!savedAttempt && meta && decoded.quizId !== meta.id) {
+            savedAttempt = await getPermanentStudentAttempt(decoded.email, meta.id);
+        }
+        if (!savedAttempt?.publishedResult?.pdfId) {
+            return res.status(404).json({ error: 'No published PDF found for this student.' });
+        }
+
+        const loaded = await loadPublishedResultPdf(savedAttempt.publishedResult.pdfId, decoded.email);
+        if (!loaded) return res.status(404).json({ error: 'Published PDF file not found.' });
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `inline; filename="${loaded.fileName.replace(/"/g, '')}"`);
+        res.setHeader('Cache-Control', 'no-store');
+        return res.send(loaded.buffer);
+    } catch (err) {
+        return res.status(500).json({ error: 'Failed to load published PDF.' });
+    }
+});
+
+// 10. Student: Stream Own Published Checked Result PDF for a Specific Test
+app.get('/api/published-result/:quizId', async (req, res) => {
+    try {
+        const token = extractAuthToken(req);
+        const authCheck = await verifyAuthToken(token, null, false);
+        if (!authCheck.valid) return res.status(401).send(authCheck.error || 'Unauthorized');
+        syncAuthCookieIfNeeded(req, res, token);
+
+        const cleanId = path.basename(String(req.params.quizId || '')).trim();
+        if (!cleanId) return res.status(400).send('Invalid quiz ID.');
+
+        const { byId } = getQuizzesFolderCatalog();
+        const normId = cleanId.replace(/\.json$/i, '').toLowerCase();
+        const meta = byId.get(normId);
+
+        let savedAttempt = await getPermanentStudentAttempt(authCheck.email, cleanId);
+        if (!savedAttempt && meta && cleanId !== meta.id) {
+            savedAttempt = await getPermanentStudentAttempt(authCheck.email, meta.id);
+        }
+
+        if (!savedAttempt || !savedAttempt.publishedResult || !savedAttempt.publishedResult.pdfId) {
+            return res.status(404).send('Result has not been published yet.');
+        }
+
+        const loaded = await loadPublishedResultPdf(savedAttempt.publishedResult.pdfId, authCheck.email);
+        if (!loaded) return res.status(404).send('Published PDF file is unavailable.');
+
+        const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `${disposition}; filename="${loaded.fileName.replace(/"/g, '')}"`);
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+        return res.send(loaded.buffer);
+    } catch (err) {
+        return res.status(500).send('Failed to stream published result PDF.');
     }
 });
 
