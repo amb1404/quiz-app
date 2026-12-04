@@ -1,0 +1,167 @@
+{
+  "title": "Sound - Revision Set (10-Question Sample)",
+  "type": "administrator",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Sound",
+  "topic": "Selected Chapter Assessment (MCQ, Fill-in-Blanks, VSA, Reasoning, Experiment & Numerical)",
+  "duration": 1800,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What is the minimum distance required between a source of sound and a reflecting surface in air (speed of sound = 340 m s^-1) to hear a distinct echo?",
+      "marks": 1,
+      "options": [
+        "17 m",
+        "8.5 m",
+        "34 m",
+        "170 m"
+      ],
+      "answer": 0,
+      "explanation": "Because the persistence of hearing is 0.1 s, the minimum distance is d = (V × t) / 2 = (340 × 0.1) / 2 = 17 m.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A stretched string of length l, radius r, density d, and tension T vibrates in its fundamental mode. Which of the following actions will DECREASE its natural frequency?",
+      "marks": 1,
+      "options": [
+        "Decreasing the vibrating length l and increasing the tension T",
+        "Increasing the vibrating length l and decreasing the tension T",
+        "Plucking the string with a larger amplitude while keeping l and T constant",
+        "Using a thinner wire of smaller radius r under greater tension"
+      ],
+      "answer": 1,
+      "explanation": "From f = (1 / 2l) * sqrt(T / (pi * r^2 * d)), natural frequency is inversely proportional to length l and directly proportional to sqrt(T). Increasing l and decreasing T both lower the frequency. Amplitude does not affect natural frequency.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Assertion (A): While filling a water pitcher kept under a running tap, the pitch of the sound heard becomes progressively shriller as the pitcher fills up.\nReason (R): As the water level rises, the length of the vibrating air column above the water decreases, causing its natural frequency to increase.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "For an air column, natural frequency f is inversely proportional to its length l (f ∝ 1/l). As water rises, air column length decreases, frequency increases, and the sound becomes shriller (higher pitch).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Two sound waves P and Q travel in the same medium with the same frequency, and their amplitudes are in the ratio 2 : 3. What is the ratio of their loudness (L_P : L_Q) and their pitch (P_P : P_Q) respectively?",
+      "marks": 1,
+      "options": [
+        "Loudness ratio = 4 : 9; Pitch ratio = 2 : 3",
+        "Loudness ratio = 9 : 4; Pitch ratio = 2 : 3",
+        "Loudness ratio = 4 : 9; Pitch ratio = 1 : 1",
+        "Loudness ratio = 2 : 3; Pitch ratio = 4 : 9"
+      ],
+      "answer": 2,
+      "explanation": "Loudness is proportional to the square of amplitude (L ∝ A^2), so L_P : L_Q = 2^2 : 3^2 = 4 : 9. Pitch depends only on frequency; since both waves have the same frequency, their pitch ratio is 1 : 1.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The minimum time interval required for the human ear to distinguish an echo from the original sound (persistence of hearing) is __________ second.",
+      "marks": 1,
+      "answer_text": "0.1",
+      "model_answer": "0.1",
+      "explanation": "The sensation of sound persists in our ears for about 0.1 s after the original sound ceases. Thus, the reflected sound must reach the ear at least 0.1 s after the original sound to be heard distinctly.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] Tuning a radio receiver to a specific broadcasting station is a practical application of the phenomenon of __________.",
+      "marks": 1,
+      "answer_text": "resonance",
+      "model_answer": "resonance",
+      "explanation": "Adjusting the tuning knob varies the capacitance of the receiver circuit until its natural electrical frequency matches the frequency of the desired radio wave, producing electrical resonance.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "descriptive",
+      "subtype": "Very Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Differentiate between loudness and intensity of sound (give two points). State the SI unit of intensity of sound.",
+      "marks": 2,
+      "model_answer": "Differences: (1) Loudness is a subjective sensation of the ear (varies from listener to listener depending on ear sensitivity), whereas intensity is an objective measurable physical quantity defined as sound energy passing per second per unit area normal to the direction of propagation. (2) Loudness depends on both the intensity of sound and the sensitivity of the listener's ear, whereas intensity depends strictly on wave parameters (proportional to A^2 f^2 and density of medium) and is independent of the listener. SI unit of intensity: watt per square metre (W m^-2).",
+      "marking_scheme": [
+        "1.5 marks for two valid points of distinction (subjective vs. objective, ear sensitivity).",
+        "0.5 mark for SI unit W m^-2."
+      ],
+      "explanation": "Two sounds of equal physical intensity (in W m^-2) may be perceived as having different loudness by different people or at different frequencies due to varying ear sensitivity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Give a scientific reason why soldiers are ordered to break their step while marching across a suspension bridge.",
+      "marks": 2,
+      "model_answer": "When soldiers march in step, their rhythmic footsteps apply a periodic external force on the bridge. If the frequency of their marching steps happens to match the natural frequency of the suspension bridge, resonance will occur. Due to resonance, the bridge will begin to vibrate with an excessively large amplitude, which could cause the bridge to collapse. Breaking step prevents a regular periodic driving force and avoids resonance.",
+      "marking_scheme": [
+        "1 mark for identifying matching of marching frequency with natural frequency of the bridge (resonance).",
+        "1 mark for noting dangerously large amplitude vibrations leading to structural collapse."
+      ],
+      "explanation": "This is one of the most frequently asked ICSE board questions illustrating destructive mechanical resonance.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "descriptive",
+      "subtype": "Experiment Analysis (Barton's Pendulums)",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Four pendulums A, B, C, and D are suspended from the same elastic rubber string. Pendulum A (heavy bob) and Pendulum C have the exact same length (l_A = l_C = 50 cm), while Pendulum B is shorter (30 cm) and Pendulum D is longer (70 cm). Pendulum A is set into oscillation perpendicular to the string.\n(i) What observations are made regarding the oscillations of B, C, and D?\n(ii) Name the phenomenon occurring in B and D, and the special phenomenon occurring in C.\n(iii) Give the reason for your observation in Pendulum C.",
+      "marks": 3,
+      "model_answer": "(i) All three pendulums B, C, and D begin to oscillate, but Pendulum C oscillates with a very large amplitude (almost equal to A and in phase/sympathy with A), whereas B and D oscillate with very small amplitudes. (ii) B and D undergo forced vibrations; C undergoes resonance (a special case of forced vibrations). (iii) Because Pendulum C has the same length as Pendulum A, their natural frequencies are equal (f = (1/2pi)sqrt(g/l)). Energy transferred from A via the rubber string matches C's natural frequency, causing resonance.",
+      "marking_scheme": [
+        "1 mark for stating C vibrates with maximum/large amplitude while B and D vibrate with small amplitude.",
+        "1 mark for identifying forced vibrations (B, D) and resonance (C).",
+        "1 mark for explaining equal length -> equal natural frequency."
+      ],
+      "explanation": "This classic Selina textbook experiment (Barton's pendulums) is a favourite 3-mark ICSE board question.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Two Cliffs Echo)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A man standing between two parallel vertical cliffs fires a gun. He hears the first echo after 1.5 s and the second echo after 2.5 s. Taking the speed of sound in air as 340 m s^-1, calculate:\n(i) the distance of the man from each cliff,\n(ii) the total distance between the two cliffs, and\n(iii) the time after firing at which he will hear the third echo.",
+      "marks": 4,
+      "model_answer": "Given: t1 = 1.5 s, t2 = 2.5 s, V = 340 m s^-1.\n(i) Distance from nearer cliff: d1 = (V × t1) / 2 = (340 × 1.5) / 2 = 255 m.\nDistance from farther cliff: d2 = (V × t2) / 2 = (340 × 2.5) / 2 = 425 m.\n(ii) Total distance between the two cliffs: D = d1 + d2 = 255 + 425 = 680 m.\n(iii) The third echo is produced by sound reflecting successively from both cliffs, so time t3 = t1 + t2 = 1.5 + 2.5 = 4.0 s.",
+      "marking_scheme": [
+        "2 marks for computing d1 = 255 m and d2 = 425 m.",
+        "1 mark for total distance D = 680 m.",
+        "1 mark for third echo time t3 = 4.0 s."
+      ],
+      "explanation": "For a person between two cliffs, the third echo occurs simultaneously from both paths (Cliff 1 -> Cliff 2 -> Man and Cliff 2 -> Cliff 1 -> Man), covering total distance 2(d1 + d2) in time t1 + t2.",
+      "diagram_required": false
+    }
+  ]
+}
