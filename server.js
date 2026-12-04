@@ -2437,6 +2437,52 @@ function isSafeBase64Image(str) {
 function getDeterministicPermutation(length, seedString) {
     const indices = Array.from({ length }, (_, i) => i);
     if (length <= 1) return indices;
+
+    // Group mixed-type papers into Section A (MCQ), Section B (Fill-in-the-Blanks),
+    // and Section C (Descriptive / Other), shuffling deterministically within each section.
+    if (typeof seedString === 'string' && seedString.endsWith(':q')) {
+        const parts = seedString.split(':');
+        if (parts.length === 3 && parts[1]) {
+            try {
+                const quizPath = resolveSafeQuizPath(parts[1]);
+                const content = quizPath ? getCachedQuizContent(quizPath) : null;
+                if (content && Array.isArray(content.questions) && content.questions.length === length) {
+                    const mcqIdx = [];
+                    const fibIdx = [];
+                    const descIdx = [];
+
+                    for (let i = 0; i < length; i++) {
+                        const qType = String(content.questions[i]?.type || 'mcq').trim().toLowerCase();
+                        if (qType === 'mcq') mcqIdx.push(i);
+                        else if (qType === 'fill_in_the_blanks' || qType === 'fib') fibIdx.push(i);
+                        else descIdx.push(i);
+                    }
+
+                    const sections = [mcqIdx, fibIdx, descIdx].filter(arr => arr.length > 0);
+                    // Only apply section grouping on mixed papers; single-type quizzes keep exact legacy order
+                    if (sections.length > 1) {
+                        const groupedOrder = [];
+                        sections.forEach((secArr, secPos) => {
+                            for (let i = secArr.length - 1; i > 0; i--) {
+                                const randInt = crypto
+                                    .createHmac('sha256', SECRET)
+                                    .update(`${seedString}:sec:${secPos}:${i}`)
+                                    .digest()
+                                    .readUInt32BE(0);
+                                const j = randInt % (i + 1);
+                                const temp = secArr[i];
+                                secArr[i] = secArr[j];
+                                secArr[j] = temp;
+                            }
+                            groupedOrder.push(...secArr);
+                        });
+                        return groupedOrder;
+                    }
+                }
+            } catch {}
+        }
+    }
+
     const hash = crypto.createHmac('sha256', SECRET).update(seedString).digest();
     for (let i = length - 1; i > 0; i--) {
         const byteOffset = (i * 4) % (hash.length - 4);
