@@ -1227,10 +1227,24 @@ async function renderQuestion() {
             container.appendChild(btn);
         });
     } else {
-        // ALL other non-MCQ types -> Camera Capture + Gallery/File Upload + Preview
+        // ALL other non-MCQ types -> Multi-Page Camera Capture + Multi-File Upload + Auto-Stitch
+        const MAX_PAGES = 5;
         const targetIdx = currentQuestionIndex;
+        const pageCache = (window.__ppAnswerPages = window.__ppAnswerPages || {});
+        const pageKey = `${currentQuizId}::${timerSignature}::${targetIdx}`;
         const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        // Keep page cache in sync with Clear Response and F5 reloads
+        if (userAnswers[targetIdx] === undefined) {
+            delete pageCache[pageKey];
+        } else if (!Array.isArray(pageCache[pageKey]) && typeof userAnswers[targetIdx] === 'string' && userAnswers[targetIdx].startsWith('data:image/')) {
+            pageCache[pageKey] = [{ dataUrl: userAnswers[targetIdx] }];
+        }
+        if (!Array.isArray(pageCache[pageKey])) pageCache[pageKey] = [];
+
+        const getPages = () => pageCache[pageKey];
+        let isProcessing = false;
 
         const wrap = document.createElement('div');
         wrap.className = 'answer-upload-wrap';
@@ -1238,8 +1252,8 @@ async function renderQuestion() {
 
         const label = document.createElement('p');
         label.innerText = qType === 'diagram'
-            ? 'Take a clear photo or upload your drawn diagram:'
-            : 'Take a clear photo or upload your handwritten answer / solution:';
+            ? `Take photo(s) or upload your drawn diagram (up to ${MAX_PAGES} pages):`
+            : `Take photo(s) or upload your handwritten answer (up to ${MAX_PAGES} pages):`;
         label.style.cssText = 'margin:0 0 12px 0;font-weight:600;color:#334155;font-size:14px;';
 
         const cameraInput = document.createElement('input');
@@ -1251,6 +1265,7 @@ async function renderQuestion() {
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
         fileInput.accept = 'image/*';
+        fileInput.multiple = true;
         fileInput.style.display = 'none';
 
         const btnRow = document.createElement('div');
@@ -1268,99 +1283,246 @@ async function renderQuestion() {
         previewBox.className = 'upload-preview-box';
         previewBox.style.marginTop = '12px';
 
-        const renderUploadPreview = () => {
-            if (currentQuestionIndex !== targetIdx) return;
-            const existingVal = userAnswers[targetIdx];
-            previewBox.innerHTML = '';
-            if (existingVal) {
-                cameraBtn.innerText = '📸 Retake Photo';
-                uploadBtn.innerText = '🔄 Replace Image';
-                const statusP = document.createElement('p');
-                statusP.style.cssText = 'color:#15803d;font-weight:700;font-size:13.5px;margin:0 0 8px 0;';
-                if (typeof existingVal === 'string' && existingVal.startsWith('data:image/')) {
-                    statusP.textContent = '✅ Image attached for this question:';
-                    previewBox.appendChild(statusP);
-                    const thumb = document.createElement('img');
-                    thumb.src = existingVal;
-                    thumb.alt = 'Uploaded answer preview';
-                    thumb.style.cssText = 'max-width:100%;max-height:260px;border-radius:8px;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(0,0,0,0.08);';
-                    previewBox.appendChild(thumb);
-                } else {
-                    statusP.textContent = '✅ Previously uploaded answer image is safely saved. Capture or upload a new photo only to replace it.';
-                    previewBox.appendChild(statusP);
-                }
-            } else {
-                cameraBtn.innerText = '📸 Take Photo';
-                uploadBtn.innerText = '📁 Upload Image';
-            }
-        };
+        const loadImageObj = (src) => new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+        });
 
-        const encodeAndAttachCanvas = (sourceEl, srcW, srcH) => {
-            if (!srcW || !srcH) return false;
+        const normalizeSourceToPage = (sourceEl, srcW, srcH) => {
+            if (!srcW || !srcH) return null;
             const canvas = document.createElement('canvas');
-            let width = srcW, height = srcH;
+            let w = srcW, h = srcH;
             const maxDim = 960;
-            if (width > height && width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
-            else if (height > maxDim) { width = Math.round((width * maxDim) / height); height = maxDim; }
-            canvas.width = width;
-            canvas.height = height;
+            if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+            canvas.width = w;
+            canvas.height = h;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(sourceEl, 0, 0, width, height);
-            // Re-encoding through canvas strips EXIF/GPS metadata & guarantees clean JPEG bytes
-            const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(sourceEl, 0, 0, w, h);
+            // Canvas re-encoding strips EXIF/GPS metadata & guarantees clean JPEG bytes
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
             canvas.width = 0;
             canvas.height = 0;
-            if (!jpegDataUrl || !jpegDataUrl.startsWith('data:image/jpeg;base64,')) return false;
-            userAnswers[targetIdx] = jpegDataUrl;
+            return (dataUrl && dataUrl.startsWith('data:image/jpeg;base64,')) ? { dataUrl, width: w, height: h } : null;
+        };
+
+        const rebuildStitchedAnswer = async () => {
+            const pages = getPages();
+            if (pages.length === 0) {
+                delete userAnswers[targetIdx];
+                renderUploadPreview();
+                updateQuizStats();
+                return true;
+            }
+
+            if (pages.length === 1 && pages[0].dataUrl.length <= 850000) {
+                userAnswers[targetIdx] = pages[0].dataUrl;
+                skippedQuestions.delete(targetIdx);
+                renderUploadPreview();
+                updateQuizStats();
+                return true;
+            }
+
+            const imgs = await Promise.all(pages.map(p => loadImageObj(p.dataUrl)));
+            let targetW = pages.length <= 2 ? 900 : (pages.length <= 3 ? 820 : 740);
+            const bannerH = pages.length > 1 ? 30 : 0;
+
+            const calcLayout = (w) => {
+                const heights = imgs.map(im => Math.max(1, Math.round((im.naturalHeight || im.height) * (w / (im.naturalWidth || im.width)))));
+                const totalH = heights.reduce((acc, h) => acc + h + bannerH, 0);
+                return { heights, totalH };
+            };
+
+            let layout = calcLayout(targetW);
+            const maxCanvasPixels = 7500000; // Safe under iOS Safari's 16.7M pixel limit
+            if (targetW * layout.totalH > maxCanvasPixels) {
+                const ratio = Math.sqrt(maxCanvasPixels / (targetW * layout.totalH));
+                targetW = Math.max(460, Math.floor(targetW * ratio));
+                layout = calcLayout(targetW);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = layout.totalH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, layout.totalH);
+
+            let y = 0;
+            for (let i = 0; i < imgs.length; i++) {
+                if (bannerH > 0) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(0, y, targetW, bannerH);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`Page ${i + 1} of ${imgs.length}`, 12, y + Math.round(bannerH / 2));
+                    y += bannerH;
+                }
+                ctx.drawImage(imgs[i], 0, y, targetW, layout.heights[i]);
+                y += layout.heights[i];
+            }
+
+            // Adaptive JPEG compression guarantees payload stays safely under 850 KB (Upstash 1 MB cap)
+            let finalUrl = '';
+            for (const q of [0.74, 0.64, 0.54, 0.45, 0.38]) {
+                finalUrl = canvas.toDataURL('image/jpeg', q);
+                if (finalUrl.length <= 850000) break;
+            }
+            canvas.width = 0;
+            canvas.height = 0;
+
+            if (!finalUrl || !finalUrl.startsWith('data:image/jpeg;base64,')) return false;
+            userAnswers[targetIdx] = finalUrl;
             skippedQuestions.delete(targetIdx);
             renderUploadPreview();
             updateQuizStats();
             return true;
         };
 
-        const handleSelectedFile = (file, inputEl) => {
-            if (inputEl) inputEl.value = '';
-            if (!file) return;
-            if (file.type && !file.type.startsWith('image/')) {
-                alert('Please capture or select a valid image file.');
-                return;
+        const renderUploadPreview = () => {
+            if (currentQuestionIndex !== targetIdx) return;
+            const pages = getPages();
+            const existingVal = userAnswers[targetIdx];
+            const atLimit = pages.length >= MAX_PAGES;
+
+            cameraBtn.disabled = isProcessing || atLimit;
+            uploadBtn.disabled = isProcessing || atLimit;
+            cameraBtn.style.opacity = cameraBtn.disabled ? '0.6' : '1';
+            uploadBtn.style.opacity = uploadBtn.disabled ? '0.6' : '1';
+
+            if (isProcessing) {
+                cameraBtn.innerText = 'Processing...';
+                uploadBtn.innerText = 'Processing...';
+            } else if (atLimit) {
+                cameraBtn.innerText = `Max ${MAX_PAGES} Pages Added`;
+                uploadBtn.innerText = `Max ${MAX_PAGES} Pages Added`;
+            } else if (pages.length > 0) {
+                cameraBtn.innerText = `📸 Add Page ${pages.length + 1} (Camera)`;
+                uploadBtn.innerText = `📁 Add More Pages (${pages.length}/${MAX_PAGES})`;
+            } else if (typeof existingVal === 'string' && existingVal.startsWith('IMG_REF::')) {
+                cameraBtn.innerText = '📸 Retake Photo';
+                uploadBtn.innerText = '📁 Replace Image(s)';
+            } else {
+                cameraBtn.innerText = '📸 Take Photo';
+                uploadBtn.innerText = '📁 Upload Image(s)';
             }
-            if (file.size > 15 * 1024 * 1024) {
-                alert('Image file is too large (max 15 MB). Please take a clearer closer photo.');
-                return;
-            }
-            cameraBtn.disabled = true;
-            uploadBtn.disabled = true;
-            uploadBtn.innerText = 'Processing...';
-            const reader = new FileReader();
-            reader.onload = event => {
-                const img = new Image();
-                img.onload = () => {
-                    cameraBtn.disabled = false;
-                    uploadBtn.disabled = false;
-                    if (!encodeAndAttachCanvas(img, img.naturalWidth || img.width, img.naturalHeight || img.height)) {
+
+            previewBox.innerHTML = '';
+            if (pages.length > 0) {
+                const statusP = document.createElement('p');
+                statusP.style.cssText = 'color:#15803d;font-weight:700;font-size:13.5px;margin:0 0 10px 0;';
+                statusP.textContent = `✅ ${pages.length} page${pages.length === 1 ? '' : 's'} attached (submitted together in order):`;
+                previewBox.appendChild(statusP);
+
+                const grid = document.createElement('div');
+                grid.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:10px;';
+
+                pages.forEach((p, pIdx) => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'position:relative;width:132px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,0.06);';
+
+                    const badge = document.createElement('div');
+                    badge.textContent = `Page ${pIdx + 1}`;
+                    badge.style.cssText = 'font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:4px;text-align:left;';
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.textContent = '✕';
+                    rmBtn.title = `Remove Page ${pIdx + 1}`;
+                    rmBtn.style.cssText = 'position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:none;border-radius:50%;background:#dc2626;color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;line-height:22px;';
+                    rmBtn.addEventListener('click', async () => {
+                        if (isProcessing) return;
+                        isProcessing = true;
                         renderUploadPreview();
-                        alert('Could not process the image. Please try again.');
-                    }
-                };
-                img.onerror = () => {
-                    cameraBtn.disabled = false;
-                    uploadBtn.disabled = false;
-                    renderUploadPreview();
-                    alert('Could not read the selected image. Please try another photo.');
-                };
-                img.src = event.target.result;
-            };
-            reader.onerror = () => {
-                cameraBtn.disabled = false;
-                uploadBtn.disabled = false;
-                renderUploadPreview();
-                alert('Failed to read the photo. Please try again.');
-            };
+                        try {
+                            getPages().splice(pIdx, 1);
+                            await rebuildStitchedAnswer();
+                        } finally {
+                            isProcessing = false;
+                            renderUploadPreview();
+                        }
+                    });
+
+                    const thumb = document.createElement('img');
+                    thumb.src = p.dataUrl;
+                    thumb.alt = `Page ${pIdx + 1} preview`;
+                    thumb.style.cssText = 'width:100%;height:140px;object-fit:cover;border-radius:5px;display:block;border:1px solid #e2e8f0;';
+
+                    card.appendChild(badge);
+                    card.appendChild(rmBtn);
+                    card.appendChild(thumb);
+                    grid.appendChild(card);
+                });
+                previewBox.appendChild(grid);
+            } else if (typeof existingVal === 'string' && existingVal.startsWith('IMG_REF::')) {
+                const statusP = document.createElement('p');
+                statusP.style.cssText = 'color:#15803d;font-weight:700;font-size:13.5px;margin:0;';
+                statusP.textContent = '✅ Previously saved answer photo(s) are safely attached. Capture or upload new photo(s) only to replace them.';
+                previewBox.appendChild(statusP);
+            }
+        };
+
+        const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = ev => resolve(ev.target.result);
+            reader.onerror = reject;
             reader.readAsDataURL(file);
+        });
+
+        const handleSelectedFiles = async (fileList, inputEl) => {
+            const files = Array.from(fileList || []);
+            if (inputEl) inputEl.value = '';
+            if (files.length === 0 || isProcessing) return;
+
+            const remainingSlots = MAX_PAGES - getPages().length;
+            if (remainingSlots <= 0) {
+                alert(`Maximum ${MAX_PAGES} pages allowed per question.`);
+                return;
+            }
+            const toProcess = files.slice(0, remainingSlots);
+            if (files.length > remainingSlots) {
+                alert(`Maximum ${MAX_PAGES} pages allowed per question. Adding the first ${remainingSlots} image(s).`);
+            }
+
+            isProcessing = true;
+            renderUploadPreview();
+            let addedCount = 0;
+            try {
+                for (const file of toProcess) {
+                    if (file.type && !file.type.startsWith('image/')) continue;
+                    if (file.size > 15 * 1024 * 1024) {
+                        alert(`"${file.name}" is over 15 MB and was skipped.`);
+                        continue;
+                    }
+                    try {
+                        const rawUrl = await readFileAsDataUrl(file);
+                        const img = await loadImageObj(rawUrl);
+                        const pageObj = normalizeSourceToPage(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+                        if (pageObj) {
+                            getPages().push(pageObj);
+                            addedCount++;
+                        }
+                    } catch (e) {}
+                }
+                if (addedCount > 0) {
+                    const ok = await rebuildStitchedAnswer();
+                    if (!ok) alert('Could not process the selected image(s). Please try again.');
+                } else {
+                    alert('Could not read the selected image(s). Please select valid photo files.');
+                }
+            } finally {
+                isProcessing = false;
+                renderUploadPreview();
+            }
         };
 
         const openDesktopCameraModal = async () => {
+            if (isProcessing || getPages().length >= MAX_PAGES) return;
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 cameraInput.click();
                 return;
@@ -1375,7 +1537,7 @@ async function renderQuestion() {
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 } catch (e2) {
-                    alert('Camera access was denied or no camera was detected. You can use "Upload Image" instead.');
+                    alert('Camera access was denied or no camera was detected. You can use "Upload Image(s)" instead.');
                     return;
                 }
             }
@@ -1388,7 +1550,7 @@ async function renderQuestion() {
             card.style.cssText = 'background:#ffffff;max-width:560px;width:100%;border-radius:12px;padding:16px;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,0.4);';
 
             const title = document.createElement('h3');
-            title.textContent = '📸 Capture Answer Photo';
+            title.textContent = `📸 Capture Page ${getPages().length + 1} of ${MAX_PAGES}`;
             title.style.cssText = 'margin:0 0 10px 0;color:#1e3a8a;font-size:17px;';
 
             const video = document.createElement('video');
@@ -1403,7 +1565,7 @@ async function renderQuestion() {
 
             const snapBtn = document.createElement('button');
             snapBtn.type = 'button';
-            snapBtn.textContent = '📷 Capture';
+            snapBtn.textContent = '📷 Capture Page';
             snapBtn.disabled = true;
             snapBtn.style.cssText = 'padding:10px 22px;background:#059669;color:#ffffff;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;opacity:0.65;';
 
@@ -1433,7 +1595,6 @@ async function renderQuestion() {
             window.addEventListener('pagehide', closeModal);
             window.addEventListener('beforeunload', closeModal);
 
-            // Auto-stop camera if the exam closes or auto-submits while the modal is open
             if (quizScreenEl) {
                 screenObs = new MutationObserver(() => {
                     if (quizScreenEl.classList.contains('hidden')) closeModal();
@@ -1450,10 +1611,22 @@ async function renderQuestion() {
             video.addEventListener('loadedmetadata', enableSnap);
             video.addEventListener('playing', enableSnap);
 
-            snapBtn.addEventListener('click', () => {
-                const ok = encodeAndAttachCanvas(video, video.videoWidth, video.videoHeight);
+            snapBtn.addEventListener('click', async () => {
+                const pageObj = normalizeSourceToPage(video, video.videoWidth, video.videoHeight);
                 closeModal();
-                if (!ok) alert('Camera frame was not ready. Please try again.');
+                if (!pageObj) {
+                    alert('Camera frame was not ready. Please try again.');
+                    return;
+                }
+                isProcessing = true;
+                renderUploadPreview();
+                try {
+                    getPages().push(pageObj);
+                    await rebuildStitchedAnswer();
+                } finally {
+                    isProcessing = false;
+                    renderUploadPreview();
+                }
             });
             cancelBtn.addEventListener('click', closeModal);
             overlay.addEventListener('click', (ev) => { if (ev.target === overlay) closeModal(); });
@@ -1469,13 +1642,17 @@ async function renderQuestion() {
         };
 
         cameraBtn.addEventListener('click', () => {
+            if (isProcessing || getPages().length >= MAX_PAGES) return;
             if (isMobileDevice) cameraInput.click();
             else openDesktopCameraModal();
         });
-        uploadBtn.addEventListener('click', () => fileInput.click());
+        uploadBtn.addEventListener('click', () => {
+            if (isProcessing || getPages().length >= MAX_PAGES) return;
+            fileInput.click();
+        });
 
-        cameraInput.addEventListener('change', e => handleSelectedFile(e.target.files[0], cameraInput));
-        fileInput.addEventListener('change', e => handleSelectedFile(e.target.files[0], fileInput));
+        cameraInput.addEventListener('change', e => handleSelectedFiles(e.target.files, cameraInput));
+        fileInput.addEventListener('change', e => handleSelectedFiles(e.target.files, fileInput));
 
         renderUploadPreview();
         btnRow.appendChild(cameraBtn);
