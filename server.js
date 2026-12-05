@@ -1552,11 +1552,114 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         'descriptive-list-screen': '/question-papers'
                     };
 
+                    function toUrlSlug(str) {
+                        return String(str || '')
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, '-')
+                            .replace(/^-+|-+$/g, '')
+                            .slice(0, 80);
+                    }
+
+                    function classToUrlSlug(rawClass, route) {
+                        var c = String(rawClass || '').trim().toUpperCase();
+                        if (!c) return '';
+                        if (c === 'IX') return 'class-ix';
+                        if (c === 'X') return 'class-x';
+                        if (route === '/mock-tests') {
+                            if (c === 'XI') return 'neet-xi';
+                            if (c === 'XII') return 'neet-xii';
+                            if (c === 'WB XI') return 'wb-xi';
+                            if (c === 'WB XII') return 'wb-xii';
+                            if (c === 'ISC XI') return 'isc-xi';
+                            if (c === 'ISC XII') return 'isc-xii';
+                            if (c.indexOf('FULL') !== -1) return 'neet-full-length';
+                        } else {
+                            if (c === 'XI') return 'class-xi';
+                            if (c === 'XII') return 'class-xii';
+                        }
+                        return toUrlSlug(c);
+                    }
+
+                    function readPortalContext() {
+                        var ctx = { cls: '', sub: '', unit: '', chap: '' };
+                        try {
+                            if (baseRoute === '/study-notes') {
+                                ctx.cls = typeof selectedNotesClass !== 'undefined' ? selectedNotesClass : '';
+                                ctx.sub = typeof selectedNotesSubject !== 'undefined' ? selectedNotesSubject : '';
+                            } else if (baseRoute === '/descriptive-papers') {
+                                ctx.cls = typeof selectedDescriptiveClass !== 'undefined' ? selectedDescriptiveClass : '';
+                                ctx.sub = typeof selectedDescriptiveSubject !== 'undefined' ? selectedDescriptiveSubject : '';
+                            } else if (baseRoute === '/mock-tests') {
+                                ctx.cls = typeof selectedClassName !== 'undefined' ? selectedClassName : '';
+                                ctx.sub = typeof selectedSubjectName !== 'undefined' ? selectedSubjectName : '';
+                                ctx.unit = typeof selectedNeetUnit !== 'undefined' ? selectedNeetUnit : '';
+                                ctx.chap = typeof selectedNeetChapter !== 'undefined' ? selectedNeetChapter : '';
+                            }
+                        } catch (e) {}
+                        return ctx;
+                    }
+
                     function getCleanUrlForScreen(screenId) {
                         if (baseRoute === '/') return '/';
+                        if (!screenId || screenId === 'home-dashboard') return baseRoute;
+
+                        var ctx = readPortalContext();
+                        var clsSlug = classToUrlSlug(ctx.cls, baseRoute);
+                        var subSlug = toUrlSlug(ctx.sub);
+                        var unitSlug = toUrlSlug(ctx.unit);
+                        var chapSlug = toUrlSlug(ctx.chap);
+
+                        if (baseRoute === '/mock-tests') {
+                            if (screenId === 'subject-select-screen') {
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-subject') : (baseRoute + '/select-subject');
+                            }
+                            if (screenId === 'ix-x-chapter-screen') {
+                                var isFoundation = (String(ctx.cls || '').trim().toUpperCase() === 'IX' || String(ctx.cls || '').trim().toUpperCase() === 'X');
+                                if (clsSlug && isFoundation && subSlug) {
+                                    return baseRoute + '/' + clsSlug + '/' + subSlug + '/select-chapter';
+                                }
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-chapter') : (baseRoute + '/select-chapter');
+                            }
+                            if (screenId === 'neet-unit-screen') {
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-unit') : (baseRoute + '/select-unit');
+                            }
+                            if (screenId === 'neet-chapter-screen') {
+                                if (clsSlug && unitSlug) return baseRoute + '/' + clsSlug + '/' + unitSlug + '/select-chapter';
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-chapter') : (baseRoute + '/select-chapter');
+                            }
+                            if (screenId === 'neet-topic-screen') {
+                                if (clsSlug && unitSlug && chapSlug) return baseRoute + '/' + clsSlug + '/' + unitSlug + '/' + chapSlug + '/select-topic';
+                                if (clsSlug && chapSlug) return baseRoute + '/' + clsSlug + '/' + chapSlug + '/select-topic';
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-topic') : (baseRoute + '/select-topic');
+                            }
+                        } else if (baseRoute === '/study-notes') {
+                            if (screenId === 'notes-subject-screen') {
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-subject') : (baseRoute + '/select-subject');
+                            }
+                            if (screenId === 'notes-list-screen') {
+                                if (clsSlug && subSlug) return baseRoute + '/' + clsSlug + '/' + subSlug + '/study-materials';
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/study-materials') : (baseRoute + '/study-materials');
+                            }
+                        } else if (baseRoute === '/descriptive-papers') {
+                            if (screenId === 'descriptive-subject-screen') {
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/select-subject') : (baseRoute + '/select-subject');
+                            }
+                            if (screenId === 'descriptive-list-screen') {
+                                if (clsSlug && subSlug) return baseRoute + '/' + clsSlug + '/' + subSlug + '/question-papers';
+                                return clsSlug ? (baseRoute + '/' + clsSlug + '/question-papers') : (baseRoute + '/question-papers');
+                            }
+                        }
+
+                        if (screenId === 'quiz-screen') {
+                            return clsSlug ? (baseRoute + '/' + clsSlug + '/live-assessment') : (baseRoute + '/live-assessment');
+                        }
+                        if (screenId === 'result-screen') {
+                            return clsSlug ? (baseRoute + '/' + clsSlug + '/scorecard') : (baseRoute + '/scorecard');
+                        }
+
                         var slug = screenSlugMap[screenId];
                         if (slug === undefined) {
-                            slug = screenId ? '/' + screenId.replace(/-screen$/i, '') : '';
+                            slug = '/' + screenId.replace(/-screen$/i, '');
                         }
                         return baseRoute + slug;
                     }
@@ -1569,16 +1672,16 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 if (introEl && baseRoute !== '/') {
                                     introEl.style.display = (el.id === 'result-screen' || el.id === 'quiz-screen') ? 'none' : '';
                                 }
-                                var targetUrl = getCleanUrlForScreen(el.id) + window.location.search;
-                                if (window.location.pathname === getCleanUrlForScreen(el.id)) {
-                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, targetUrl);
+                                var cleanPath = getCleanUrlForScreen(el.id);
+                                if (window.location.pathname === cleanPath) {
+                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, cleanPath);
                                 } else if (backEventTriggered) {
                                     backEventTriggered = false;
-                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, targetUrl);
+                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, cleanPath);
                                 } else if (el.id !== 'home-dashboard' && el.id !== 'result-screen') {
-                                    history.pushState({ app: 'pioneers', screen: el.id }, document.title, targetUrl);
+                                    history.pushState({ app: 'pioneers', screen: el.id }, document.title, cleanPath);
                                 } else {
-                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, targetUrl);
+                                    history.replaceState({ app: 'pioneers', screen: el.id }, document.title, cleanPath);
                                 }
                             }
                         });
@@ -1588,11 +1691,25 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         observer.observe(s, { attributes: true, attributeFilter: ['class'] });
                     });
 
-                    window.addEventListener('popstate', function(e) {
+                    // Normalize shorthand direct URLs (e.g. /study-notes/class-x/physics -> /study-notes/class-x/physics/study-materials)
+                    var initialActive = document.querySelector('.app-screen:not(.hidden)');
+                    if (initialActive && baseRoute !== '/') {
+                        var initCleanPath = getCleanUrlForScreen(initialActive.id);
+                        if (initCleanPath && window.location.pathname !== initCleanPath) {
+                            history.replaceState({ app: 'pioneers', screen: initialActive.id }, document.title, initCleanPath);
+                        }
+                    }
+
+                    window.addEventListener('popstate', function() {
                         var activeScreen = document.querySelector('.app-screen:not(.hidden)');
                         if (activeScreen && (activeScreen.id === 'quiz-screen' || activeScreen.id === 'result-screen')) {
                             history.pushState({ app: 'pioneers', screen: activeScreen.id }, document.title, getCleanUrlForScreen(activeScreen.id));
                             alert("Please use the 'Submit Quiz' button to exit.");
+                            return;
+                        }
+                        if (typeof window.__ppHandleUrlNavigation === 'function') {
+                            backEventTriggered = true;
+                            window.__ppHandleUrlNavigation();
                             return;
                         }
                         if (activeScreen && activeScreen.id !== 'home-dashboard') {

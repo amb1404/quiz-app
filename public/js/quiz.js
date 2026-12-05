@@ -133,32 +133,318 @@ function updateState() {
     } catch (e) {}
 }
 
-// Resolve target screen directly from the browser URL pathname
-function getScreenFromUrlPath(normalizedRoute) {
-    const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-    if (normalizedRoute === '/descriptive.html') {
-        if (path.endsWith('/select-subject')) return 'descriptive-subject-screen';
-        if (path.endsWith('/question-papers')) return 'descriptive-list-screen';
-        if (path.endsWith('/live-assessment')) return 'quiz-screen';
-        if (path.endsWith('/scorecard')) return 'result-screen';
-        return null;
+// Strict URL-slug helpers & allowlist resolvers (Prevents path tampering / invalid states)
+function toRouteSlug(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+}
+
+function getBaseRouteForNormalized(normalizedRoute) {
+    if (normalizedRoute === '/test-portal.html') return '/mock-tests';
+    if (normalizedRoute === '/notes.html') return '/study-notes';
+    if (normalizedRoute === '/descriptive.html') return '/descriptive-papers';
+    return '/';
+}
+
+function resolveFullLengthClassArg() {
+    try {
+        const btns = document.querySelectorAll('[data-action="select-class"], [data-csp-action*="selectClass"]');
+        for (const btn of btns) {
+            const arg = (btn.getAttribute('data-arg') || '').trim();
+            const txt = (btn.textContent || '').trim();
+            if (arg && (/full/i.test(arg) || /full/i.test(txt))) return arg;
+            const csp = btn.getAttribute('data-csp-action') || '';
+            const m = csp.match(/selectClass\(\s*['"]([^'"]+)['"]\s*\)/i);
+            if (m && (/full/i.test(m[1]) || /full/i.test(txt))) return m[1];
+        }
+    } catch (e) {}
+    if (Array.isArray(dynamicQuizzes)) {
+        const fq = dynamicQuizzes.find(q =>
+            (q.category || '').toLowerCase() === 'neet' && /full/i.test(String(q.classLevel || ''))
+        );
+        if (fq && fq.classLevel) return fq.classLevel;
     }
-    if (normalizedRoute === '/notes.html') {
-        if (path.endsWith('/select-subject')) return 'notes-subject-screen';
-        if (path.endsWith('/study-materials')) return 'notes-list-screen';
-        return null;
-    }
+    return 'Full Length';
+}
+
+function resolveClassFromSlug(rawSlug, normalizedRoute) {
+    const s = toRouteSlug(rawSlug);
+    if (!s) return null;
     if (normalizedRoute === '/test-portal.html') {
-        if (path.endsWith('/select-subject')) return 'subject-select-screen';
-        if (path.endsWith('/select-unit')) return 'neet-unit-screen';
-        if (path.endsWith('/select-chapter')) return 'SELECT_CHAPTER_SCREEN';
-        if (path.endsWith('/select-topic')) return 'neet-topic-screen';
-        if (path.endsWith('/live-assessment')) return 'quiz-screen';
-        if (path.endsWith('/scorecard')) return 'result-screen';
+        const map = {
+            'class-ix': 'IX', 'ix': 'IX', 'icse-ix': 'IX', 'class-9': 'IX', '9': 'IX',
+            'class-x': 'X', 'x': 'X', 'icse-x': 'X', 'class-10': 'X', '10': 'X',
+            'neet-xi': 'XI', 'class-xi': 'XI', 'xi': 'XI', 'class-11': 'XI', '11': 'XI',
+            'neet-xii': 'XII', 'class-xii': 'XII', 'xii': 'XII', 'class-12': 'XII', '12': 'XII',
+            'wb-xi': 'WB XI', 'wbchse-xi': 'WB XI', 'wb-class-xi': 'WB XI',
+            'wb-xii': 'WB XII', 'wbchse-xii': 'WB XII', 'wb-class-xii': 'WB XII',
+            'isc-xi': 'ISC XI', 'isc-cbse-xi': 'ISC XI', 'cbse-xi': 'ISC XI', 'isc-class-xi': 'ISC XI',
+            'isc-xii': 'ISC XII', 'isc-cbse-xii': 'ISC XII', 'cbse-xii': 'ISC XII', 'isc-class-xii': 'ISC XII'
+        };
+        if (map[s]) return map[s];
+        if (s === 'neet-full-length' || s === 'full-length' || s === 'full' || s === 'neet-full') {
+            return resolveFullLengthClassArg();
+        }
         return null;
+    }
+    const stdMap = {
+        'class-ix': 'IX', 'ix': 'IX', 'class-9': 'IX', '9': 'IX',
+        'class-x': 'X', 'x': 'X', 'class-10': 'X', '10': 'X',
+        'class-xi': 'XI', 'xi': 'XI', 'neet-xi': 'XI', 'class-11': 'XI', '11': 'XI',
+        'class-xii': 'XII', 'xii': 'XII', 'neet-xii': 'XII', 'class-12': 'XII', '12': 'XII'
+    };
+    return stdMap[s] || null;
+}
+
+function resolveSubjectFromSlug(rawSlug, className) {
+    const s = toRouteSlug(rawSlug);
+    const allowed = (className === 'IX' || className === 'X')
+        ? { 'physics': 'Physics', 'chemistry': 'Chemistry', 'biology': 'Biology' }
+        : { 'biology': 'Biology' };
+    return allowed[s] || null;
+}
+
+function resolveNeetUnitFromSlug(rawSlug, className) {
+    const s = toRouteSlug(rawSlug);
+    if (!s) return null;
+    const baseClass = String(className || '').includes('XII') ? 'XII' : 'XI';
+    const units = Object.keys(neetHierarchy[baseClass] || {});
+    return units.find(u => toRouteSlug(u) === s) || null;
+}
+
+function resolveNeetChapterFromSlug(rawSlug, className, unitName) {
+    const s = toRouteSlug(rawSlug);
+    if (!s) return null;
+    const baseClass = String(className || '').includes('XII') ? 'XII' : 'XI';
+    const candidateUnits = unitName && neetHierarchy[baseClass]?.[unitName]
+        ? [unitName]
+        : Object.keys(neetHierarchy[baseClass] || {});
+    for (const u of candidateUnits) {
+        const found = (neetHierarchy[baseClass][u] || []).find(ch => toRouteSlug(ch) === s);
+        if (found) return { unit: u, chapter: found };
     }
     return null;
 }
+
+// Parse class-scoped & legacy direct URLs into a validated route state object
+function parseRouteFromUrlPath(normalizedRoute) {
+    const baseRoute = getBaseRouteForNormalized(normalizedRoute);
+    const rawPath = window.location.pathname.replace(/\/+$/, '');
+    const lowerPath = rawPath.toLowerCase();
+
+    if (!lowerPath || lowerPath === baseRoute || lowerPath.endsWith('.html')) return null;
+    if (!lowerPath.startsWith(baseRoute + '/')) return null;
+
+    const rawSegments = rawPath.slice(baseRoute.length + 1).split('/').filter(Boolean);
+    if (rawSegments.length === 0 || rawSegments.length > 5) return { invalid: true };
+
+    const segments = [];
+    for (const seg of rawSegments) {
+        try {
+            const decoded = decodeURIComponent(seg).trim();
+            if (!decoded || decoded.length > 120 || decoded.includes('..') || /[\x00-\x1f\x7f<>]/.test(decoded)) {
+                return { invalid: true };
+            }
+            segments.push(toRouteSlug(decoded));
+        } catch (e) {
+            return { invalid: true };
+        }
+    }
+
+    const last = segments[segments.length - 1];
+    const first = segments[0];
+
+    // 1. DESCRIPTIVE PAPERS PORTAL
+    if (normalizedRoute === '/descriptive.html') {
+        if (segments.length === 1) {
+            if (last === 'select-subject') return { activeScreen: 'descriptive-subject-screen' };
+            if (last === 'question-papers') return { activeScreen: 'descriptive-list-screen' };
+            if (last === 'live-assessment') return { activeScreen: 'quiz-screen' };
+            if (last === 'scorecard') return { activeScreen: 'result-screen' };
+            const clsOnly = resolveClassFromSlug(first, normalizedRoute);
+            if (clsOnly) return { activeScreen: 'descriptive-subject-screen', selectedDescriptiveClass: clsOnly };
+            return { invalid: true };
+        }
+        const cls = resolveClassFromSlug(first, normalizedRoute);
+        if (!cls) return { invalid: true };
+        if (last === 'live-assessment') return { activeScreen: 'quiz-screen', selectedDescriptiveClass: cls };
+        if (last === 'scorecard') return { activeScreen: 'result-screen', selectedDescriptiveClass: cls };
+        if (last === 'select-subject' && segments.length === 2) {
+            return { activeScreen: 'descriptive-subject-screen', selectedDescriptiveClass: cls };
+        }
+        if (segments.length === 2) {
+            if (last === 'question-papers') return { activeScreen: 'descriptive-list-screen', selectedDescriptiveClass: cls };
+            const subShort = resolveSubjectFromSlug(segments[1], cls);
+            if (subShort) return { activeScreen: 'descriptive-list-screen', selectedDescriptiveClass: cls, selectedDescriptiveSubject: subShort };
+            return { invalid: true };
+        }
+        if (segments.length === 3 && last === 'question-papers') {
+            const sub = resolveSubjectFromSlug(segments[1], cls);
+            if (!sub) return { invalid: true };
+            return { activeScreen: 'descriptive-list-screen', selectedDescriptiveClass: cls, selectedDescriptiveSubject: sub };
+        }
+        return { invalid: true };
+    }
+
+    // 2. STUDY NOTES PORTAL
+    if (normalizedRoute === '/notes.html') {
+        if (segments.length === 1) {
+            if (last === 'select-subject') return { activeScreen: 'notes-subject-screen' };
+            if (last === 'study-materials') return { activeScreen: 'notes-list-screen' };
+            const clsOnly = resolveClassFromSlug(first, normalizedRoute);
+            if (clsOnly) return { activeScreen: 'notes-subject-screen', selectedNotesClass: clsOnly };
+            return { invalid: true };
+        }
+        const cls = resolveClassFromSlug(first, normalizedRoute);
+        if (!cls) return { invalid: true };
+        if (last === 'select-subject' && segments.length === 2) {
+            return { activeScreen: 'notes-subject-screen', selectedNotesClass: cls };
+        }
+        if (segments.length === 2) {
+            if (last === 'study-materials') return { activeScreen: 'notes-list-screen', selectedNotesClass: cls };
+            const subShort = resolveSubjectFromSlug(segments[1], cls);
+            if (subShort) return { activeScreen: 'notes-list-screen', selectedNotesClass: cls, selectedNotesSubject: subShort };
+            return { invalid: true };
+        }
+        if (segments.length === 3 && last === 'study-materials') {
+            const sub = resolveSubjectFromSlug(segments[1], cls);
+            if (!sub) return { invalid: true };
+            return { activeScreen: 'notes-list-screen', selectedNotesClass: cls, selectedNotesSubject: sub };
+        }
+        return { invalid: true };
+    }
+
+    // 3. MOCK TESTS PORTAL
+    if (normalizedRoute === '/test-portal.html') {
+        if (segments.length === 1) {
+            if (last === 'select-subject') return { activeScreen: 'subject-select-screen' };
+            if (last === 'select-unit') return { activeScreen: 'neet-unit-screen' };
+            if (last === 'select-chapter') return { activeScreen: 'SELECT_CHAPTER_SCREEN' };
+            if (last === 'select-topic') return { activeScreen: 'neet-topic-screen' };
+            if (last === 'live-assessment') return { activeScreen: 'quiz-screen' };
+            if (last === 'scorecard') return { activeScreen: 'result-screen' };
+            const clsOnly = resolveClassFromSlug(first, normalizedRoute);
+            if (clsOnly) {
+                if (clsOnly === 'IX' || clsOnly === 'X') return { activeScreen: 'subject-select-screen', selectedClassName: clsOnly };
+                if (['XI', 'XII', 'ISC XI', 'ISC XII'].includes(clsOnly)) return { activeScreen: 'neet-unit-screen', selectedClassName: clsOnly };
+                return { activeScreen: 'ix-x-chapter-screen', selectedClassName: clsOnly };
+            }
+            return { invalid: true };
+        }
+
+        const cls = resolveClassFromSlug(first, normalizedRoute);
+        if (!cls) return { invalid: true };
+
+        if (last === 'live-assessment') return { activeScreen: 'quiz-screen', selectedClassName: cls };
+        if (last === 'scorecard') return { activeScreen: 'result-screen', selectedClassName: cls };
+
+        // Foundation (ICSE / CBSE) Class IX & X
+        if (cls === 'IX' || cls === 'X') {
+            if (segments.length === 2) {
+                if (last === 'select-subject') return { activeScreen: 'subject-select-screen', selectedClassName: cls };
+                if (last === 'select-chapter') return { activeScreen: 'subject-select-screen', selectedClassName: cls };
+                const subShort = resolveSubjectFromSlug(segments[1], cls);
+                if (subShort) return { activeScreen: 'ix-x-chapter-screen', selectedClassName: cls, selectedSubjectName: subShort };
+                return { invalid: true };
+            }
+            if (segments.length === 3 && last === 'select-chapter') {
+                const sub = resolveSubjectFromSlug(segments[1], cls);
+                if (!sub) return { invalid: true };
+                return { activeScreen: 'ix-x-chapter-screen', selectedClassName: cls, selectedSubjectName: sub };
+            }
+            return { invalid: true };
+        }
+
+        // NEET XI / XII & ISC/CBSE XI / XII (Unit -> Chapter -> Topic hierarchy)
+        if (['XI', 'XII', 'ISC XI', 'ISC XII'].includes(cls)) {
+            if (segments.length === 2) {
+                if (last === 'select-unit') return { activeScreen: 'neet-unit-screen', selectedClassName: cls };
+                if (last === 'select-chapter') return { activeScreen: 'neet-chapter-screen', selectedClassName: cls };
+                if (last === 'select-topic') return { activeScreen: 'neet-topic-screen', selectedClassName: cls };
+                const uShort = resolveNeetUnitFromSlug(segments[1], cls);
+                if (uShort) return { activeScreen: 'neet-chapter-screen', selectedClassName: cls, selectedNeetUnit: uShort };
+                return { invalid: true };
+            }
+            if (segments.length === 3) {
+                if (last === 'select-chapter') {
+                    const u = resolveNeetUnitFromSlug(segments[1], cls);
+                    if (!u) return { invalid: true };
+                    return { activeScreen: 'neet-chapter-screen', selectedClassName: cls, selectedNeetUnit: u };
+                }
+                if (last === 'select-topic') {
+                    const found = resolveNeetChapterFromSlug(segments[1], cls, null);
+                    if (!found) return { invalid: true };
+                    return { activeScreen: 'neet-topic-screen', selectedClassName: cls, selectedNeetUnit: found.unit, selectedNeetChapter: found.chapter };
+                }
+                const uShort = resolveNeetUnitFromSlug(segments[1], cls);
+                if (uShort) {
+                    const found = resolveNeetChapterFromSlug(segments[2], cls, uShort);
+                    if (found) return { activeScreen: 'neet-topic-screen', selectedClassName: cls, selectedNeetUnit: found.unit, selectedNeetChapter: found.chapter };
+                }
+                return { invalid: true };
+            }
+            if (segments.length === 4 && last === 'select-topic') {
+                const u = resolveNeetUnitFromSlug(segments[1], cls);
+                if (!u) return { invalid: true };
+                const found = resolveNeetChapterFromSlug(segments[2], cls, u);
+                if (!found) return { invalid: true };
+                return { activeScreen: 'neet-topic-screen', selectedClassName: cls, selectedNeetUnit: found.unit, selectedNeetChapter: found.chapter };
+            }
+            return { invalid: true };
+        }
+
+        // WBCHSE XI / XII & NEET Full Length (Direct test list)
+        if (segments.length === 2 && last === 'select-chapter') {
+            return { activeScreen: 'ix-x-chapter-screen', selectedClassName: cls };
+        }
+        return { invalid: true };
+    }
+
+    return null;
+}
+
+function getBackupOrSavedState() {
+    let savedState = MainNav.getSavedState(CURRENT_ROUTE);
+    if (!savedState) {
+        try {
+            const rawBackup = localStorage.getItem(getBackupStorageKey());
+            if (rawBackup) savedState = JSON.parse(rawBackup);
+        } catch (e) {}
+    }
+    return savedState;
+}
+
+window.__ppHandleUrlNavigation = async function() {
+    const normalizedRoute = MainNav.normalizeRoute(CURRENT_ROUTE);
+    const urlRoute = parseRouteFromUrlPath(normalizedRoute);
+    if (!urlRoute) {
+        isRestoringSession = true;
+        try {
+            screenHistory = [];
+            showScreen('home-dashboard');
+        } finally {
+            isRestoringSession = false;
+            updateState();
+        }
+        return;
+    }
+    if (urlRoute.invalid) {
+        window.history.replaceState({}, document.title, getBaseRouteForNormalized(normalizedRoute));
+        showScreen('home-dashboard');
+        return;
+    }
+    const savedState = getBackupOrSavedState();
+    const stateToRestore = Object.assign({}, savedState || {}, urlRoute);
+    if (stateToRestore.activeScreen === 'SELECT_CHAPTER_SCREEN') {
+        const cls = stateToRestore.selectedClassName || 'IX';
+        const isNeetOrIsc = ['XI', 'XII', 'ISC XI', 'ISC XII'].includes(cls);
+        stateToRestore.activeScreen = isNeetOrIsc ? 'neet-chapter-screen' : 'ix-x-chapter-screen';
+    }
+    await restoreSessionState(stateToRestore);
+};
 
 window.addEventListener('DOMContentLoaded', async () => {
     const token = localStorage.getItem('pp_id_token');
@@ -185,71 +471,86 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 
     const params = new URLSearchParams(window.location.search);
-    const queryClass = params.get('class');
-    const querySubject = params.get('subject');
-    const queryUnit = params.get('unit');
-    const queryChapter = params.get('chapter');
-    const queryQuiz = params.get('quiz');
+    const rawQueryClass = params.get('class');
+    const rawQuerySubject = params.get('subject');
+    const rawQueryUnit = params.get('unit');
+    const rawQueryChapter = params.get('chapter');
+    const rawQueryQuiz = params.get('quiz');
 
-    const urlScreen = getScreenFromUrlPath(normalizedRoute);
-    let savedState = MainNav.getSavedState(CURRENT_ROUTE);
-
-    // Fallback to cross-tab localStorage backup if pasting a deep URL in a new tab
-    if (!savedState) {
-        try {
-            const rawBackup = localStorage.getItem(getBackupStorageKey());
-            if (rawBackup) savedState = JSON.parse(rawBackup);
-        } catch (e) {}
-    }
+    const queryClass = rawQueryClass ? resolveClassFromSlug(rawQueryClass, normalizedRoute) : null;
+    const urlRoute = parseRouteFromUrlPath(normalizedRoute);
+    const savedState = getBackupOrSavedState();
 
     const navEntries = window.performance?.getEntriesByType?.('navigation') || [];
     const isReload = (navEntries[0]?.type === 'reload');
 
-    // If user directly visited or pasted a deep sub-route URL (e.g. /descriptive-papers/question-papers)
-    if (urlScreen) {
+    // Invalid or tampered sub-route URL -> cleanly reset to portal dashboard
+    if (urlRoute && urlRoute.invalid) {
+        window.history.replaceState({}, document.title, getBaseRouteForNormalized(normalizedRoute));
+        showScreen('home-dashboard');
+        return;
+    }
+
+    // Direct or shared deep URL (URL segments take authoritative priority over cached state)
+    if (urlRoute && urlRoute.activeScreen) {
         const stateToRestore = Object.assign({}, savedState || {});
         if (queryClass) {
             stateToRestore.selectedClassName = queryClass;
             stateToRestore.selectedNotesClass = queryClass;
             stateToRestore.selectedDescriptiveClass = queryClass;
         }
-        if (querySubject) {
-            stateToRestore.selectedSubjectName = querySubject;
-            stateToRestore.selectedNotesSubject = querySubject;
-            stateToRestore.selectedDescriptiveSubject = querySubject;
+        if (rawQuerySubject) {
+            const subResolved = resolveSubjectFromSlug(rawQuerySubject, queryClass || stateToRestore.selectedClassName || 'IX');
+            if (subResolved) {
+                stateToRestore.selectedSubjectName = subResolved;
+                stateToRestore.selectedNotesSubject = subResolved;
+                stateToRestore.selectedDescriptiveSubject = subResolved;
+            }
         }
-        if (queryUnit) stateToRestore.selectedNeetUnit = queryUnit;
-        if (queryChapter) stateToRestore.selectedNeetChapter = queryChapter;
-        if (queryQuiz) stateToRestore.currentQuizId = queryQuiz;
+        if (rawQueryUnit) {
+            const uResolved = resolveNeetUnitFromSlug(rawQueryUnit, queryClass || stateToRestore.selectedClassName || 'XI');
+            if (uResolved) stateToRestore.selectedNeetUnit = uResolved;
+        }
+        if (rawQueryChapter) {
+            const chResolved = resolveNeetChapterFromSlug(rawQueryChapter, queryClass || stateToRestore.selectedClassName || 'XI', stateToRestore.selectedNeetUnit);
+            if (chResolved) {
+                stateToRestore.selectedNeetUnit = chResolved.unit;
+                stateToRestore.selectedNeetChapter = chResolved.chapter;
+            }
+        }
+        if (rawQueryQuiz && /^[a-zA-Z0-9_\-\s\(\)\.]+$/.test(rawQueryQuiz.trim())) {
+            stateToRestore.currentQuizId = rawQueryQuiz.trim();
+        }
 
-        if (urlScreen === 'SELECT_CHAPTER_SCREEN') {
+        // URL path fields override any older cached state from another class/subject
+        Object.assign(stateToRestore, urlRoute);
+
+        if (stateToRestore.activeScreen === 'SELECT_CHAPTER_SCREEN') {
             const cls = stateToRestore.selectedClassName || 'IX';
             const isNeetOrIsc = ['XI', 'XII', 'ISC XI', 'ISC XII'].includes(cls);
             stateToRestore.activeScreen = isNeetOrIsc ? 'neet-chapter-screen' : 'ix-x-chapter-screen';
-        } else {
-            stateToRestore.activeScreen = urlScreen;
         }
 
         await restoreSessionState(stateToRestore);
         return;
     }
 
-    // If user visited a URL with ?class=... query param
+    // Legacy ?class=... query param entry
     if (queryClass) {
-        window.history.replaceState({}, document.title, window.location.pathname);
+        window.history.replaceState({}, document.title, getBaseRouteForNormalized(normalizedRoute));
         if (normalizedRoute === '/test-portal.html') selectClass(queryClass);
         else if (normalizedRoute === '/notes.html') selectNotesClass(queryClass);
         else if (normalizedRoute === '/descriptive.html') selectDescriptiveClass(queryClass);
         return;
     }
 
-    // If user hit F5 refresh on the base route with active state
+    // F5 refresh on the base route with active state
     if (isReload && savedState && savedState.activeScreen && savedState.activeScreen !== 'home-dashboard') {
         await restoreSessionState(savedState);
         return;
     }
 
-    // Otherwise show the root dashboard for the portal
+    // Root dashboard for the portal
     showScreen('home-dashboard');
 });
 
@@ -283,16 +584,19 @@ async function restoreSessionState(state) {
 
         // 1. DESCRIPTIVE PORTAL DEEP-URL & STATE RESTORATION
         if (targetScreen === 'descriptive-subject-screen') {
-            if (!selectedDescriptiveClass) selectedDescriptiveClass = 'IX';
+            if (!['IX', 'X', 'XI', 'XII'].includes(selectedDescriptiveClass)) selectedDescriptiveClass = 'IX';
             buildDescriptiveSubjectDOM(selectedDescriptiveClass);
             screenHistory = ['home-dashboard'];
             showScreen('descriptive-subject-screen');
             return;
         }
         if (targetScreen === 'descriptive-list-screen') {
-            if (!selectedDescriptiveClass) selectedDescriptiveClass = 'IX';
-            if (!selectedDescriptiveSubject) {
-                selectedDescriptiveSubject = (selectedDescriptiveClass === 'XI' || selectedDescriptiveClass === 'XII') ? 'Biology' : 'Physics';
+            if (!['IX', 'X', 'XI', 'XII'].includes(selectedDescriptiveClass)) selectedDescriptiveClass = 'IX';
+            const validDescSubs = (selectedDescriptiveClass === 'IX' || selectedDescriptiveClass === 'X')
+                ? ['Physics', 'Chemistry', 'Biology']
+                : ['Biology'];
+            if (!validDescSubs.includes(selectedDescriptiveSubject)) {
+                selectedDescriptiveSubject = validDescSubs[0];
             }
             buildDescriptiveSubjectDOM(selectedDescriptiveClass);
             const heading = document.getElementById('descriptive-screen-heading');
@@ -305,16 +609,19 @@ async function restoreSessionState(state) {
 
         // 2. STUDY NOTES PORTAL DEEP-URL & STATE RESTORATION
         if (targetScreen === 'notes-subject-screen') {
-            if (!selectedNotesClass) selectedNotesClass = 'IX';
+            if (!['IX', 'X', 'XI', 'XII'].includes(selectedNotesClass)) selectedNotesClass = 'IX';
             buildNotesSubjectDOM(selectedNotesClass);
             screenHistory = ['home-dashboard'];
             showScreen('notes-subject-screen');
             return;
         }
         if (targetScreen === 'notes-list-screen') {
-            if (!selectedNotesClass) selectedNotesClass = 'IX';
-            if (!selectedNotesSubject) {
-                selectedNotesSubject = (selectedNotesClass === 'XI' || selectedNotesClass === 'XII') ? 'Biology' : 'Physics';
+            if (!['IX', 'X', 'XI', 'XII'].includes(selectedNotesClass)) selectedNotesClass = 'IX';
+            const validNoteSubs = (selectedNotesClass === 'IX' || selectedNotesClass === 'X')
+                ? ['Physics', 'Chemistry', 'Biology']
+                : ['Biology'];
+            if (!validNoteSubs.includes(selectedNotesSubject)) {
+                selectedNotesSubject = validNoteSubs[0];
             }
             buildNotesSubjectDOM(selectedNotesClass);
             screenHistory = ['home-dashboard', 'notes-subject-screen'];
@@ -369,7 +676,7 @@ async function restoreSessionState(state) {
         if (targetScreen === 'ix-x-chapter-screen') {
             if (!selectedClassName) selectedClassName = 'IX';
             if (selectedClassName === 'IX' || selectedClassName === 'X') {
-                if (!selectedSubjectName) selectedSubjectName = 'Physics';
+                if (!['Physics', 'Chemistry', 'Biology'].includes(selectedSubjectName)) selectedSubjectName = 'Physics';
                 buildIxXChapterDOM(selectedClassName, selectedSubjectName);
                 screenHistory = ['home-dashboard', 'subject-select-screen'];
             } else {
@@ -383,7 +690,6 @@ async function restoreSessionState(state) {
         // 4. ACTIVE QUIZ OR SCORECARD DEEP-URL RESTORATION (Enforces Auth, Purchase & Availability)
         if (targetScreen === 'quiz-screen' && currentQuizId) {
             if (serverStartTime && timerSignature && quizDuration) {
-                // Verify quiz access & active session with server
                 const token = localStorage.getItem('pp_id_token');
                 const qRes = await fetch('/api/quiz/' + encodeURIComponent(currentQuizId), {
                     credentials: 'same-origin',
