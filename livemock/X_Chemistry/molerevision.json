@@ -1,0 +1,492 @@
+{
+  "title": "Mole Concept and Stoichiometry - Revision Set",
+  "type": "administrator",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Chemistry",
+  "unit": "",
+  "chapter": "Mole Concept and Stoichiometry",
+  "topic": "Avogadro's Law, Vapour Density, Empirical & Molecular Formula (MCQ, Assertion-Reason, Fill-in-Blanks, Short Answer, Derivations & Numericals)",
+  "duration": 5400,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Under identical conditions of temperature and pressure, four identical balloons are filled separately with He, H2, CO2, and CH4 to the same volume. Which of the following statements is correct?",
+      "marks": 1,
+      "options": [
+        "All four balloons contain the same mass of gas.",
+        "All four balloons contain the same number of atoms.",
+        "All four balloons contain the same number of molecules, and the CH4 balloon contains the maximum number of atoms.",
+        "The CO2 balloon contains the maximum number of molecules because it has the highest molar mass."
+      ],
+      "answer": 2,
+      "explanation": "By Avogadro's Law, equal volumes of all gases under identical temperature and pressure contain the same number of molecules (say, N). Total atoms = N × atomicity: He = N, H2 = 2N, CO2 = 3N, CH4 = 5N. Therefore, all balloons hold equal numbers of molecules, while CH4 holds the maximum number of atoms. (Formula: Number of atoms = Number of molecules × Atomicity)",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following is NOT an application of Avogadro's Law?",
+      "marks": 1,
+      "options": [
+        "Explaining Gay-Lussac's Law of combining volumes",
+        "Determining the atomicity of elementary gases",
+        "Establishing the relationship between relative molecular mass and vapour density",
+        "Determining the melting point of electrovalent compounds"
+      ],
+      "answer": 3,
+      "explanation": "Avogadro's Law applies exclusively to gases. Its five standard applications in Selina Chemistry are: explaining Gay-Lussac's Law, determining atomicity of gases, determining molecular formula of gases, relating molecular mass to vapour density (RMM = 2 × V.D.), and relating gram molecular mass to molar volume (22.4 L at STP). Melting points of ionic solids are governed by electrostatic lattice energy, not Avogadro's Law.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Vapour density of a gas has no units because:",
+      "marks": 1,
+      "options": [
+        "Gases have negligible mass at STP.",
+        "It is a ratio of the mass of a certain volume of gas to the mass of an equal volume of hydrogen at the same temperature and pressure.",
+        "It is measured relative to the atomic mass of carbon-12 in grams.",
+        "Hydrogen has a density of exactly 1 g/cm³."
+      ],
+      "answer": 1,
+      "explanation": "Vapour density = (Mass of volume V of gas) / (Mass of volume V of H2) at identical T and P. Since both numerator and denominator have units of mass (g), the units cancel out, making vapour density a pure dimensionless ratio.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Two gases X and Y have relative molecular masses M_X and M_Y respectively. If the vapour density of gas X is twice the vapour density of gas Y, then:",
+      "marks": 1,
+      "options": [
+        "M_X = M_Y",
+        "M_X = 2 M_Y",
+        "M_X = 4 M_Y",
+        "M_Y = 2 M_X"
+      ],
+      "answer": 1,
+      "explanation": "M_X = 2 × V.D._X and M_Y = 2 × V.D._Y. Given V.D._X = 2 × V.D._Y, therefore M_X / M_Y = V.D._X / V.D._Y = 2, which gives M_X = 2 M_Y. (Formula: RMM = 2 × V.D.)",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following pairs of compounds have the SAME empirical formula?",
+      "marks": 1,
+      "options": [
+        "Ethane (C2H6) and Ethene (C2H4)",
+        "Glucose (C6H12O6) and Acetic acid (CH3COOH)",
+        "Water (H2O) and Hydrogen peroxide (H2O2)",
+        "Carbon monoxide (CO) and Carbon dioxide (CO2)"
+      ],
+      "answer": 1,
+      "explanation": "Glucose: C6H12O6 -> divide subscripts by 6 -> CH2O. Acetic acid: CH3COOH = C2H4O2 -> divide subscripts by 2 -> CH2O. None of the other pairs share an identical simplest whole-number ratio.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "An organic hydrocarbon has the empirical formula CH. Which of the following CANNOT be its molecular formula?",
+      "marks": 1,
+      "options": [
+        "C2H2",
+        "C6H6",
+        "C4H4",
+        "C2H4"
+      ],
+      "answer": 3,
+      "explanation": "For empirical formula CH, any valid molecular formula must be of the form C_nH_n (1:1 ratio of C to H). C2H2 (n=2), C6H6 (n=6), and C4H4 (n=4) all simplify to CH. C2H4 simplifies to CH2, so it cannot have empirical formula CH.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): The number of atoms in 1 mole of hydrogen gas is twice the number of atoms in 1 mole of helium gas at the same temperature and pressure.\nReason (R): Hydrogen gas is diatomic (H2) whereas helium gas is monoatomic (He), while 1 mole of each contains 6.022 × 10^23 molecules.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "1 mole of H2 contains N_A molecules and 2 × N_A atoms because hydrogen is diatomic. 1 mole of He contains N_A molecules (atoms) because helium is monoatomic. Hence both A and R are true, and R correctly explains A. (Formula: Atoms = Moles × N_A × Atomicity)",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): The molecular formula of a chemical compound is always different from its empirical formula.\nReason (R): Molecular formula = (Empirical formula)_n, where n = Molecular mass / Empirical formula mass is a positive integer.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 3,
+      "explanation": "When n = 1, the molecular formula is identical to the empirical formula (e.g., H2O, NH3, CH4, CO2). Thus Assertion (A) is false. Reason (R) accurately states the mathematical relation between empirical and molecular formulas, so R is true.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blanks",
+      "input_type": "textbox",
+      "question": "[Fill in the blanks — type all answers in order in the text box]\nFill in the blanks by choosing the appropriate word from the brackets:\n(i) Equal volumes of all __________ [gases / liquids] under similar conditions of temperature and pressure contain an equal number of __________ [atoms / molecules].\n(ii) The volume occupied by one mole of any gas at STP is __________ [22.4 dm³ / 2.24 dm³] and is known as its __________ [vapour density / molar volume].",
+      "marks": 2,
+      "answer_text": "(i) gases; molecules (ii) 22.4 dm³; molar volume",
+      "model_answer": "(i) gases; molecules  (ii) 22.4 dm³; molar volume",
+      "marking_scheme": [
+        "0.5 mark for each correct blank (total 2 marks)."
+      ],
+      "explanation": "(i) Avogadro's Law applies strictly to gases and equates equal volumes to equal numbers of molecules. (ii) 1 mole of any ideal gas occupies 22.4 dm³ (or 22.4 L) at STP (273 K and 760 mm Hg), termed the molar volume.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blanks",
+      "input_type": "textbox",
+      "question": "[Fill in the blanks — type all answers in order in the text box]\nFill in the blanks using the correct choice from the brackets:\n(i) The relative molecular mass of a gas is __________ [half / twice] its vapour density.\n(ii) The empirical formula of a compound represents the __________ [actual number / simplest whole-number ratio] of atoms of each element in one molecule.\n(iii) If the empirical formula of a compound is CH2 and its vapour density is 21, its molecular formula is __________ [C2H4 / C3H6].\n[C = 12, H = 1]",
+      "marks": 2,
+      "answer_text": "(i) twice (ii) simplest whole-number ratio (iii) C3H6",
+      "model_answer": "(i) twice  (ii) simplest whole-number ratio  (iii) C3H6",
+      "marking_scheme": [
+        "0.5 mark for (i), 0.5 mark for (ii), 1 mark for (iii)."
+      ],
+      "explanation": "(i) RMM = 2 × V.D. (ii) Empirical formula gives the simplest whole-number ratio of atoms. (iii) EFW of CH2 = 14; Molecular mass = 2 × 21 = 42; n = 42 / 14 = 3; Molecular formula = C3H6.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "descriptive",
+      "subtype": "Name the Term / Direct Formula",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\nGive one word or a technical term for each of the following:\n(i) The ratio of the mass of a certain volume of a gas or vapour to the mass of an equal volume of hydrogen measured under the same conditions of temperature and pressure.\n(ii) The number of atoms present in one molecule of an element.\n(iii) The number of atoms present in 12 g of carbon-12 isotope.",
+      "marks": 3,
+      "model_answer": "(i) Vapour density\n(ii) Atomicity\n(iii) Avogadro's number (or Avogadro's constant)",
+      "marking_scheme": [
+        "1 mark for each correct technical term."
+      ],
+      "explanation": "(i) Mass ratio of equal volumes of gas and H2 at same T & P defines Vapour Density. (ii) Number of atoms per molecule of an element defines Atomicity. (iii) Number of atoms in 12 g of C-12 (6.022 × 10^23) defines Avogadro's number.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "descriptive",
+      "subtype": "Name the Term / Direct Formula",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\nWrite the empirical formula of each of the following compounds:\n(i) C6H18O3\n(ii) C2H2\n(iii) CH3COOH\n(iv) C4H10\n(v) C12H22O11\n(vi) C6H6",
+      "marks": 3,
+      "model_answer": "(i) C2H6O\n(ii) CH\n(iii) CH2O\n(iv) C2H5\n(v) C12H22O11\n(vi) CH",
+      "marking_scheme": [
+        "0.5 mark for each correct empirical formula (total 3 marks)."
+      ],
+      "explanation": "Divide each subscript by the HCF of all subscripts: (i) HCF=3 -> C2H6O; (ii) HCF=2 -> CH; (iii) CH3COOH = C2H4O2, HCF=2 -> CH2O; (iv) HCF=2 -> C2H5; (v) HCF=1 -> C12H22O11; (vi) HCF=6 -> CH.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "descriptive",
+      "subtype": "Short Answer",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\n(i) State Avogadro's Law.\n(ii) Explain how Avogadro's Law accounts for Gay-Lussac's Law of combining volumes, illustrating your answer with the reaction between hydrogen and chlorine gases.",
+      "marks": 3,
+      "model_answer": "(i) Avogadro's Law: Equal volumes of all gases under the same conditions of temperature and pressure contain an equal number of molecules.\n(ii) Chemical reactions occur between simple whole numbers of molecules. For H2(g) + Cl2(g) -> 2HCl(g), 1 molecule of H2 combines with 1 molecule of Cl2 to form 2 molecules of HCl. Suppose 1 volume of any gas at the given T and P contains 'n' molecules. Then 1 volume of H2 (n molecules) reacts with 1 volume of Cl2 (n molecules) to produce 2 volumes of HCl (2n molecules). Thus, the volume ratio is 1 : 1 : 2—a simple whole-number ratio, which directly explains Gay-Lussac's Law.",
+      "marking_scheme": [
+        "1 mark for exact statement of Avogadro's Law (must mention same T and P).",
+        "1 mark for linking molecular ratio to volume ratio.",
+        "1 mark for balanced equation and 1:1:2 volume-molecule illustration."
+      ],
+      "explanation": "Key relation: H2(g) [1 vol, n molecules] + Cl2(g) [1 vol, n molecules] -> 2HCl(g) [2 vol, 2n molecules]. Common mistake: Omitting 'under similar conditions of temperature and pressure' when stating Avogadro's Law.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "descriptive",
+      "subtype": "Short Answer",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\n(i) State two differences between the empirical formula and molecular formula of a compound. Give one example of a compound where both are the same and one where they differ.\n(ii) State any two pieces of information conveyed by the molecular formula H2O.",
+      "marks": 3,
+      "model_answer": "(i) Differences: (1) Empirical formula gives the simplest whole-number ratio of atoms of each element, whereas molecular formula gives the actual number of atoms of each element in one molecule. (2) Several distinct compounds can share the same empirical formula (e.g., CH2O for HCHO, CH3COOH, C6H12O6), whereas a molecular formula determines the exact molecular mass.\nExamples: Same -> H2O (or CH4, NH3); Different -> Glucose C6H12O6 (empirical formula CH2O).\n(ii) Information from H2O: (a) One molecule of water consists of 2 atoms of hydrogen and 1 atom of oxygen (2:1 atomic ratio); (b) Its relative molecular mass is 2(1) + 16 = 18 amu (1 mole weighs 18 g; mass ratio of H:O is 1:8).",
+      "marking_scheme": [
+        "1 mark for two valid differences.",
+        "1 mark for both examples (0.5 each).",
+        "1 mark for two distinct pieces of information conveyed by H2O."
+      ],
+      "explanation": "Formula: Molecular Formula = (Empirical Formula)_n. Clearly contrast 'simplest whole-number ratio' against 'actual number of atoms'.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "descriptive",
+      "subtype": "Short Answer",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\n(i) Explain the meaning of the statement: 'The vapour density of carbon dioxide is 22.'\n(ii) Why must both the gas and hydrogen be measured at the same temperature and pressure when determining vapour density?\n(iii) Why is hydrogen chosen as the reference gas?",
+      "marks": 3,
+      "model_answer": "(i) It means that the mass of a certain volume of carbon dioxide gas is 22 times the mass of an equal volume of hydrogen gas measured under identical conditions of temperature and pressure.\n(ii) Because gases expand or contract significantly with changes in temperature and pressure, comparing equal volumes yields equal numbers of molecules (via Avogadro's Law) only when T and P are identical.\n(iii) Hydrogen is the lightest known gas, so taking it as the standard makes vapour density values convenient numbers greater than 1 for all other gases and provides the simple factor of 2 in RMM = 2 × V.D.",
+      "marking_scheme": [
+        "1 mark for precise explanation of 'V.D. = 22' including equal volumes and same T & P.",
+        "1 mark for explaining dependence of gas volume on T and P.",
+        "1 mark for stating hydrogen is the lightest gas."
+      ],
+      "explanation": "Formula: V.D. of CO2 = Mass of V L of CO2 / Mass of V L of H2 = 22. Avoid saying 'one atom of CO2 is 22 times heavier than hydrogen'.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "descriptive",
+      "subtype": "Derivation / Structured",
+      "input_type": "upload",
+      "question": "[Write the full derivation neatly on paper and upload photo(s)]\nUsing Avogadro's Law, derive the relationship:\nRelative Molecular Mass = 2 × Vapour Density.\nClearly state the fact about the hydrogen molecule used in the derivation.",
+      "marks": 3,
+      "model_answer": "Step 1: By definition, Vapour Density (V.D.) = (Mass of volume V of gas) / (Mass of volume V of H2) at the same temperature and pressure.\nStep 2: By Avogadro's Law, equal volumes of all gases at the same T and P contain the same number of molecules (say, n molecules).\nStep 3: Therefore, V.D. = (Mass of n molecules of gas) / (Mass of n molecules of H2) = (Mass of 1 molecule of gas) / (Mass of 1 molecule of H2).\nStep 4: Since a hydrogen molecule is diatomic (1 molecule of H2 = 2 atoms of H), V.D. = (Mass of 1 molecule of gas) / (2 × Mass of 1 atom of H).\nStep 5: Rearranging gives 2 × V.D. = (Mass of 1 molecule of gas) / (Mass of 1 atom of H) = Relative Molecular Mass (RMM).\nHence, Relative Molecular Mass = 2 × Vapour Density.",
+      "marking_scheme": [
+        "1 mark for definition of Vapour Density.",
+        "1 mark for applying Avogadro's Law to replace equal volumes with equal molecules (n).",
+        "1 mark for substituting 1 molecule of H2 = 2 atoms of H and concluding RMM = 2 × V.D."
+      ],
+      "explanation": "Key fact used: Hydrogen gas is diatomic (1 molecule of H2 contains 2 atoms of H). Formula: RMM = 2 × V.D.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "descriptive",
+      "subtype": "Derivation / Structured",
+      "input_type": "upload",
+      "question": "[Write your answer neatly on paper and upload photo(s)]\nExperimentally, 1 volume of hydrogen combines with 1 volume of chlorine to produce 2 volumes of hydrogen chloride gas at the same temperature and pressure.\n(i) Using Avogadro's Law, prove that a molecule of hydrogen is diatomic.\n(ii) State any two other applications of Avogadro's Law.",
+      "marks": 3,
+      "model_answer": "(i) Experimental relation: 1 vol H2 + 1 vol Cl2 -> 2 vol HCl.\nBy Avogadro's Law, let 1 volume of any gas at the given T and P contain n molecules: n molecules H2 + n molecules Cl2 -> 2n molecules HCl.\nDividing by 2n: (1/2) molecule H2 + (1/2) molecule Cl2 -> 1 molecule HCl.\nSince an atom is indivisible in chemical reactions and 1 molecule of HCl contains 1 atom of hydrogen (and 1 atom of chlorine), (1/2) molecule of H2 = 1 atom of H.\nTherefore, 1 molecule of H2 = 2 atoms of H, proving hydrogen is diatomic.\n(ii) Any two other applications: (1) Establishes RMM = 2 × V.D.; (2) Determines the molecular formula of a gas; (3) Establishes that 1 gram molecular mass of any gas occupies 22.4 L at STP.",
+      "marking_scheme": [
+        "1 mark for converting volumes to n molecules via Avogadro's Law.",
+        "1 mark for deducing (1/2) molecule H2 = 1 atom H and concluding diatomic nature.",
+        "1 mark for two valid additional applications (0.5 each)."
+      ],
+      "explanation": "Key deduction: (1/2) molecule H2 = 1 atom H => 1 molecule H2 = 2 atoms H. Be sure to mention that an atom is indivisible in chemical reactions.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "descriptive",
+      "subtype": "Numerical (Vapour Density)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nUnder identical conditions of temperature and pressure, 1 litre of a gas X weighs 1.32 g and 1 litre of hydrogen weighs 0.0825 g. Calculate:\n(i) the vapour density of gas X, and\n(ii) the relative molecular mass of gas X.",
+      "marks": 2,
+      "model_answer": "(i) Vapour Density (V.D.) = (Mass of 1 L of gas X) / (Mass of 1 L of H2 at same T & P) = 1.32 / 0.0825 = 16.\n(ii) Relative Molecular Mass (RMM) = 2 × V.D. = 2 × 16 = 32.",
+      "marking_scheme": [
+        "1 mark for formula and correct V.D. = 16.",
+        "1 mark for RMM = 32."
+      ],
+      "explanation": "Formulas: V.D. = m_gas / m_H2; RMM = 2 × V.D. Neither V.D. nor RMM has units.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "descriptive",
+      "subtype": "Numerical (Vapour Density)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\n0.546 g of a gas occupies 360 cm³ at 87°C and 380 mm Hg pressure. If 1 litre of hydrogen at STP weighs 0.09 g, calculate:\n(i) the volume of the gas at STP,\n(ii) the vapour density of the gas (correct to two decimal places), and\n(iii) the relative molecular mass of the gas.",
+      "marks": 4,
+      "model_answer": "(i) Convert T1 to Kelvin: T1 = 87 + 273 = 360 K. At STP, P2 = 760 mm Hg, T2 = 273 K.\nUsing (P1 × V1) / T1 = (P2 × V2) / T2:\n(380 × 360) / 360 = (760 × V2) / 273 => V2 = (380 × 273) / 760 = 136.5 cm³.\n(ii) Mass of 136.5 cm³ of the gas at STP = 0.546 g.\nMass of 1 litre (1000 cm³) of the gas at STP = (0.546 / 136.5) × 1000 = 4.0 g.\nVapour Density = (Mass of 1 L of gas at STP) / (Mass of 1 L of H2 at STP) = 4.0 / 0.09 = 44.44.\n(iii) Relative Molecular Mass = 2 × V.D. = 2 × 44.444... = 88.89 (or 88.88 using rounded V.D.).",
+      "marking_scheme": [
+        "1.5 marks for converting T to Kelvin and finding V2 = 136.5 cm³.",
+        "1.5 marks for finding mass of 1 L = 4.0 g and V.D. = 44.44.",
+        "1 mark for RMM = 88.89 (or 88.88)."
+      ],
+      "explanation": "Formulas: (P1V1)/T1 = (P2V2)/T2; V.D. = Mass of 1 L gas at STP / Mass of 1 L H2 at STP. Always convert °C to Kelvin and cm³ to litres (1000 cm³).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "descriptive",
+      "subtype": "Numerical (Vapour Density)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nThe vapour density of a gas G is 22. Calculate:\n(i) the relative molecular mass of gas G,\n(ii) the mass of 5.6 dm³ of gas G at STP, and\n(iii) the number of molecules present in 2.2 g of gas G.\n[Avogadro's number = 6.022 × 10^23; Molar volume at STP = 22.4 dm³]",
+      "marks": 3,
+      "model_answer": "(i) Relative Molecular Mass (RMM) = 2 × V.D. = 2 × 22 = 44. Hence, Gram Molecular Mass = 44 g/mol.\n(ii) Number of moles in 5.6 dm³ at STP = 5.6 / 22.4 = 0.25 mol.\nMass of 0.25 mol of gas G = 0.25 × 44 = 11 g.\n(iii) Number of moles in 2.2 g of gas G = 2.2 / 44 = 0.05 mol.\nNumber of molecules = 0.05 × 6.022 × 10^23 = 3.011 × 10^22 molecules.",
+      "marking_scheme": [
+        "1 mark for RMM = 44.",
+        "1 mark for mass = 11 g.",
+        "1 mark for number of molecules = 3.011 × 10^22."
+      ],
+      "explanation": "Formulas: RMM = 2 × V.D.; Moles = V / 22.4 = m / M; N = Moles × N_A. Use molar mass 44 g/mol (not V.D. = 22).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "descriptive",
+      "subtype": "Numerical (Vapour Density)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nAn empty glass flask weighs 40.0 g. When filled with hydrogen gas at STP, it weighs 40.2 g. When filled with an unknown gas Y under the same conditions of temperature and pressure, the flask weighs 43.4 g. Calculate:\n(i) the mass of hydrogen and gas Y inside the flask,\n(ii) the vapour density of gas Y, and\n(iii) the relative molecular mass of gas Y.",
+      "marks": 3,
+      "model_answer": "(i) Mass of hydrogen filling the flask = 40.2 - 40.0 = 0.2 g.\nMass of equal volume of gas Y filling the same flask = 43.4 - 40.0 = 3.4 g.\n(ii) Since the same flask is used at identical T and P, volumes are equal.\nVapour Density = (Mass of gas Y) / (Mass of equal volume of H2) = 3.4 / 0.2 = 17.\n(iii) Relative Molecular Mass = 2 × V.D. = 2 × 17 = 34.",
+      "marking_scheme": [
+        "1 mark for subtracting empty flask mass correctly (0.2 g and 3.4 g).",
+        "1 mark for V.D. = 17.",
+        "1 mark for RMM = 34."
+      ],
+      "explanation": "Formula: V.D. = (m_flask+gas - m_flask) / (m_flask+H2 - m_flask). Always subtract empty flask mass before taking the ratio.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "descriptive",
+      "subtype": "Numerical (Vapour Density)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\n(a) A compound with empirical formula AB2 has its vapour density equal to its empirical formula weight. Find its molecular formula.\n(b) Another gaseous compound with empirical formula XY has a vapour density equal to 3 times its empirical formula weight. Determine its molecular formula.",
+      "marks": 3,
+      "model_answer": "(a) Let Empirical Formula Weight (EFW) = w. Given V.D. = w.\nMolecular Weight = 2 × V.D. = 2w.\nn = Molecular Weight / EFW = 2w / w = 2.\nMolecular Formula = (AB2)_2 = A2B4.\n\n(b) Let EFW = w'. Given V.D. = 3w'.\nMolecular Weight = 2 × V.D. = 2 × 3w' = 6w'.\nn = 6w' / w' = 6.\nMolecular Formula = (XY)_6 = X6Y6.",
+      "marking_scheme": [
+        "1.5 marks for part (a): showing n = 2 and A2B4.",
+        "1.5 marks for part (b): showing n = 6 and X6Y6."
+      ],
+      "explanation": "Formula: n = (2 × V.D.) / EFW; Molecular Formula = (Empirical Formula)_n. Remember to multiply V.D. by 2 before dividing by EFW.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "descriptive",
+      "subtype": "Numerical (Empirical Formula)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nAn organic compound contains 40% carbon, 6.67% hydrogen, and the remainder is oxygen. If the vapour density of the compound is 30, determine:\n(i) its empirical formula, and\n(ii) its molecular formula.\n[C = 12, H = 1, O = 16]",
+      "marks": 4,
+      "model_answer": "Step 1: % of Oxygen = 100 - (40 + 6.67) = 53.33%.\nStep 2: Relative number of atoms (moles):\n  C: 40 / 12 = 3.333\n  H: 6.67 / 1 = 6.67\n  O: 53.33 / 16 = 3.333\nStep 3: Divide by smallest value (3.333): C = 1, H = 2, O = 1.\n(i) Empirical Formula = CH2O.\nStep 4: EFW = 12 + 2(1) + 16 = 30.\nMolecular Mass = 2 × V.D. = 2 × 30 = 60.\nn = 60 / 30 = 2.\n(ii) Molecular Formula = (CH2O)_2 = C2H4O2.",
+      "marking_scheme": [
+        "1 mark for finding % O = 53.33% and mole table.",
+        "1 mark for Empirical Formula = CH2O.",
+        "1 mark for EFW = 30 and Molecular Mass = 60.",
+        "1 mark for n = 2 and Molecular Formula = C2H4O2."
+      ],
+      "explanation": "Formulas: Relative atoms = % / Atomic Mass; n = (2 × V.D.) / EFW.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "descriptive",
+      "subtype": "Numerical (Empirical Formula)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nAn oxide of lead has the following percentage composition: Pb = 90.66% and O = 9.34%. Calculate the empirical formula of the compound.\n[Pb = 207, O = 16]",
+      "marks": 3,
+      "model_answer": "Step 1: Relative number of atoms:\n  Pb: 90.66 / 207 = 0.438\n  O: 9.34 / 16 = 0.584\nStep 2: Simplest ratio (divide by 0.438):\n  Pb: 0.438 / 0.438 = 1\n  O: 0.584 / 0.438 = 1.333 (which is 4/3)\nStep 3: Multiply both ratios by 3 to obtain whole numbers:\n  Pb: 1 × 3 = 3\n  O: 1.333 × 3 = 3.999 ≈ 4\nTherefore, Empirical Formula = Pb3O4 (red lead / trilead tetroxide).",
+      "marking_scheme": [
+        "1 mark for relative number of atoms (0.438 and 0.584).",
+        "1 mark for simplest ratio (1 : 1.333).",
+        "1 mark for multiplying by 3 and writing Pb3O4."
+      ],
+      "explanation": "Multiply fractional ratios (x.33 -> ×3; x.5 -> ×2; x.25 -> ×4) to reach whole numbers. Do not round 1.333 down to 1.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "descriptive",
+      "subtype": "Numerical (Empirical Formula)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nA metal M forms a volatile chloride containing 65.5% chlorine. If the density of the chloride relative to hydrogen is 162.5, find:\n(i) the empirical formula of the chloride, and\n(ii) the molecular formula of the chloride.\n[M = 56, Cl = 35.5]",
+      "marks": 4,
+      "model_answer": "Step 1: % of metal M = 100 - 65.5 = 34.5%.\nStep 2: Relative number of atoms:\n  M: 34.5 / 56 = 0.616\n  Cl: 65.5 / 35.5 = 1.845\nStep 3: Simplest ratio (divide by 0.616): M = 1, Cl = 2.995 ≈ 3.\n(i) Empirical Formula = MCl3.\nStep 4: EFW = 56 + 3(35.5) = 56 + 106.5 = 162.5.\nStep 5: Density relative to hydrogen = Vapour Density = 162.5.\nMolecular Mass = 2 × V.D. = 2 × 162.5 = 325.\nn = 325 / 162.5 = 2.\n(ii) Molecular Formula = (MCl3)_2 = M2Cl6.",
+      "marking_scheme": [
+        "1 mark for % M = 34.5% and relative moles.",
+        "1 mark for Empirical Formula = MCl3.",
+        "1 mark for recognizing relative density to H2 as V.D. and finding RMM = 325.",
+        "1 mark for n = 2 and Molecular Formula = M2Cl6."
+      ],
+      "explanation": "Key concept: 'Density relative to hydrogen' is Vapour Density (V.D.), so RMM = 2 × V.D.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q26",
+      "type": "descriptive",
+      "subtype": "Numerical (Empirical Formula)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nIn an experiment, 6.21 g of lead combined completely with 4.26 g of chlorine to form a chloride of lead. Calculate the empirical formula of this chloride.\n[Pb = 207, Cl = 35.5]",
+      "marks": 3,
+      "model_answer": "Step 1: Convert combining masses directly into moles:\n  Moles of Pb = 6.21 / 207 = 0.03 mol.\n  Moles of Cl = 4.26 / 35.5 = 0.12 mol.\nStep 2: Divide by the smallest mole value (0.03):\n  Pb: 0.03 / 0.03 = 1\n  Cl: 0.12 / 0.03 = 4\nTherefore, Empirical Formula = PbCl4.",
+      "marking_scheme": [
+        "1.5 marks for calculating moles of Pb (0.03) and Cl (0.12).",
+        "0.5 mark for simplest ratio (1:4).",
+        "1 mark for writing PbCl4."
+      ],
+      "explanation": "Formula: Moles = Given Mass / Atomic Mass. Divide chlorine mass by atomic mass 35.5 (not molecular mass 71).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q27",
+      "type": "descriptive",
+      "subtype": "Numerical (Empirical Formula)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nA gaseous hydrocarbon contains 82.76% carbon and 17.24% hydrogen by mass. Given that its vapour density is 29, find:\n(i) its empirical formula, and\n(ii) its molecular formula.\n[C = 12, H = 1]",
+      "marks": 4,
+      "model_answer": "Step 1: Relative number of atoms:\n  C: 82.76 / 12 = 6.897\n  H: 17.24 / 1 = 17.24\nStep 2: Simplest ratio (divide by 6.897): C = 1, H = 2.50.\nStep 3: Multiply by 2 to eliminate the half-integer: C = 2, H = 5.\n(i) Empirical Formula = C2H5.\nStep 4: EFW = 2(12) + 5(1) = 29.\nMolecular Mass = 2 × V.D. = 2 × 29 = 58.\nn = 58 / 29 = 2.\n(ii) Molecular Formula = (C2H5)_2 = C4H10.",
+      "marking_scheme": [
+        "1 mark for relative moles (6.897 and 17.24).",
+        "1 mark for converting 1 : 2.5 to C2H5.",
+        "1 mark for EFW = 29 and Molecular Mass = 58.",
+        "1 mark for n = 2 and C4H10."
+      ],
+      "explanation": "Formulas: EFW = 2(12) + 5(1) = 29; n = (2 × V.D.) / EFW. Do not round 2.5 to 3; multiply both terms by 2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q28",
+      "type": "descriptive",
+      "subtype": "Numerical (Avogadro's Law)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nUnder certain conditions of temperature and pressure, 150 cm³ of gas A contains X molecules.\n(i) How many molecules of gas B will be present in 75 cm³ of gas B under the same conditions of temperature and pressure?\n(ii) What volume of gas C will contain 3X molecules under the same conditions?\n(iii) Name the law on which the above calculations are based.",
+      "marks": 3,
+      "model_answer": "By Avogadro's Law, under identical conditions of temperature and pressure, volume is directly proportional to the number of molecules (V ∝ N), regardless of the gas identity.\n(i) 150 cm³ of gas B contains X molecules. Therefore, 75 cm³ of gas B contains (75 / 150) × X = X/2 (or 0.5X) molecules.\n(ii) X molecules of gas C occupy 150 cm³. Therefore, 3X molecules of gas C will occupy 3 × 150 = 450 cm³.\n(iii) Avogadro's Law.",
+      "marking_scheme": [
+        "1 mark for X/2 molecules.",
+        "1 mark for 450 cm³.",
+        "1 mark for naming Avogadro's Law."
+      ],
+      "explanation": "Formula: V1 / N1 = V2 / N2 (at constant T and P).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q29",
+      "type": "descriptive",
+      "subtype": "Numerical (Avogadro's Law)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nFour vessels under identical conditions of temperature and pressure contain the following gases:\n• Vessel A: 20 L of Nitrogen (N2)\n• Vessel B: 20 L of Ammonia (NH3)\n• Vessel C: 10 L of Chlorine (Cl2)\n• Vessel D: 5 L of Sulphur dioxide (SO2)\nIf Vessel A contains x molecules of nitrogen:\n(i) Calculate the number of molecules in Vessels B, C, and D in terms of x.\n(ii) Which vessel contains the greatest total number of atoms? Show calculations to justify your answer.",
+      "marks": 3,
+      "model_answer": "(i) By Avogadro's Law, at constant T and P, V ∝ N:\n  Vessel B (20 L NH3): (20 / 20) × x = x molecules.\n  Vessel C (10 L Cl2): (10 / 20) × x = x/2 molecules.\n  Vessel D (5 L SO2): (5 / 20) × x = x/4 molecules.\n(ii) Total atoms = Number of molecules × Atomicity:\n  Vessel A (N2, atomicity 2): 2 × x = 2x atoms.\n  Vessel B (NH3, atomicity 4): 4 × x = 4x atoms.\n  Vessel C (Cl2, atomicity 2): 2 × (x/2) = x atoms.\n  Vessel D (SO2, atomicity 3): 3 × (x/4) = 0.75x atoms.\nTherefore, Vessel B (NH3) contains the greatest total number of atoms (4x).",
+      "marking_scheme": [
+        "1.5 marks for correct molecule counts in B (x), C (x/2), and D (x/4) (0.5 each).",
+        "1.5 marks for computing total atoms and correctly identifying Vessel B (NH3)."
+      ],
+      "explanation": "Formulas: N ∝ V (at constant T, P); Total atoms = N × Atomicity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q30",
+      "type": "descriptive",
+      "subtype": "Numerical (Avogadro's Law)",
+      "input_type": "upload",
+      "question": "[Solve step-by-step on paper and upload photo(s)]\nAt STP, a sample of sulphur dioxide (SO2) gas occupies 5.6 dm³. Using Avogadro's Law and molar volume at STP, calculate:\n(i) the number of moles of SO2 in the sample,\n(ii) the number of molecules of SO2 present,\n(iii) the total number of atoms present in the sample, and\n(iv) the volume of oxygen (O2) gas at STP that will contain the same number of molecules as 3.2 g of SO2.\n[S = 32, O = 16, N_A = 6.022 × 10^23, Molar volume at STP = 22.4 dm³]",
+      "marks": 4,
+      "model_answer": "(i) Moles of SO2 = Volume at STP / Molar volume = 5.6 / 22.4 = 0.25 mol.\n(ii) Number of molecules of SO2 = Moles × N_A = 0.25 × 6.022 × 10^23 = 1.5055 × 10^23 molecules.\n(iii) Atomicity of SO2 = 1 (S) + 2 (O) = 3.\nTotal number of atoms = 3 × 1.5055 × 10^23 = 4.5165 × 10^23 atoms.\n(iv) Molar mass of SO2 = 32 + 2(16) = 64 g/mol.\nMoles in 3.2 g of SO2 = 3.2 / 64 = 0.05 mol.\nBy Avogadro's Law, gases containing equal numbers of molecules (equal moles) occupy equal volumes at STP.\nVolume of 0.05 mol of O2 at STP = 0.05 × 22.4 = 1.12 dm³ (or 1120 cm³).",
+      "marking_scheme": [
+        "1 mark for (i) 0.25 mol.",
+        "1 mark for (ii) 1.5055 × 10^23 molecules.",
+        "1 mark for (iii) multiplying by atomicity 3 to get 4.5165 × 10^23 atoms.",
+        "1 mark for (iv) finding 0.05 mol and volume = 1.12 dm³."
+      ],
+      "explanation": "Formulas: n = V / 22.4 = m / M; N = n × N_A; Equal moles => Equal STP volume.",
+      "diagram_required": false
+    }
+  ]
+}
