@@ -1127,6 +1127,145 @@
         applyAdminIncomingAudioMuteState();
     });
 
+    // Prevent LiveKit from stopping local Mic/Cam/PPT MediaStreamTracks during unpublish or network reconnects
+    if (room && room.options) {
+        room.options.stopLocalTrackOnUnpublish = false;
+    }
+
+    const ADMIN_MEDIA_RESUME_KEY = 'pp_admin_media_resume_v1';
+    let networkRecoveryTimer = null;
+    let networkRecoveryPromise = null;
+    let reconnectingWatchdog = null;
+    let mediaAutoRestoreHandled = false;
+    let consecutiveIceDisconnects = 0;
+
+    function isAnyMediaToggling() {
+        return Boolean(isVideoToggling || isScreenToggling || (typeof isMicToggling !== 'undefined' && isMicToggling));
+    }
+
+    function setNetworkStatusNotice(msg, isRecovering = false) {
+        const badge = document.getElementById('admin-caller-badge');
+        if (!badge) return;
+        if (!msg) {
+            refreshAdminCallerBadge();
+            return;
+        }
+        badge.style.display = 'inline-flex';
+        badge.textContent = msg;
+        badge.classList.toggle('calling', Boolean(isRecovering));
+    }
+
+    function syncResumePptBanner() {
+        const controlPanel = document.getElementById('control-panel');
+        const roomIsActive = Boolean(controlPanel && controlPanel.style.display !== 'none' && !adminReplacedByOtherDevice);
+        const hasLiveScreen = Boolean(currentScreenTrack && currentScreenTrack.readyState === 'live');
+        const needsPptResume = roomIsActive && (broadcastMode === 'presentation' || broadcastMode === 'both') && !hasLiveScreen;
+
+        let banner = document.getElementById('admin-ppt-resume-banner');
+        if (!needsPptResume) {
+            if (banner) banner.remove();
+            return;
+        }
+
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'admin-ppt-resume-banner';
+            banner.style.cssText = 'background:linear-gradient(135deg,#4c1d95,#1e3a8a);border:2px solid #a78bfa;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 4px 16px rgba(124,58,237,0.35);';
+            banner.innerHTML =
+                '<div style="display:flex;align-items:center;gap:8px;color:#f8fafc;font-size:12.5px;font-weight:600;">' +
+                    '<span style="font-size:18px;">🖥️</span>' +
+                    '<span>PPT share paused after refresh (browser security requires 1 click to re-select your PPT window). Students remain in Presentation view.</span>' +
+                '</div>' +
+                '<div style="display:flex;gap:8px;align-items:center;">' +
+                    '<button id="btn-banner-resume-ppt" type="button" style="background:#10b981;color:#ffffff;border:1px solid #34d399;padding:7px 14px;font-weight:700;">▶ Resume PPT Now</button>' +
+                    '<button id="btn-banner-cancel-ppt" type="button" style="background:#334155;color:#e2e8f0;border:1px solid #475569;padding:7px 10px;">Switch to Question Card</button>' +
+                '</div>';
+
+            const deck = document.querySelector('.broadcast-deck');
+            if (deck && deck.parentNode) {
+                deck.insertAdjacentElement('beforebegin', banner);
+            } else {
+                document.getElementById('live-room-view')?.prepend(banner);
+            }
+
+            document.getElementById('btn-banner-resume-ppt')?.addEventListener('click', () => {
+                const targetMode = (broadcastMode === 'both') ? 'both' : 'presentation';
+                if (typeof activatePptBroadcastMode === 'function') {
+                    activatePptBroadcastMode(targetMode, true);
+                }
+            });
+            document.getElementById('btn-banner-cancel-ppt')?.addEventListener('click', () => {
+                document.getElementById('btn-mode-question')?.click();
+                banner.remove();
+            });
+        }
+    }
+
+    function saveMediaStateBeforeUnload() {
+        try {
+            const { quizId } = getAdminCreds();
+            const controlPanel = document.getElementById('control-panel');
+            const roomIsActive = Boolean(quizId && controlPanel && controlPanel.style.display !== 'none' && !adminReplacedByOtherDevice);
+            const hasLiveScreen = Boolean(currentScreenTrack && currentScreenTrack.readyState === 'live');
+            if (roomIsActive && (audioEnabled || videoEnabled || hasLiveScreen || broadcastMode === 'presentation' || broadcastMode === 'both')) {
+                sessionStorage.setItem(ADMIN_MEDIA_RESUME_KEY, JSON.stringify({
+                    quizId,
+                    audioEnabled: Boolean(audioEnabled),
+                    videoEnabled: Boolean(videoEnabled),
+                    broadcastMode,
+                    hadScreen: hasLiveScreen,
+                    savedAt: Date.now()
+                }));
+            } else {
+                sessionStorage.removeItem(ADMIN_MEDIA_RESUME_KEY);
+            }
+        } catch (e) {}
+    }
+
+    // Registered before the unload cleanup listener so active flags & tracks are captured intact on F5 refresh
+    window.addEventListener('pagehide', saveMediaStateBeforeUnload);
+    window.addEventListener('beforeunload', saveMediaStateBeforeUnload);
+
+    function restoreAdminMediaAfterRefresh(quizId) {
+        if (mediaAutoRestoreHandled) return;
+        mediaAutoRestoreHandled = true;
+        try {
+            const raw = sessionStorage.getItem(ADMIN_MEDIA_RESUME_KEY);
+            if (!raw) {
+                setTimeout(syncResumePptBanner, 600);
+                return;
+            }
+            const saved = JSON.parse(raw);
+            sessionStorage.removeItem(ADMIN_MEDIA_RESUME_KEY);
+            if (!saved || saved.quizId !== quizId || (Date.now() - (Number(saved.savedAt) || 0)) > 120000) {
+                setTimeout(syncResumePptBanner, 600);
+                return;
+            }
+
+            if (saved.broadcastMode === 'presentation' || saved.broadcastMode === 'both') {
+                broadcastMode = saved.broadcastMode;
+                if (typeof updateModeConsoleUI === 'function') updateModeConsoleUI();
+                syncResumePptBanner();
+            }
+
+            // Seamlessly auto-restore Microphone & Camera (no user gesture required once permitted)
+            if (saved.audioEnabled && !audioEnabled) {
+                setTimeout(() => {
+                    if (!audioEnabled && !adminReplacedByOtherDevice) {
+                        document.getElementById('btn-admin-audio')?.click();
+                    }
+                }, 150);
+            }
+            if (saved.videoEnabled && !videoEnabled) {
+                setTimeout(() => {
+                    if (!videoEnabled && !adminReplacedByOtherDevice) {
+                        document.getElementById('btn-admin-video')?.click();
+                    }
+                }, 450);
+            }
+        } catch (e) {}
+    }
+
     function findPublishedTrack(publicationsMap, nativeTrack, expectedName) {
         for (const pub of publicationsMap.values()) {
             if (pub.track === nativeTrack || pub.track?.mediaStreamTrack === nativeTrack || pub.trackName === expectedName) {
@@ -1138,23 +1277,26 @@
 
     function isPublicationHealthy(pub) {
         const mst = pub?.track?.mediaStreamTrack || pub?.track;
-        return Boolean(mst && mst.readyState === 'live');
+        return Boolean(pub && pub.track && mst && mst.readyState === 'live');
     }
 
-    async function republishAdminActiveTracks() {
-        if (room.state !== 'connected' || isRepublishingTracks || adminReplacedByOtherDevice || isVideoToggling || isMicToggling || isScreenToggling) return;
+    async function republishAdminActiveTracks(forceRepublish = false) {
+        if (room.state !== 'connected' || isRepublishingTracks || adminReplacedByOtherDevice || isAnyMediaToggling()) return;
         isRepublishingTracks = true;
         try {
+            const screenSource = LivekitClient.Track && LivekitClient.Track.Source ? LivekitClient.Track.Source.ScreenShare : undefined;
+
             if (audioEnabled && currentMicTrack && currentMicTrack.readyState === 'live') {
                 currentMicTrack.enabled = true;
                 const micPub = findPublishedTrack(room.localParticipant.audioTrackPublications, currentMicTrack, 'mic');
-                if (micPub && isPublicationHealthy(micPub)) {
+                if (!forceRepublish && micPub && isPublicationHealthy(micPub)) {
                     if (micPub.isMuted && typeof micPub.unmute === 'function') {
                         try { await micPub.unmute(); } catch (e) {}
                     }
                 } else {
                     if (micPub && micPub.track) {
-                        try { await room.localParticipant.unpublishTrack(micPub.track); } catch (e) {}
+                        try { await room.localParticipant.unpublishTrack(micPub.track, false); } catch (e) {}
+                        await new Promise(r => setTimeout(r, 100));
                     }
                     await room.localParticipant.publishTrack(currentMicTrack, {
                         name: 'mic',
@@ -1163,11 +1305,13 @@
                     });
                 }
             }
+
             if (videoEnabled && currentCamTrack && currentCamTrack.readyState === 'live') {
                 const camPub = findPublishedTrack(room.localParticipant.videoTrackPublications, currentCamTrack, 'camera');
-                if (!camPub || !isPublicationHealthy(camPub)) {
+                if (forceRepublish || !camPub || !isPublicationHealthy(camPub)) {
                     if (camPub && camPub.track) {
-                        try { await room.localParticipant.unpublishTrack(camPub.track); } catch (e) {}
+                        try { await room.localParticipant.unpublishTrack(camPub.track, false); } catch (e) {}
+                        await new Promise(r => setTimeout(r, 100));
                     }
                     await room.localParticipant.publishTrack(currentCamTrack, {
                         name: 'camera',
@@ -1176,15 +1320,17 @@
                     });
                 }
             }
+
             if (currentScreenTrack && currentScreenTrack.readyState === 'live') {
                 const screenPub = findPublishedTrack(room.localParticipant.videoTrackPublications, currentScreenTrack, 'screen');
-                if (!screenPub || !isPublicationHealthy(screenPub)) {
+                if (forceRepublish || !screenPub || !isPublicationHealthy(screenPub)) {
                     if (screenPub && screenPub.track) {
-                        try { await room.localParticipant.unpublishTrack(screenPub.track); } catch (e) {}
+                        try { await room.localParticipant.unpublishTrack(screenPub.track, false); } catch (e) {}
+                        await new Promise(r => setTimeout(r, 150));
                     }
                     await room.localParticipant.publishTrack(currentScreenTrack, {
                         name: 'screen',
-                        source: LivekitClient.Track.Source ? LivekitClient.Track.Source.ScreenShare : undefined,
+                        source: screenSource,
                         simulcast: false,
                         degradationPreference: 'maintain-resolution',
                         videoEncoding: { maxBitrate: 1_500_000, maxFramerate: 15 },
@@ -1194,19 +1340,133 @@
             }
         } catch (e) {} finally {
             isRepublishingTracks = false;
+            syncResumePptBanner();
         }
     }
 
-    room.on(LivekitClient.RoomEvent.Reconnected, () => {
-        republishAdminActiveTracks();
-        recoverActiveStudentAudioTracks();
+    async function performNetworkRecovery(reason = 'network-change') {
+        if (adminReplacedByOtherDevice || isAnyMediaToggling()) return;
+        const { quizId } = getAdminCreds();
+        const controlPanel = document.getElementById('control-panel');
+        if (!quizId || !controlPanel || controlPanel.style.display === 'none') return;
+        if (networkRecoveryPromise) return await networkRecoveryPromise;
+
+        networkRecoveryPromise = (async () => {
+            if (reconnectingWatchdog) {
+                clearTimeout(reconnectingWatchdog);
+                reconnectingWatchdog = null;
+            }
+            setNetworkStatusNotice('🔄 Network switched — reconnecting live stream & PPT...', true);
+
+            // Wait briefly if OS is still switching between Wi-Fi / hotspot interfaces
+            for (let w = 0; w < 20 && navigator.onLine === false; w++) {
+                await new Promise(r => setTimeout(r, 500));
+            }
+
+            // Force clean transport rebuild WITHOUT stopping active local Mic/Cam/PPT tracks
+            try { await room.disconnect(false); } catch (e) {}
+            connectedQuizId = '';
+            consecutiveIceDisconnects = 0;
+
+            let reconnected = false;
+            for (let attempt = 0; attempt < 4; attempt++) {
+                if (adminReplacedByOtherDevice) break;
+                try {
+                    await new Promise(r => setTimeout(r, attempt === 0 ? 350 : attempt * 1200));
+                    await ensureRoomConnected(quizId, false);
+                    if (room.state === 'connected') {
+                        reconnected = true;
+                        break;
+                    }
+                } catch (e) {}
+            }
+
+            if (reconnected) {
+                await republishAdminActiveTracks(true);
+                await recoverActiveStudentAudioTracks();
+                if (typeof window.reconnectAdminSocket === 'function') {
+                    window.reconnectAdminSocket().catch(() => {});
+                }
+                if (typeof window.startDashboardSync === 'function') {
+                    window.startDashboardSync();
+                }
+                if (typeof syncModeToServer === 'function') {
+                    syncModeToServer().catch(() => {});
+                }
+                setNetworkStatusNotice('');
+            } else {
+                setNetworkStatusNotice('⚠️ Waiting for network — auto-retrying...', false);
+            }
+        })();
+
+        try {
+            await networkRecoveryPromise;
+        } finally {
+            networkRecoveryPromise = null;
+        }
+    }
+
+    function scheduleNetworkRecovery(reason = 'network-change', delayMs = 650) {
+        if (adminReplacedByOtherDevice) return;
+        if (networkRecoveryTimer) clearTimeout(networkRecoveryTimer);
+        networkRecoveryTimer = setTimeout(() => {
+            networkRecoveryTimer = null;
+            performNetworkRecovery(reason).catch(() => {});
+        }, delayMs);
+    }
+
+    // Instant network-change hooks (Wi-Fi <-> Hotspot / Router switch)
+    window.addEventListener('offline', () => {
+        const controlPanel = document.getElementById('control-panel');
+        if (controlPanel && controlPanel.style.display !== 'none') {
+            setNetworkStatusNotice('⚠️ Network offline — holding Mic/Cam/PPT for auto-resume...', false);
+        }
+    });
+    window.addEventListener('online', () => {
+        scheduleNetworkRecovery('browser-online', 700);
+    });
+    if (navigator.connection && typeof navigator.connection.addEventListener === 'function') {
+        navigator.connection.addEventListener('change', () => {
+            if (navigator.onLine !== false) {
+                scheduleNetworkRecovery('connection-change', 900);
+            }
+        });
+    }
+
+    room.on(LivekitClient.RoomEvent.Reconnecting, () => {
+        setNetworkStatusNotice('🔄 Reconnecting live transmission...', true);
+        if (reconnectingWatchdog) clearTimeout(reconnectingWatchdog);
+        // If ICE restart hangs > 6s after an IP/network switch, force a clean LiveKit rebuild
+        reconnectingWatchdog = setTimeout(() => {
+            reconnectingWatchdog = null;
+            if (room.state !== 'connected' && !adminReplacedByOtherDevice) {
+                performNetworkRecovery('reconnecting-timeout').catch(() => {});
+            }
+        }, 6000);
     });
 
-    // Only triggers if another tab/device joins the SAME room as Admin; different rooms are completely unaffected
+    room.on(LivekitClient.RoomEvent.Reconnected, async () => {
+        if (reconnectingWatchdog) {
+            clearTimeout(reconnectingWatchdog);
+            reconnectingWatchdog = null;
+        }
+        consecutiveIceDisconnects = 0;
+        await republishAdminActiveTracks(true);
+        await recoverActiveStudentAudioTracks();
+        if (typeof syncModeToServer === 'function') syncModeToServer().catch(() => {});
+        setNetworkStatusNotice('');
+    });
+
+    // Only triggers hard stop if another tab/device joins the SAME room as Admin; network drops auto-recover without killing PPT/Mic/Cam
     room.on(LivekitClient.RoomEvent.Disconnected, (reason) => {
+        if (reconnectingWatchdog) {
+            clearTimeout(reconnectingWatchdog);
+            reconnectingWatchdog = null;
+        }
         const dupReason = LivekitClient.DisconnectReason ? LivekitClient.DisconnectReason.DUPLICATE_IDENTITY : 2;
         if (reason === dupReason || reason === 2 || String(reason || '').toUpperCase().includes('DUPLICATE')) {
             adminReplacedByOtherDevice = true;
+            try { sessionStorage.removeItem(ADMIN_MEDIA_RESUME_KEY); } catch (e) {}
             if (micMuteTimeout) { clearTimeout(micMuteTimeout); micMuteTimeout = null; }
             if (currentCamTrack) { try { currentCamTrack.onended = null; currentCamTrack.stop(); } catch (e) {} currentCamTrack = null; }
             if (currentMicTrack) { try { currentMicTrack.onended = null; currentMicTrack.stop(); } catch (e) {} currentMicTrack = null; }
@@ -1222,27 +1482,66 @@
             if (selfVid) selfVid.srcObject = null;
             updateMediaButtonsUI();
             refreshAdminCallerBadge();
+            syncResumePptBanner();
+            return;
+        }
+
+        // Unexpected network disconnect: keep local tracks intact & auto-recover immediately
+        const controlPanel = document.getElementById('control-panel');
+        const hasActiveTracks = Boolean(audioEnabled || videoEnabled || (currentScreenTrack && currentScreenTrack.readyState === 'live'));
+        if (hasActiveTracks && controlPanel && controlPanel.style.display !== 'none' && !networkRecoveryPromise) {
+            scheduleNetworkRecovery('livekit-disconnected', 500);
         }
     });
+
+    // Detect zombie ICE peer connections (common after Wi-Fi/hotspot switch) & keep PPT Resume banner synced
+    setInterval(() => {
+        syncResumePptBanner();
+        if (adminReplacedByOtherDevice || isAnyMediaToggling() || networkRecoveryPromise) return;
+        const controlPanel = document.getElementById('control-panel');
+        if (!controlPanel || controlPanel.style.display === 'none') return;
+
+        if (room.state === 'connected') {
+            try {
+                const pubPc = room.engine && room.engine.pcManager && room.engine.pcManager.publisher && room.engine.pcManager.publisher.pc;
+                const iceState = pubPc ? (pubPc.iceConnectionState || pubPc.connectionState) : '';
+                if (iceState === 'failed' || iceState === 'disconnected') {
+                    consecutiveIceDisconnects++;
+                    if (consecutiveIceDisconnects >= 2) {
+                        consecutiveIceDisconnects = 0;
+                        performNetworkRecovery('ice-' + iceState).catch(() => {});
+                    }
+                } else {
+                    consecutiveIceDisconnects = 0;
+                }
+            } catch (e) {}
+        }
+    }, 2500);
 
     async function ensureRoomConnected(quizId, isExplicitUserAction = true) {
         if (isExplicitUserAction) adminReplacedByOtherDevice = false;
         if (adminReplacedByOtherDevice) return;
         if (room.state === 'connected') {
             if (connectedQuizId === quizId || room.name === quizId) return;
-            try { await room.disconnect(); } catch (e) {}
+            try { await room.disconnect(false); } catch (e) {}
+            connectedQuizId = '';
+        } else if (room.state === 'reconnecting') {
+            try { await room.disconnect(false); } catch (e) {}
             connectedQuizId = '';
         }
         if (connectingPromise) return await connectingPromise;
 
         connectingPromise = (async () => {
             try {
-                const { adminKey } = getAdminCreds();
-                if (!adminKey) throw new Error("Admin Secret Key missing. Please re-enter it.");
-                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin`, {
-                    method: 'GET',
-                    headers: { 'X-Admin-Key': adminKey }
-                });
+                const creds = getAdminCreds();
+                const adminKey = creds && creds.adminKey ? creds.adminKey : '';
+                if (!adminKey && !window.isAdminAuthenticated) {
+                    throw new Error("Admin Secret Key missing. Please re-enter it.");
+                }
+                const fetchOpts = { method: 'GET', credentials: 'same-origin' };
+                if (adminKey) fetchOpts.headers = { 'X-Admin-Key': adminKey };
+
+                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin`, fetchOpts);
                 if (!res.ok) {
                     let serverErr = '';
                     try { serverErr = (await res.json())?.error || ''; } catch (e) {}
@@ -1257,14 +1556,17 @@
                     new Promise((_, reject) => setTimeout(() => reject(new Error("LiveKit connection timed out. Please try again.")), 10000))
                 ]);
                 connectedQuizId = quizId;
+                consecutiveIceDisconnects = 0;
                 try { await room.startAudio(); } catch (e) {}
-                if (!isVideoToggling && !isMicToggling && !isScreenToggling) {
-                    await republishAdminActiveTracks();
+                if (!isAnyMediaToggling()) {
+                    await republishAdminActiveTracks(false);
                 }
                 recoverActiveStudentAudioTracks();
+                restoreAdminMediaAfterRefresh(quizId);
             } catch (err) {
                 connectedQuizId = '';
-                try { await room.disconnect(); } catch (e) {}
+                // Pass false so failed reconnect attempts NEVER kill active local Mic/Cam/PPT tracks
+                try { await room.disconnect(false); } catch (e) {}
                 throw err;
             }
         })();
