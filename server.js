@@ -6500,6 +6500,14 @@ const LIVE_REPORTS_INDEX_KEY = 'live:reports:index:v1';
 const LIVE_REPORTS_FILE_PATH = path.join(__dirname, 'live_reports_db.json');
 let liveReportsWriteQueue = Promise.resolve();
 
+function isLiveQuestionNonMcq(q) {
+    if (!q || typeof q !== 'object') return false;
+    const t = String(q.type || '').trim().toLowerCase();
+    if (t && t !== 'mcq') return true;
+    if (!t && (!Array.isArray(q.options) || q.options.length === 0)) return true;
+    return false;
+}
+
 function buildLiveStudentScorecard(realQuestions, studentAnswers) {
     let correct = 0;
     let incorrect = 0;
@@ -6507,25 +6515,51 @@ function buildLiveStudentScorecard(realQuestions, studentAnswers) {
     const breakdown = [];
 
     realQuestions.forEach((q, idx) => {
-        const ansObj = studentAnswers ? studentAnswers[idx] : undefined;
-        const attempted = ansObj !== undefined && ansObj !== null;
-        const studentOptIdx = attempted ? Number(ansObj.answer) : null;
+        const ansObj = studentAnswers
+            ? (studentAnswers[idx] !== undefined ? studentAnswers[idx] : studentAnswers[String(idx)])
+            : undefined;
+        const isNonMcq = isLiveQuestionNonMcq(q);
 
         let status = 'Skipped';
         let selectedText = 'Skipped';
-        const correctText = q.options?.[q.answer] !== undefined ? q.options[q.answer] : 'N/A';
+        let correctText = isNonMcq
+            ? String(q.answer_text || q.model_answer || q.correct_answer || 'Oral / Manual Evaluation (1 Mark)')
+            : (q.options?.[q.answer] !== undefined ? q.options[q.answer] : 'N/A');
 
-        if (attempted) {
-            if (studentOptIdx === q.answer) {
-                correct++;
-                status = 'Correct';
+        if (isNonMcq) {
+            const hasManualScore = Boolean(
+                ansObj &&
+                ansObj.manualScore !== undefined &&
+                ansObj.manualScore !== null &&
+                ansObj.manualScore !== '' &&
+                Number.isFinite(Number(ansObj.manualScore))
+            );
+            if (hasManualScore) {
+                const marks = Math.max(0, Math.min(1, Math.round(Number(ansObj.manualScore) * 100) / 100));
+                correct = Math.round((correct + marks) * 100) / 100;
+                incorrect = Math.round((incorrect + (1 - marks)) * 100) / 100;
+                selectedText = `Oral Score: ${marks} / 1`;
+                status = marks >= 1 ? 'Correct' : (marks <= 0 ? 'Incorrect' : `Partial (${marks}/1)`);
             } else {
-                incorrect++;
-                status = 'Incorrect';
+                skipped++;
+                selectedText = 'Not Scored / Skipped';
+                status = 'Skipped';
             }
-            selectedText = q.options?.[studentOptIdx] !== undefined ? q.options[studentOptIdx] : 'Unknown';
         } else {
-            skipped++;
+            const attempted = ansObj !== undefined && ansObj !== null && ansObj.answer !== undefined && ansObj.answer !== null;
+            const studentOptIdx = attempted ? Number(ansObj.answer) : null;
+            if (attempted) {
+                if (studentOptIdx === q.answer) {
+                    correct = Math.round((correct + 1) * 100) / 100;
+                    status = 'Correct';
+                } else {
+                    incorrect = Math.round((incorrect + 1) * 100) / 100;
+                    status = 'Incorrect';
+                }
+                selectedText = q.options?.[studentOptIdx] !== undefined ? q.options[studentOptIdx] : 'Unknown';
+            } else {
+                skipped++;
+            }
         }
 
         let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
@@ -6554,6 +6588,482 @@ function buildLiveStudentScorecard(realQuestions, studentAnswers) {
         breakdown
     };
 }
+
+// Admin: Fetch active non-MCQ state or save per-student oral score (0 to 1 mark)
+// Protected automatically by app.use(['/api/admin', '/api/live/admin', ...], requireAdminAuth)
+app.post('/api/live/admin/manual-score', async (req, res) => {
+    try {
+        const cleanId = validateRoomId(req.body?.quizId);
+        if (!cleanId) return res.status(400).json({ success: false, error: 'Invalid room ID.' });
+
+        const stateStr = await stateStore.get(`live:state:${cleanId}`);
+        const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+        if (!state || state.status !== 'active') {
+            return res.status(400).json({ success: false, error: 'Room is not active.' });
+        }
+
+        const mode = String(req.body?.mode || 'save').trim().toLowerCase();
+
+        const inspectSlot = (slot, board, ansField) => {
+            const info = { active: false, index: 0, isNonMcq: false, questionType: '', scores: {} };
+            if (!slot || !slot.activeQuizFile || slot.activeQuizType === 'pdf' || String(slot.activeQuizFile).toLowerCase().endsWith('.pdf')) {
+                return info;
+            }
+            const content = getLiveMockContent(slot.activeQuizFile);
+            const idx = Number(slot.currentIndex) || 0;
+            const q = content && Array.isArray(content.questions) ? content.questions[idx] : null;
+            if (!q) return info;
+
+            const nonMcq = isLiveQuestionNonMcq(q);
+            info.active = true;
+            info.index = idx;
+            info.isNonMcq = nonMcq;
+            info.questionType = String(q.type || 'mcq').trim().toLowerCase();
+
+            if (nonMcq && board && typeof board === 'object') {
+                for (const [sName, rec] of Object.entries(board)) {
+                    const ansMap = rec && rec[ansField];
+                    const entry = ansMap ? (ansMap[idx] !== undefined ? ansMap[idx] : ansMap[String(idx)]) : null;
+                    if (entry && entry.manualScore !== undefined && entry.manualScore !== null && Number.isFinite(Number(entry.manualScore))) {
+                        info.scores[sName] = Number(entry.manualScore);
+                    }
+                }
+            }
+            return info;
+        };
+
+        if (mode === 'state') {
+            const rawBoard = await stateStore.get(`live:board:${cleanId}`);
+            const board = rawBoard ? (typeof rawBoard === 'string' ? JSON.parse(rawBoard) : rawBoard) : {};
+            return res.json({
+                success: true,
+                screen1: inspectSlot(state, board, 'answers'),
+                screen2: inspectSlot(state.screen2 || {}, board, 'answers2')
+            });
+        }
+
+        const screenNum = validateScreenNumber(req.body?.screen);
+        if (!screenNum) return res.status(400).json({ success: false, error: 'Invalid screen number.' });
+
+        const targetName = validateStudentName(req.body?.studentName);
+        if (!targetName) return res.status(400).json({ success: false, error: 'Invalid student name.' });
+
+        const slot = screenNum === 2 ? (state.screen2 || null) : state;
+        if (!slot || !slot.activeQuizFile || slot.activeQuizType === 'pdf' || String(slot.activeQuizFile).toLowerCase().endsWith('.pdf')) {
+            return res.status(400).json({ success: false, error: 'No active question set on this screen.' });
+        }
+
+        const reqIdx = req.body?.index !== undefined ? validateNonNegativeInt(req.body.index, 500) : (Number(slot.currentIndex) || 0);
+        if (reqIdx === null) return res.status(400).json({ success: false, error: 'Invalid question index.' });
+
+        const content = getLiveMockContent(slot.activeQuizFile);
+        const q = content && Array.isArray(content.questions) ? content.questions[reqIdx] : null;
+        if (!q) return res.status(404).json({ success: false, error: 'Question not found.' });
+        if (!isLiveQuestionNonMcq(q)) {
+            return res.status(400).json({ success: false, error: 'Manual scoring is only allowed for non-MCQ questions.' });
+        }
+
+        const rawMarks = req.body?.marks;
+        let finalMarks = null;
+        if (rawMarks !== '' && rawMarks !== null && rawMarks !== undefined) {
+            const parsed = Number(rawMarks);
+            if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+                return res.status(400).json({ success: false, error: 'Marks must be a number between 0 and 1.' });
+            }
+            finalMarks = Math.round(parsed * 100) / 100;
+        }
+
+        const ansField = screenNum === 2 ? 'answers2' : 'answers';
+        let resolvedName = null;
+
+        await updateBoardSecurely(cleanId, (board) => {
+            if (board[targetName]) {
+                resolvedName = targetName;
+            } else {
+                const lower = targetName.toLowerCase();
+                resolvedName = Object.keys(board).find(k => k.trim().toLowerCase() === lower) || null;
+            }
+            if (!resolvedName) return null;
+
+            board[resolvedName][ansField] = board[resolvedName][ansField] || {};
+            if (finalMarks === null) {
+                delete board[resolvedName][ansField][reqIdx];
+                delete board[resolvedName][ansField][String(reqIdx)];
+            } else {
+                board[resolvedName][ansField][reqIdx] = {
+                    answer: null,
+                    manualScore: finalMarks,
+                    isManual: true,
+                    optionLabel: `Oral Score: ${finalMarks} / 1`,
+                    isCorrect: finalMarks >= 1 ? true : (finalMarks <= 0 ? false : null),
+                    timeSec: 'Oral',
+                    submittedAt: Date.now()
+                };
+            }
+            return board;
+        });
+
+        if (!resolvedName) {
+            return res.status(404).json({ success: false, error: 'Student not found in this room.' });
+        }
+
+        await emitAdminBoard(cleanId);
+        return res.json({
+            success: true,
+            studentName: resolvedName,
+            screen: screenNum,
+            index: reqIdx,
+            marks: finalMarks
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: 'Failed to save manual score.' });
+    }
+});
+
+// Inject CSP-nonce manual scoring roster UI cleanly into /admin-live without editing admin-live.html
+const _ppOrigServeDynamicHtmlForOralScore = serveDynamicHtml;
+serveDynamicHtml = function(req, res, fileName, canonicalBaseRoute) {
+    if (canonicalBaseRoute === '/admin-live' || fileName === 'admin-live.html') {
+        const origSend = res.send.bind(res);
+        res.send = function(body) {
+            res.send = origSend;
+            if (typeof body === 'string' && body.includes('</body>')) {
+                const nonce = res.locals.cspNonce || '';
+                const oralScoreClientScript = `<script nonce="${nonce}">
+(function initLiveRosterOralScoring() {
+    var liveOralState = { screen1: null, screen2: null };
+    var draftScores = {};
+    var syncTimer = null;
+    var lastFocused = null;
+    var isSyncingDom = false;
+
+    function getAdminCredsSafe() {
+        var key = '';
+        var quizId = '';
+        try {
+            if (typeof getSavedAdminKey === 'function') key = getSavedAdminKey() || '';
+            else key = (document.getElementById('admin-key') && document.getElementById('admin-key').value.trim()) || '';
+        } catch (e) {}
+        try {
+            if (typeof getAdminCreds === 'function') {
+                var c = getAdminCreds() || {};
+                if (!key && c.adminKey) key = c.adminKey;
+                quizId = c.quizId || '';
+            }
+        } catch (e) {}
+        if (!quizId) {
+            try {
+                var saved = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
+                quizId = saved.quizId || (document.getElementById('quiz-id') && document.getElementById('quiz-id').value.trim()) || '';
+            } catch (e) {}
+        }
+        return { adminKey: key, quizId: quizId };
+    }
+
+    function isBoardActive() {
+        var bp = document.getElementById('board-panel');
+        return Boolean(bp && bp.style.display !== 'none');
+    }
+
+    function findScoreForStudent(scoresObj, studentName) {
+        if (!scoresObj) return undefined;
+        if (scoresObj[studentName] !== undefined) return scoresObj[studentName];
+        var lower = String(studentName || '').trim().toLowerCase();
+        var keys = Object.keys(scoresObj);
+        for (var i = 0; i < keys.length; i++) {
+            if (keys[i].trim().toLowerCase() === lower) return scoresObj[keys[i]];
+        }
+        return undefined;
+    }
+
+    function extractRowStudentName(row) {
+        var modBtn = row.querySelector('.btn-student-moderate');
+        if (modBtn) {
+            var attr = (modBtn.getAttribute('data-student') || '').trim();
+            if (attr) return attr;
+        }
+        var firstTd = row.querySelector('td');
+        if (!firstTd) return '';
+        var clone = firstTd.cloneNode(true);
+        var dots = clone.querySelectorAll('.student-mic-dot');
+        for (var i = 0; i < dots.length; i++) dots[i].remove();
+        return (clone.textContent || '').trim();
+    }
+
+    async function submitStudentOralScore(screenNum, qIdx, studentName, rawVal, inputEl, statusEl) {
+        var creds = getAdminCredsSafe();
+        if (!creds.quizId) return;
+        var trimmed = String(rawVal === null || rawVal === undefined ? '' : rawVal).trim();
+        var payloadMarks = '';
+        if (trimmed !== '') {
+            var num = Number(trimmed);
+            if (!isFinite(num) || num < 0 || num > 1) {
+                if (statusEl) {
+                    statusEl.textContent = '0 to 1 only';
+                    statusEl.style.color = '#f87171';
+                }
+                if (inputEl) inputEl.style.borderColor = '#ef4444';
+                return;
+            }
+            payloadMarks = Math.round(num * 100) / 100;
+        }
+
+        if (statusEl) {
+            statusEl.textContent = 'Saving...';
+            statusEl.style.color = '#93c5fd';
+        }
+        var headers = { 'Content-Type': 'application/json' };
+        if (creds.adminKey) headers['X-Admin-Key'] = creds.adminKey;
+
+        try {
+            var res = await fetch('/api/live/admin/manual-score', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: headers,
+                body: JSON.stringify({
+                    adminKey: creds.adminKey,
+                    mode: 'save',
+                    quizId: creds.quizId,
+                    screen: screenNum,
+                    index: qIdx,
+                    studentName: studentName,
+                    marks: payloadMarks
+                })
+            });
+            var data = await res.json().catch(function() { return {}; });
+            if (!res.ok || !data.success) {
+                if (statusEl) {
+                    statusEl.textContent = data.error || 'Error';
+                    statusEl.style.color = '#f87171';
+                }
+                return;
+            }
+            var slotObj = screenNum === 2 ? liveOralState.screen2 : liveOralState.screen1;
+            if (slotObj && slotObj.scores) {
+                if (data.marks === null) delete slotObj.scores[data.studentName || studentName];
+                else slotObj.scores[data.studentName || studentName] = data.marks;
+            }
+            var dKey = screenNum + ':' + qIdx + ':' + studentName.toLowerCase();
+            delete draftScores[dKey];
+
+            if (inputEl) {
+                inputEl.style.borderColor = data.marks === null ? '#475569' : '#10b981';
+                inputEl.value = data.marks === null ? '' : String(data.marks);
+            }
+            if (statusEl) {
+                statusEl.textContent = data.marks === null ? 'Cleared' : ('✓ ' + data.marks + '/1');
+                statusEl.style.color = data.marks === null ? '#94a3b8' : (data.marks > 0 ? '#34d399' : '#f87171');
+            }
+        } catch (err) {
+            if (statusEl) {
+                statusEl.textContent = 'Network err';
+                statusEl.style.color = '#f87171';
+            }
+        }
+    }
+
+    function buildScreenInputRow(screenNum, slotObj, studentName, showScreenPrefix) {
+        var qIdx = Number(slotObj.index) || 0;
+        var dKey = screenNum + ':' + qIdx + ':' + studentName.toLowerCase();
+        var savedVal = findScoreForStudent(slotObj.scores, studentName);
+        var displayVal = draftScores[dKey] !== undefined ? draftScores[dKey] : (savedVal !== undefined ? String(savedVal) : '');
+
+        var rowDiv = document.createElement('div');
+        rowDiv.style.cssText = 'display:inline-flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap;';
+
+        var lbl = document.createElement('span');
+        lbl.textContent = showScreenPrefix ? ('S' + screenNum + ' Marks:') : 'Marks (0-1):';
+        lbl.style.cssText = 'font-size:11px;font-weight:700;color:#93c5fd;';
+
+        var inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.max = '1';
+        inp.step = '0.5';
+        inp.placeholder = '0-1';
+        inp.value = displayVal;
+        inp.setAttribute('data-pp-oral-input', dKey);
+        inp.style.cssText = 'width:58px;padding:3px 6px;font-size:12px;font-weight:700;text-align:center;background:#0f172a;color:#f8fafc;border:1px solid ' + (savedVal !== undefined ? '#10b981' : '#475569') + ';border-radius:5px;';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '✓';
+        btn.title = 'Save marks (0 to 1)';
+        btn.style.cssText = 'padding:3px 8px;font-size:11px;font-weight:700;background:#059669;color:#ffffff;border:none;border-radius:5px;cursor:pointer;';
+
+        var stat = document.createElement('span');
+        stat.style.cssText = 'font-size:11px;font-weight:700;color:' + (savedVal !== undefined ? (savedVal > 0 ? '#34d399' : '#f87171') : '#94a3b8') + ';';
+        stat.textContent = savedVal !== undefined ? ('✓ ' + savedVal + '/1') : '';
+
+        inp.addEventListener('focus', function() { lastFocused = dKey; });
+        inp.addEventListener('blur', function() {
+            if (lastFocused === dKey) lastFocused = null;
+            var cur = inp.value.trim();
+            var prev = savedVal !== undefined ? String(savedVal) : '';
+            if (cur !== prev) {
+                submitStudentOralScore(screenNum, qIdx, studentName, cur, inp, stat);
+            }
+        });
+        inp.addEventListener('input', function() {
+            draftScores[dKey] = inp.value;
+            inp.style.borderColor = '#60a5fa';
+        });
+        inp.addEventListener('keydown', function(ev) {
+            ev.stopPropagation();
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                submitStudentOralScore(screenNum, qIdx, studentName, inp.value, inp, stat);
+            }
+        });
+        inp.addEventListener('click', function(ev) { ev.stopPropagation(); });
+
+        btn.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            submitStudentOralScore(screenNum, qIdx, studentName, inp.value, inp, stat);
+        });
+
+        rowDiv.appendChild(lbl);
+        rowDiv.appendChild(inp);
+        rowDiv.appendChild(btn);
+        rowDiv.appendChild(stat);
+        return rowDiv;
+    }
+
+    function syncManualInputsToRoster() {
+        if (isSyncingDom) return;
+        isSyncingDom = true;
+        try {
+            var tbody = document.getElementById('board-body');
+            if (!tbody) return;
+
+            var s1Active = Boolean(liveOralState.screen1 && liveOralState.screen1.isNonMcq);
+            var s2Active = Boolean(liveOralState.screen2 && liveOralState.screen2.isNonMcq);
+
+            if (!s1Active && !s2Active) {
+                var oldWraps = tbody.querySelectorAll('.pp-oral-score-wrap');
+                for (var i = 0; i < oldWraps.length; i++) oldWraps[i].remove();
+                return;
+            }
+
+            var bothActive = s1Active && s2Active;
+            var rows = tbody.querySelectorAll('tr');
+            for (var r = 0; r < rows.length; r++) {
+                var row = rows[r];
+                if (row.querySelector('td[colspan]')) continue;
+                var tds = row.querySelectorAll('td');
+                if (tds.length < 2) continue;
+
+                var studentName = extractRowStudentName(row);
+                if (!studentName) continue;
+
+                var statusTd = tds[1];
+                var sig = (s1Active ? ('1:' + liveOralState.screen1.index) : '') + '|' + (s2Active ? ('2:' + liveOralState.screen2.index) : '') + '|' + studentName;
+                var existingWrap = statusTd.querySelector('.pp-oral-score-wrap');
+                if (existingWrap && existingWrap.getAttribute('data-sig') === sig) {
+                    continue;
+                }
+                if (existingWrap) existingWrap.remove();
+
+                var wrap = document.createElement('div');
+                wrap.className = 'pp-oral-score-wrap';
+                wrap.setAttribute('data-sig', sig);
+                wrap.style.cssText = 'display:flex;flex-direction:column;gap:3px;margin-top:4px;';
+
+                if (s1Active) wrap.appendChild(buildScreenInputRow(1, liveOralState.screen1, studentName, bothActive));
+                if (s2Active) wrap.appendChild(buildScreenInputRow(2, liveOralState.screen2, studentName, bothActive));
+
+                statusTd.appendChild(wrap);
+            }
+
+            if (lastFocused && (!document.activeElement || document.activeElement === document.body)) {
+                var activeInp = tbody.querySelector('input[data-pp-oral-input="' + lastFocused.replace(/"/g, '\\"') + '"]');
+                if (activeInp) activeInp.focus();
+            }
+        } finally {
+            isSyncingDom = false;
+        }
+    }
+
+    async function fetchLiveOralState() {
+        if (!isBoardActive()) return;
+        var creds = getAdminCredsSafe();
+        if (!creds.quizId) return;
+        var headers = { 'Content-Type': 'application/json' };
+        if (creds.adminKey) headers['X-Admin-Key'] = creds.adminKey;
+
+        try {
+            var res = await fetch('/api/live/admin/manual-score', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: headers,
+                body: JSON.stringify({
+                    adminKey: creds.adminKey,
+                    mode: 'state',
+                    quizId: creds.quizId
+                })
+            });
+            if (!res.ok) return;
+            var data = await res.json();
+            if (data && data.success) {
+                liveOralState.screen1 = data.screen1 || null;
+                liveOralState.screen2 = data.screen2 || null;
+                syncManualInputsToRoster();
+            }
+        } catch (e) {}
+    }
+
+    function scheduleStateSync(delayMs) {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(function() {
+            syncTimer = null;
+            fetchLiveOralState();
+        }, delayMs || 180);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        var tbody = document.getElementById('board-body');
+        if (tbody) {
+            new MutationObserver(function() {
+                syncManualInputsToRoster();
+            }).observe(tbody, { childList: true });
+        }
+
+        ['q-counter', 'q-counter-2', 'dash-title'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) {
+                new MutationObserver(function() { scheduleStateSync(150); }).observe(el, { childList: true, characterData: true, subtree: true });
+            }
+        });
+
+        var bp = document.getElementById('board-panel');
+        if (bp) {
+            new MutationObserver(function() {
+                if (isBoardActive()) scheduleStateSync(200);
+            }).observe(bp, { attributes: true, attributeFilter: ['style'] });
+        }
+
+        ['admin-quiz-select', 'admin-quiz-select-2'].forEach(function(id) {
+            var sel = document.getElementById(id);
+            if (sel) sel.addEventListener('change', function() { scheduleStateSync(300); });
+        });
+
+        ['prev-btn', 'next-btn', 'prev-btn-2', 'next-btn-2', 'clear-responses-btn', 'clear-responses-btn-2', 'start-btn'].forEach(function(id) {
+            var btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', function() { scheduleStateSync(300); });
+        });
+
+        setTimeout(fetchLiveOralState, 1200);
+    });
+})();
+</script>`;
+                body = body.replace('</body>', `${oralScoreClientScript}\n</body>`);
+            }
+            return origSend(body);
+        };
+    }
+    return _ppOrigServeDynamicHtmlForOralScore.call(this, req, res, fileName, canonicalBaseRoute);
+};
 
 async function getPermanentLiveReportsIndex() {
     const mergedMap = new Map();
