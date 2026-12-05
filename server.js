@@ -4309,9 +4309,51 @@ app.get('/api/quiz/:id/question/:index', async (req, res) => {
             clientOptions = optOrder.map(oIdx => q.options[oIdx]);
         }
 
+        // Compute dynamic Section A / B / C banner metadata for mixed-type papers
+        let sectionInfo = null;
+        let mcqCount = 0, fibCount = 0, descCount = 0;
+        for (let i = 0; i < rawQuestions.length; i++) {
+            const t = getNormalizedQuestionType(rawQuestions[i]);
+            if (t === 'mcq') mcqCount++;
+            else if (t === 'fill_in_the_blanks' || t === 'fib') fibCount++;
+            else descCount++;
+        }
+        const activeBuckets = [
+            { key: 'mcq', title: 'Multiple Choice Questions', count: mcqCount },
+            { key: 'fib', title: 'Fill in the Blanks', count: fibCount },
+            { key: 'desc', title: 'Descriptive / Written Answers', count: descCount }
+        ].filter(b => b.count > 0);
+
+        if (activeBuckets.length > 1) {
+            const currentBucketKey = qType === 'mcq'
+                ? 'mcq'
+                : ((qType === 'fill_in_the_blanks' || qType === 'fib') ? 'fib' : 'desc');
+            let runningStart = 1;
+            for (let bIdx = 0; bIdx < activeBuckets.length; bIdx++) {
+                const b = activeBuckets[bIdx];
+                const rangeEnd = runningStart + b.count - 1;
+                if (b.key === currentBucketKey) {
+                    sectionInfo = {
+                        key: b.key,
+                        letter: String.fromCharCode(65 + bIdx),
+                        title: b.title,
+                        range: `Q.${runningStart} – Q.${rangeEnd}`
+                    };
+                    break;
+                }
+                runningStart = rangeEnd + 1;
+            }
+        }
+
         // Layer 2: Embed invisible zero-width student fingerprint into question text
         const watermarkedQuestion = embedInvisibleWatermark(q.question, authCheck.email);
-        const sanitized = { type: qType, question: watermarkedQuestion, options: clientOptions };
+        const sanitized = {
+            type: qType,
+            question: watermarkedQuestion,
+            options: clientOptions,
+            section: sectionInfo,
+            marks: Number(q.marks) > 0 ? Number(q.marks) : null
+        };
         const payload = xorCipher(JSON.stringify(sanitized), seedKey);
 
         res.json({ payload });

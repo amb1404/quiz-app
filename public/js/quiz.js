@@ -1195,6 +1195,37 @@ async function renderQuestion() {
 
     const q = questionCache[currentQuestionIndex];
     const qType = String(q.type || 'mcq').trim().toLowerCase();
+
+    let secBanner = document.getElementById('quiz-section-banner');
+    if (q.section && q.section.letter && q.section.title) {
+        if (!secBanner) {
+            secBanner = document.createElement('div');
+            secBanner.id = 'quiz-section-banner';
+            questionBox.insertAdjacentElement('beforebegin', secBanner);
+        }
+        const theme = q.section.key === 'mcq'
+            ? { bg: '#eff6ff', border: '#93c5fd', text: '#1e3a8a', pillBg: '#dbeafe' }
+            : (q.section.key === 'fib'
+                ? { bg: '#fffbeb', border: '#fcd34d', text: '#92400e', pillBg: '#fef3c7' }
+                : { bg: '#f5f3ff', border: '#c4b5fd', text: '#5b21b6', pillBg: '#ede9fe' });
+
+        secBanner.style.cssText = `display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;margin-bottom:14px;border-radius:8px;background:${theme.bg};border:1px solid ${theme.border};color:${theme.text};font-size:13.5px;font-weight:700;`;
+        secBanner.innerHTML = '';
+
+        const leftSpan = document.createElement('span');
+        leftSpan.textContent = `SECTION ${q.section.letter} — ${q.section.title}`;
+
+        const rightSpan = document.createElement('span');
+        rightSpan.style.cssText = `background:${theme.pillBg};padding:3px 10px;border-radius:14px;font-size:12px;font-weight:700;`;
+        const marksText = q.marks ? ` • ${q.marks} Mark${q.marks === 1 ? '' : 's'}` : '';
+        rightSpan.textContent = `${q.section.range}${marksText}`;
+
+        secBanner.appendChild(leftSpan);
+        secBanner.appendChild(rightSpan);
+    } else if (secBanner) {
+        secBanner.style.display = 'none';
+    }
+
     questionBox.innerText = `Q.${currentQuestionIndex + 1}: ${q.question}`;
     container.innerHTML = '';
     ensurePauseButton();
