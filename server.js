@@ -2428,7 +2428,120 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png?v=${APP_VERSION}">\n    <link rel="alternate icon" href="/favicon.ico?v=${APP_VERSION}">`)
             .replace(/<header id="site-header"[^>]*>.*?<\/header>/is, `<header id="site-header" class="site-header">${headerHTML}</header>`)
             .replace(/<footer id="site-footer"[^>]*>.*?<\/footer>/is, `<footer id="site-footer" class="site-footer">${footerHTML}</footer>`)
-            .replace('</body>', `${clientIntegrationScript}\n</body>`);
+            .replace('</body>', `${clientIntegrationScript}${canonicalBaseRoute === '/live-room' ? `
+<style id="pp-live-option-highlight-css">
+    .option-btn,
+    .live-option-btn,
+    [id*="option" i] button:not([id*="speak" i]):not([id*="mic" i]):not([id*="zoom" i]):not([id*="close" i]) {
+        filter: none !important;
+        -webkit-filter: none !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .option-btn:disabled:not(.selected):not(.chosen):not(.answered):not([data-pp-live-selected="true"]),
+    .live-option-btn:disabled:not(.selected):not(.chosen):not(.answered):not([data-pp-live-selected="true"]),
+    [id*="option" i] button:disabled:not(.selected):not(.chosen):not(.answered):not([data-pp-live-selected="true"]) {
+        opacity: 0.62 !important;
+        filter: none !important;
+        -webkit-filter: none !important;
+        cursor: not-allowed !important;
+    }
+    .option-btn.selected,
+    .option-btn.selected:disabled,
+    .option-btn.chosen,
+    .option-btn.chosen:disabled,
+    .option-btn.answered,
+    .option-btn.answered:disabled,
+    .live-option-btn.selected,
+    .live-option-btn.selected:disabled,
+    button[data-pp-live-selected="true"],
+    button[data-pp-live-selected="true"]:disabled {
+        background: #059669 !important;
+        background-color: #059669 !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border: 2px solid #047857 !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 4px 10px rgba(5, 150, 105, 0.28) !important;
+        opacity: 1 !important;
+        filter: none !important;
+        -webkit-filter: none !important;
+        font-weight: 700 !important;
+        cursor: not-allowed !important;
+    }
+</style>
+<script nonce="${nonce}">
+    (function initLiveOptionHighlight() {
+        var EXCLUDE_ID_RE = /(speak|mic|audio|video|join|leave|exit|back|home|print|zoom|close|retry|logout|signin|pwa|submit)/i;
+        function isOptionBtn(el) {
+            if (!el || el.tagName !== 'BUTTON') return false;
+            if (el.id && EXCLUDE_ID_RE.test(el.id)) return false;
+            if (el.classList.contains('option-btn') || el.classList.contains('live-option-btn') || el.classList.contains('mcq-option')) return true;
+            var parent = el.parentElement;
+            if (parent && ((parent.id && /option/i.test(parent.id)) || (parent.className && /option/i.test(String(parent.className))))) return true;
+            return false;
+        }
+        function getOptionScope(btn) {
+            if (!btn) return null;
+            return (btn.closest && btn.closest('[id*="option" i], .options-container')) || btn.parentElement;
+        }
+        function getScopedOptionBtns(scope) {
+            if (!scope) return [];
+            return Array.prototype.filter.call(scope.querySelectorAll('button'), isOptionBtn);
+        }
+        function syncLockedHighlights() {
+            var seenScopes = new Set();
+            document.querySelectorAll('button').forEach(function(btn) {
+                if (!isOptionBtn(btn)) return;
+                if (btn.disabled) {
+                    btn.dataset.ppWasLocked = '1';
+                } else if (btn.dataset.ppWasLocked === '1') {
+                    delete btn.dataset.ppWasLocked;
+                    btn.removeAttribute('data-pp-live-selected');
+                    return;
+                }
+                if (btn.classList.contains('selected') || btn.classList.contains('chosen') || btn.classList.contains('answered') || btn.getAttribute('aria-pressed') === 'true') {
+                    btn.setAttribute('data-pp-live-selected', 'true');
+                }
+                var scope = getOptionScope(btn);
+                if (scope) seenScopes.add(scope);
+            });
+            seenScopes.forEach(function(scope) {
+                var btns = getScopedOptionBtns(scope);
+                if (btns.length < 3 || !btns.every(function(b) { return b.disabled; })) return;
+                if (btns.some(function(b) { return b.getAttribute('data-pp-live-selected') === 'true'; })) return;
+                var counts = {};
+                var sigs = btns.map(function(b) {
+                    var sig = b.className + '|' + (b.getAttribute('style') || '');
+                    counts[sig] = (counts[sig] || 0) + 1;
+                    return sig;
+                });
+                var uniqueIdx = -1;
+                for (var i = 0; i < sigs.length; i++) {
+                    if (counts[sigs[i]] === 1) {
+                        if (uniqueIdx !== -1) { uniqueIdx = -1; break; }
+                        uniqueIdx = i;
+                    }
+                }
+                if (uniqueIdx !== -1) {
+                    btns[uniqueIdx].setAttribute('data-pp-live-selected', 'true');
+                }
+            });
+        }
+        document.addEventListener('click', function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+            if (!isOptionBtn(btn) || btn.disabled) return;
+            var siblings = getScopedOptionBtns(getOptionScope(btn));
+            if (siblings.some(function(b) { return b.disabled; })) return;
+            siblings.forEach(function(b) { b.removeAttribute('data-pp-live-selected'); });
+            btn.setAttribute('data-pp-live-selected', 'true');
+        }, true);
+        window.addEventListener('DOMContentLoaded', function() {
+            syncLockedHighlights();
+            var mo = new MutationObserver(syncLockedHighlights);
+            mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'style'] });
+        });
+    })();
+</script>` : ''}\n</body>`);
 
         const cleanReqPath = req.path.replace(/\/+$/, '').toLowerCase();
         const isSubScreenUrl = cleanReqPath !== canonicalBaseRoute && !cleanReqPath.endsWith('.html') && cleanReqPath.startsWith(canonicalBaseRoute + '/');
