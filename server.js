@@ -2541,6 +2541,438 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
             mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'style'] });
         });
     })();
+</script>
+<style id="pp-ppt-fullscreen-css">
+    html.pp-ppt-fs-body,
+    body.pp-ppt-fs-body {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: none !important;
+    }
+    [data-pp-ppt-fs="1"],
+    [data-pp-ppt-fs="1"]:fullscreen,
+    [data-pp-ppt-fs="1"]:-webkit-full-screen,
+    [data-pp-ppt-fs="1"]:-moz-full-screen {
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100vw !important;
+        width: 100dvw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-width: none !important;
+        max-height: none !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #000000 !important;
+        overflow: hidden !important;
+        display: block !important;
+        z-index: 2147483645 !important;
+    }
+    [data-pp-ppt-fs="1"]:fullscreen,
+    [data-pp-ppt-fs="1"]:-webkit-full-screen {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    [data-pp-ppt-fs="1"]::backdrop {
+        background: #000000 !important;
+    }
+    [data-pp-ppt-fs="1"][data-pp-ppt-fs-rotated="1"] {
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 100vh !important;
+        width: 100dvh !important;
+        height: 100vw !important;
+        height: 100dvw !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+    }
+    [data-pp-ppt-fs="1"] > :not([data-pp-ppt-fs-keep="1"]):not(#pp-ppt-fs-exit-btn):not([data-pp-security-wm="1"]) {
+        display: none !important;
+    }
+    [data-pp-ppt-fs="1"] [data-pp-ppt-fs-keep="1"]:not([data-pp-ppt-fs-video="1"]) {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        overflow: hidden !important;
+        display: block !important;
+    }
+    [data-pp-ppt-fs="1"] [data-pp-ppt-fs-video="1"],
+    video[data-pp-ppt-fs="1"],
+    video[data-pp-ppt-fs-video="1"]:fullscreen,
+    video[data-pp-ppt-fs-video="1"]:-webkit-full-screen {
+        position: absolute !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        object-fit: fill !important;
+        object-position: center center !important;
+        display: block !important;
+        background: #000000 !important;
+    }
+    #pp-ppt-fs-exit-btn {
+        position: absolute !important;
+        top: 12px !important;
+        right: 12px !important;
+        z-index: 2147483647 !important;
+        background: rgba(15, 23, 42, 0.72) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border-radius: 20px !important;
+        padding: 6px 13px !important;
+        font-family: system-ui, -apple-system, sans-serif !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+        opacity: 0.7 !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+    }
+    #pp-ppt-fs-exit-btn:hover,
+    #pp-ppt-fs-exit-btn:active {
+        opacity: 1 !important;
+        background: rgba(220, 38, 38, 0.92) !important;
+    }
+</style>
+<script nonce="${nonce}">
+    (function initPptLandscapeFullscreen() {
+        var activeFs = null;
+        var fsVisibilityTimer = null;
+        var rotateCheckTimer = null;
+
+        function isMobileOrTouch() {
+            var ua = navigator.userAgent || '';
+            return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        }
+
+        function getNativeFsEl() {
+            return document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.mozFullScreenElement ||
+                document.msFullscreenElement ||
+                null;
+        }
+
+        function isInsidePip(el) {
+            var cur = el;
+            while (cur && cur !== document.body && cur !== document.documentElement) {
+                var idCls = ((cur.id || '') + ' ' + String(cur.className || '')).toLowerCase();
+                if (idCls.indexOf('pip') !== -1 || idCls.indexOf('self-video') !== -1) return true;
+                var firstChild = cur.firstElementChild;
+                if (firstChild && (firstChild.textContent || '').toLowerCase().indexOf('drag video') !== -1) return true;
+                cur = cur.parentElement;
+            }
+            return false;
+        }
+
+        function isFullscreenTrigger(el) {
+            if (!el || el.id === 'pp-ppt-fs-exit-btn') return false;
+            var tag = (el.tagName || '').toUpperCase();
+            if (tag !== 'BUTTON' && el.getAttribute('role') !== 'button') return false;
+            var txt = (el.textContent || '').trim().toLowerCase();
+            var id = (el.id || '').toLowerCase();
+            var cls = String(el.className || '').toLowerCase();
+            var title = (el.getAttribute('title') || '').toLowerCase();
+            var aria = (el.getAttribute('aria-label') || '').toLowerCase();
+            var combined = txt + ' ' + id + ' ' + cls + ' ' + title + ' ' + aria;
+            if (/(zoom|speak|mic|audio|leave|logout|signin|pwa|submit|print|close-live)/i.test(id + ' ' + cls)) return false;
+            return /full[-_ ]?screen|⛶/.test(combined) || /(^|[-_ ])(fs|ppt-fs|screen-fs)($|[-_ ])/.test(id + ' ' + cls);
+        }
+
+        function pickBestPptVideo(list) {
+            var candidates = Array.prototype.filter.call(list || [], function(v) {
+                return v && v.tagName === 'VIDEO' && !isInsidePip(v);
+            });
+            if (candidates.length === 0) return null;
+            for (var i = 0; i < candidates.length; i++) {
+                var v = candidates[i];
+                var idCls = ((v.id || '') + ' ' + String(v.className || '')).toLowerCase();
+                if (/ppt|screen|present|slide|share|stage/.test(idCls)) return v;
+            }
+            for (var j = 0; j < candidates.length; j++) {
+                if (candidates[j].srcObject || candidates[j].videoWidth > 0) return candidates[j];
+            }
+            return candidates[0];
+        }
+
+        function findPptTarget(btn) {
+            if (!btn || isInsidePip(btn)) return null;
+            var cur = btn.parentElement;
+            var hops = 0;
+            while (cur && cur !== document.body && cur !== document.documentElement && cur.tagName !== 'MAIN' && hops < 5) {
+                var vid = pickBestPptVideo(cur.querySelectorAll('video'));
+                if (vid) {
+                    return { container: cur, video: vid };
+                }
+                cur = cur.parentElement;
+                hops++;
+            }
+            var btnHint = ((btn.id || '') + ' ' + String(btn.className || '') + ' ' + (btn.textContent || '') + ' ' + (btn.getAttribute('title') || '')).toLowerCase();
+            if (btnHint.indexOf('pdf') !== -1) return null;
+            var globalVid = pickBestPptVideo(document.querySelectorAll('video'));
+            if (!globalVid) return null;
+            var wrap = globalVid.closest('[id*="ppt" i], [id*="present" i], [id*="screen" i], [class*="ppt" i], [class*="present" i], [class*="screen" i]') || globalVid.parentElement;
+            if (!wrap || wrap === document.body || wrap.tagName === 'MAIN') wrap = globalVid;
+            return { container: wrap, video: globalVid };
+        }
+
+        function lockLandscapeOrientation() {
+            try {
+                if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                    var p = screen.orientation.lock('landscape');
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(function() {
+                            try {
+                                var p2 = screen.orientation.lock('landscape-primary');
+                                if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
+                            } catch (e2) {}
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function unlockOrientation() {
+            try {
+                if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+                    screen.orientation.unlock();
+                }
+            } catch (e) {}
+        }
+
+        function syncLandscapeFallback() {
+            if (!activeFs || !activeFs.container) return;
+            var isPortrait = window.innerHeight > window.innerWidth;
+            if (isMobileOrTouch() && isPortrait) {
+                activeFs.container.setAttribute('data-pp-ppt-fs-rotated', '1');
+            } else {
+                activeFs.container.removeAttribute('data-pp-ppt-fs-rotated');
+            }
+        }
+
+        function applyFsAttributes(container, video) {
+            container.setAttribute('data-pp-ppt-fs', '1');
+            if (video) {
+                video.setAttribute('data-pp-ppt-fs-video', '1');
+                video.dataset.ppOrigControls = video.controls ? '1' : '0';
+                video.controls = false;
+                var node = video;
+                while (node && node !== container && node !== document.body) {
+                    node.setAttribute('data-pp-ppt-fs-keep', '1');
+                    node = node.parentElement;
+                }
+            }
+            document.documentElement.classList.add('pp-ppt-fs-body');
+            document.body.classList.add('pp-ppt-fs-body');
+
+            if (container.tagName !== 'VIDEO' && !container.querySelector('#pp-ppt-fs-exit-btn')) {
+                var exitBtn = document.createElement('button');
+                exitBtn.id = 'pp-ppt-fs-exit-btn';
+                exitBtn.type = 'button';
+                exitBtn.textContent = '✕ Exit';
+                exitBtn.addEventListener('click', function(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    exitPptFullscreen();
+                });
+                container.appendChild(exitBtn);
+            }
+        }
+
+        function cleanupPptFullscreen() {
+            if (fsVisibilityTimer) { clearInterval(fsVisibilityTimer); fsVisibilityTimer = null; }
+            if (rotateCheckTimer) { clearTimeout(rotateCheckTimer); rotateCheckTimer = null; }
+            unlockOrientation();
+
+            var exitBtn = document.getElementById('pp-ppt-fs-exit-btn');
+            if (exitBtn) exitBtn.remove();
+
+            document.querySelectorAll('[data-pp-ppt-fs="1"]').forEach(function(el) {
+                el.removeAttribute('data-pp-ppt-fs');
+                el.removeAttribute('data-pp-ppt-fs-rotated');
+            });
+            document.querySelectorAll('[data-pp-ppt-fs-keep="1"]').forEach(function(el) {
+                el.removeAttribute('data-pp-ppt-fs-keep');
+            });
+            document.querySelectorAll('[data-pp-ppt-fs-video="1"]').forEach(function(vid) {
+                if (vid.dataset && vid.dataset.ppOrigControls === '1') vid.controls = true;
+                if (vid.dataset) delete vid.dataset.ppOrigControls;
+                vid.removeAttribute('data-pp-ppt-fs-video');
+            });
+
+            document.documentElement.classList.remove('pp-ppt-fs-body');
+            document.body.classList.remove('pp-ppt-fs-body');
+            activeFs = null;
+        }
+
+        function exitPptFullscreen() {
+            var nativeEl = getNativeFsEl();
+            if (nativeEl) {
+                var exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+                if (exitFn) {
+                    try {
+                        var p = exitFn.call(document);
+                        if (p && typeof p.catch === 'function') p.catch(function() {});
+                    } catch (e) {}
+                }
+            }
+            cleanupPptFullscreen();
+        }
+
+        function startVisibilityWatch() {
+            if (fsVisibilityTimer) clearInterval(fsVisibilityTimer);
+            fsVisibilityTimer = setInterval(function() {
+                if (!activeFs) {
+                    clearInterval(fsVisibilityTimer);
+                    fsVisibilityTimer = null;
+                    return;
+                }
+                var c = activeFs.container;
+                if (!c || !document.contains(c) || c.classList.contains('hidden') || c.style.display === 'none') {
+                    exitPptFullscreen();
+                }
+            }, 900);
+        }
+
+        function enterPptFullscreen(container, video) {
+            if (activeFs && activeFs.container === container) {
+                exitPptFullscreen();
+                return;
+            }
+            if (activeFs) exitPptFullscreen();
+
+            activeFs = { container: container, video: video, native: false };
+            applyFsAttributes(container, video);
+            startVisibilityWatch();
+
+            if (video && typeof video.play === 'function') {
+                try { video.play().catch(function() {}); } catch (e) {}
+            }
+
+            var reqFn = container.requestFullscreen ||
+                container.webkitRequestFullscreen ||
+                container.mozRequestFullScreen ||
+                container.msRequestFullscreen;
+
+            var activateCssFallback = function() {
+                if (!activeFs) return;
+                activeFs.native = false;
+                syncLandscapeFallback();
+                try { window.scrollTo(0, 1); } catch (e) {}
+            };
+
+            if (reqFn) {
+                var reqPromise = null;
+                try {
+                    reqPromise = reqFn.call(container, { navigationUI: 'hide' });
+                } catch (e1) {
+                    try { reqPromise = reqFn.call(container); } catch (e2) { activateCssFallback(); return; }
+                }
+
+                var onNativeEntered = function() {
+                    if (!activeFs) return;
+                    activeFs.native = true;
+                    lockLandscapeOrientation();
+                    if (rotateCheckTimer) clearTimeout(rotateCheckTimer);
+                    rotateCheckTimer = setTimeout(syncLandscapeFallback, 350);
+                };
+
+                if (reqPromise && typeof reqPromise.then === 'function') {
+                    reqPromise.then(onNativeEntered).catch(activateCssFallback);
+                } else {
+                    onNativeEntered();
+                }
+            } else {
+                activateCssFallback();
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+            if (!isFullscreenTrigger(btn)) return;
+            var target = findPptTarget(btn);
+            if (!target) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            enterPptFullscreen(target.container, target.video);
+        }, true);
+
+        function handleNativeFsChange() {
+            var fsEl = getNativeFsEl();
+            if (!fsEl) {
+                if (activeFs && activeFs.native) cleanupPptFullscreen();
+                return;
+            }
+            if (activeFs && activeFs.container === fsEl) {
+                activeFs.native = true;
+                lockLandscapeOrientation();
+                if (rotateCheckTimer) clearTimeout(rotateCheckTimer);
+                rotateCheckTimer = setTimeout(syncLandscapeFallback, 350);
+                return;
+            }
+            // Catch fullscreen triggered directly on a PPT element by any other path
+            var vid = fsEl.tagName === 'VIDEO'
+                ? (!isInsidePip(fsEl) ? fsEl : null)
+                : pickBestPptVideo(fsEl.querySelectorAll('video'));
+            if (vid) {
+                activeFs = { container: fsEl, video: vid, native: true };
+                applyFsAttributes(fsEl, vid);
+                startVisibilityWatch();
+                lockLandscapeOrientation();
+                if (rotateCheckTimer) clearTimeout(rotateCheckTimer);
+                rotateCheckTimer = setTimeout(syncLandscapeFallback, 350);
+            }
+        }
+
+        document.addEventListener('fullscreenchange', handleNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', handleNativeFsChange);
+        document.addEventListener('mozfullscreenchange', handleNativeFsChange);
+
+        window.addEventListener('resize', function() {
+            if (activeFs) syncLandscapeFallback();
+        });
+        window.addEventListener('orientationchange', function() {
+            if (activeFs) setTimeout(syncLandscapeFallback, 150);
+        });
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && activeFs && !getNativeFsEl()) {
+                exitPptFullscreen();
+            }
+        });
+    })();
 </script>` : ''}\n</body>`);
 
         const cleanReqPath = req.path.replace(/\/+$/, '').toLowerCase();
