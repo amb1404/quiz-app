@@ -567,7 +567,52 @@ function syncAuthCookieIfNeeded(req, res, token) {
     }
 }
 
-// Implementation 3A: Pre-submit security guard verifies identity without burning the global SSO token
+// Strict Same-Origin CSRF Guard for all state-changing API routes (exempts server-to-server Razorpay webhook)
+const ALLOWED_CSRF_HOSTS = new Set(['pioneersprep.in', 'www.pioneersprep.in']);
+
+app.use((req, res, next) => {
+    if (!req.path.startsWith('/api/')) return next();
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+    if (req.path === '/api/razorpay-webhook') return next();
+
+    const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+    if (fetchSite === 'cross-site') {
+        return res.status(403).json({ success: false, error: 'Cross-site request blocked.' });
+    }
+
+    const reqHost = String(req.get('host') || '').toLowerCase();
+    const isTrustedSource = (rawUrl) => {
+        try {
+            const h = new URL(rawUrl).host.toLowerCase();
+            return h === reqHost || ALLOWED_CSRF_HOSTS.has(h);
+        } catch {
+            return false;
+        }
+    };
+
+    const origin = req.headers['origin'];
+    if (typeof origin === 'string' && origin.trim() !== '') {
+        if (!isTrustedSource(origin)) {
+            return res.status(403).json({ success: false, error: 'Untrusted request origin.' });
+        }
+        return next();
+    }
+
+    const referer = req.headers['referer'];
+    if (typeof referer === 'string' && referer.trim() !== '') {
+        if (!isTrustedSource(referer)) {
+            return res.status(403).json({ success: false, error: 'Untrusted request referer.' });
+        }
+        return next();
+    }
+
+    if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+        return res.status(403).json({ success: false, error: 'Forbidden request source.' });
+    }
+    next();
+});
+
+// Implementation 3A: Pre-submit security guard requires verified identity before parsing 15 MB payloads
 async function preSubmitSecurityGuard(req, res, next) {
     try {
         const clientIp = getClientIp(req);
@@ -577,19 +622,15 @@ async function preSubmitSecurityGuard(req, res, next) {
         }
 
         const token = extractAuthToken(req);
-        if (token) {
-            const preCheck = await verifyAuthToken(token, null, false);
-            if (!preCheck.valid) {
-                return res.status(401).json({ success: false, error: preCheck.error });
-            }
-            req.preVerifiedAuth = preCheck;
-            return next();
-        }
-
-        const ipVerified = await stateStore.get(`ip:verified:${clientIp}`);
-        if (!ipVerified) {
+        if (!token) {
             return res.status(401).json({ success: false, error: 'Unauthorized submission request.' });
         }
+
+        const preCheck = await verifyAuthToken(token, null, false);
+        if (!preCheck.valid) {
+            return res.status(401).json({ success: false, error: preCheck.error });
+        }
+        req.preVerifiedAuth = preCheck;
         next();
     } catch (err) {
         return res.status(500).json({ success: false, error: 'Security verification failed.' });
@@ -843,60 +884,6 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     });
                 }
 
-                function ensureRazorpaySdkLoaded() {
-                    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
-                    return new Promise(function(resolve) {
-                        var injectFresh = function() {
-                            var s = document.createElement('script');
-                            s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-                            s.setAttribute('nonce', '${nonce}');
-                            s.onload = function() { resolve(typeof window.Razorpay === 'function'); };
-                            s.onerror = function() { resolve(false); };
-                            document.head.appendChild(s);
-                        };
-                        var existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
-                        if (!existing) return injectFresh();
-                        var waited = 0;
-                        var timer = setInterval(function() {
-                            waited += 100;
-                            if (typeof window.Razorpay === 'function') {
-                                clearInterval(timer);
-                                resolve(true);
-                            } else if (waited >= 3000) {
-                                clearInterval(timer);
-                                injectFresh();
-                            }
-                        }, 100);
-                    });
-                }
-
-                function ensureRazorpaySdkLoaded() {
-                    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
-                    return new Promise(function(resolve) {
-                        var injectFresh = function() {
-                            var s = document.createElement('script');
-                            s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-                            s.setAttribute('nonce', '${nonce}');
-                            s.onload = function() { resolve(typeof window.Razorpay === 'function'); };
-                            s.onerror = function() { resolve(false); };
-                            document.head.appendChild(s);
-                        };
-                        var existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
-                        if (!existing) return injectFresh();
-                        var waited = 0;
-                        var timer = setInterval(function() {
-                            waited += 100;
-                            if (typeof window.Razorpay === 'function') {
-                                clearInterval(timer);
-                                resolve(true);
-                            } else if (waited >= 3000) {
-                                clearInterval(timer);
-                                injectFresh();
-                            }
-                        }, 100);
-                    });
-                }
-
                 // Clean Fetch Intercept (Preserves headers & auth without forcing unwanted screen replays)
                 var originalFetch = window.fetch;
                 if (originalFetch) {
@@ -918,34 +905,6 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             }
                         } catch (e) {}
                         var p = originalFetch.call(this, input, init);
-
-                        if (url.indexOf('/api/create-order') !== -1) {
-                            return Promise.all([p, ensureRazorpaySdkLoaded()]).then(function(results) {
-                                var response = results[0];
-                                var sdkReady = results[1];
-                                if (!sdkReady) {
-                                    return new Response(JSON.stringify({
-                                        success: false,
-                                        error: 'Payment gateway script was blocked or failed to load. Please disable ad-blocker / tracking prevention or try Chrome.'
-                                    }), { status: 503, headers: { 'Content-Type': 'application/json' } });
-                                }
-                                return response;
-                            });
-                        }
-
-                        if (url.indexOf('/api/create-order') !== -1) {
-                            return Promise.all([p, ensureRazorpaySdkLoaded()]).then(function(results) {
-                                var response = results[0];
-                                var sdkReady = results[1];
-                                if (!sdkReady) {
-                                    return new Response(JSON.stringify({
-                                        success: false,
-                                        error: 'Payment gateway script was blocked or failed to load. Please disable ad-blocker / tracking prevention or try Chrome.'
-                                    }), { status: 503, headers: { 'Content-Type': 'application/json' } });
-                                }
-                                return response;
-                            });
-                        }
 
                         if (url.indexOf('/api/create-order') !== -1) {
                             return Promise.all([p, ensureRazorpaySdkLoaded()]).then(function(results) {
@@ -4558,17 +4517,44 @@ app.post('/api/razorpay-webhook', async (req, res) => {
             return res.status(400).json({ error: 'Invalid webhook signature' });
         }
 
-        const event = req.body.event;
-        if (event === 'payment.captured' || event === 'payment.authorized') {
-            const payment = req.body.payload.payment.entity;
-            const email = payment.email;
-            const itemId = payment.notes?.itemId;
-            
-            if (email && itemId) {
-                const tenYearsSec = 60 * 60 * 24 * 365 * 10;
-                await stateStore.set(`user:purchases:${email.toLowerCase()}:${itemId}`, '1', tenYearsSec);
-                await stateStore.sadd(`user:purchases:${email.toLowerCase()}`, itemId);
-                console.log(`[Webhook] Recovered/Logged purchase for ${email} -> ${itemId}`);
+        const event = req.body?.event;
+        if (event === 'payment.captured') {
+            const payment = req.body?.payload?.payment?.entity;
+            const cleanEmail = String(payment?.notes?.email || payment?.email || '').trim().toLowerCase();
+            const rawItemId = String(payment?.notes?.itemId || '').trim();
+            const cleanId = rawItemId ? path.basename(rawItemId).trim() : '';
+
+            if (cleanEmail && cleanId) {
+                let canonicalItemId = null;
+                let expectedPrice = 49;
+
+                if (cleanId.toUpperCase().endsWith('.PDF')) {
+                    const pdfPath = resolveSafeNotePath(cleanId) || resolveSafeDescriptivePath(cleanId);
+                    if (pdfPath) {
+                        canonicalItemId = path.basename(pdfPath);
+                        expectedPrice = parsePdfMetadata(canonicalItemId).price || 49;
+                    }
+                } else {
+                    const quizPath = resolveSafeQuizPath(cleanId);
+                    if (quizPath) {
+                        canonicalItemId = cleanId;
+                        const content = getCachedQuizContent(quizPath);
+                        expectedPrice = Number(content.price) > 0 ? Number(content.price) : 49;
+                    }
+                }
+
+                const paidAmount = Number(payment?.amount) || 0;
+                if (canonicalItemId && paidAmount >= Math.round(expectedPrice * 100)) {
+                    const tenYearsSec = 60 * 60 * 24 * 365 * 10;
+                    const orderId = String(payment?.order_id || '').trim();
+                    if (orderId) {
+                        await stateStore.setNx(`rzp:used:${orderId}`, `${cleanEmail}::${canonicalItemId}`, tenYearsSec);
+                        await stateStore.del(`rzp:order:${orderId}`);
+                    }
+                    await stateStore.set(`user:purchases:${cleanEmail}:${canonicalItemId}`, '1', tenYearsSec);
+                    await stateStore.sadd(`user:purchases:${cleanEmail}`, canonicalItemId);
+                    console.log(`[Webhook] Verified & unlocked purchase for ${maskEmail(cleanEmail)} -> ${canonicalItemId}`);
+                }
             }
         }
         res.json({ status: 'ok' });
@@ -5136,6 +5122,17 @@ app.post('/api/pause-quiz', (req, res, next) => {
             return res.status(400).json({ success: false, error: 'Active session does not match this quiz.' });
         }
 
+        const savedDevice = await stateStore.get(`exam:device:${authCheck.signature}`);
+        if (savedDevice && savedDevice !== getCoarseDeviceSignature(req)) {
+            return res.status(403).json({ success: false, error: 'Security Violation: Concurrent access from a different device detected.' });
+        }
+
+        const alreadySubmitted = await getPermanentStudentAttempt(authCheck.email, cleanId);
+        if (alreadySubmitted) {
+            await stateStore.del(sessionKey);
+            return res.status(403).json({ success: false, error: 'This quiz has already been submitted.' });
+        }
+
         const remainingSeconds = getSessionRemainingSeconds(session);
         if (remainingSeconds <= 1) {
             return res.status(400).json({ success: false, error: 'Time is almost up; please submit the test.' });
@@ -5614,12 +5611,34 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
         return res.status(400).json({ success: false, error: 'Invalid quiz ID.' });
     }
 
+    // Fail-closed access & availability check on submission
+    const preContent = getCachedQuizContent(filePath);
+    const isQuizAvailable = preContent.isAvailable !== false && !cleanQuizId.toUpperCase().startsWith('SOON_');
+    if (!isQuizAvailable) {
+        return res.status(403).json({ success: false, error: 'This test is not yet available.' });
+    }
+    const isUltraQuiz = preContent.isUltra === true || cleanQuizId.toUpperCase().startsWith('ULTRA_');
+    const isPremiumQuiz = isUltraQuiz || preContent.isPremium === true || cleanQuizId.toUpperCase().startsWith('PRO_');
+    if (isPremiumQuiz) {
+        const hasAccess = await checkContentAccess(email, cleanQuizId, isPremiumQuiz, isUltraQuiz);
+        if (!hasAccess) {
+            return res.status(403).json({ success: false, error: 'Unauthorized quiz submission.' });
+        }
+    }
+
+    // Enforce device-class session lock on submission
+    const savedDevice = await stateStore.get(`exam:device:${authCheck.signature}`);
+    if (savedDevice && savedDevice !== getCoarseDeviceSignature(req)) {
+        return res.status(403).json({ success: false, error: 'Security Violation: Submission from a different device rejected.' });
+    }
+
     const sessionKey = `exam:session:${authCheck.signature}`;
     const rawLockedSession = await stateStore.get(sessionKey);
     const lockedSession = rawLockedSession ? (typeof rawLockedSession === 'string' ? JSON.parse(rawLockedSession) : rawLockedSession) : null;
 
+    const officialDuration = getOfficialQuizDuration(cleanQuizId, null);
     const effectiveStartTime = (lockedSession && lockedSession.quizId === cleanQuizId) ? lockedSession.startTime : Number(serverStartTime);
-    const effectiveDuration = (lockedSession && lockedSession.quizId === cleanQuizId) ? lockedSession.duration : Number(quizDuration);
+    const effectiveDuration = (lockedSession && lockedSession.quizId === cleanQuizId) ? lockedSession.duration : officialDuration;
 
     if (!effectiveStartTime || !timerSignature || !effectiveDuration) {
         return res.status(400).json({ success: false, error: 'Missing quiz timer credentials.' });
@@ -5643,16 +5662,31 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
         return res.status(400).json({ success: false, error: 'Quiz time limit exceeded.' });
     }
 
+    // Atomic per-student per-quiz lock (blocks 2-tab double-attempt & race exploits)
+    const studentQuizLockKey = `sub:student:${email}:${cleanQuizId}`;
+    const acquiredStudentLock = await stateStore.setNx(studentQuizLockKey, '1', 60);
+    if (!acquiredStudentLock) {
+        return res.status(429).json({ success: false, error: 'Submission is already being processed.' });
+    }
+
+    const existingAttempt = await getPermanentStudentAttempt(email, cleanQuizId);
+    if (existingAttempt) {
+        await stateStore.del(studentQuizLockKey);
+        return res.status(403).json({ success: false, error: 'You have already submitted this test.' });
+    }
+
     // Per-exam submission lock & replay guard
     const lockKey = `sub:lock:${expectedTimerSig}`;
     const acquired = await stateStore.setNx(lockKey, '1', 60);
     if (!acquired) {
+        await stateStore.del(studentQuizLockKey);
         return res.status(429).json({ success: false, error: 'Submission is already being processed.' });
     }
 
     const markedUnused = await stateStore.setNx(`exam:used:${expectedTimerSig}`, '1', TOKEN_MAX_AGE_SEC);
     if (!markedUnused) {
         await stateStore.del(lockKey);
+        await stateStore.del(studentQuizLockKey);
         return res.status(403).json({ success: false, error: 'This quiz attempt has already been submitted.' });
     }
     await stateStore.del(sessionKey);
@@ -5858,6 +5892,7 @@ app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
         res.status(500).json({ success: false, error: 'Grading failed.' });
     } finally {
         await stateStore.del(lockKey);
+        await stateStore.del(studentQuizLockKey);
     }
 });
 
@@ -8859,21 +8894,31 @@ async function handleStudentDeparture(cleanId, studentName, socketId, isExplicit
 }
 
 io.on("connection", (socket) => {
-    socket.on("join-room", async ({ quizId, token, hidden }) => {
-        const cleanId = path.basename(String(quizId || '')).trim();
+    socket.on("join-room", async ({ quizId, token, hidden } = {}) => {
+        const cleanId = validateRoomId(quizId);
         if (!cleanId) return;
 
         const liveAuth = verifyLiveRoomToken(token);
+        if (liveAuth && liveAuth.quizId !== cleanId) return;
+
         const ssoAuth = !liveAuth ? await verifyAuthToken(token, null, false) : null;
         if (!liveAuth && (!ssoAuth || !ssoAuth.valid)) return;
+
+        const rawRoomState = await stateStore.get(`live:state:${cleanId}`);
+        const roomState = rawRoomState ? (typeof rawRoomState === 'string' ? JSON.parse(rawRoomState) : rawRoomState) : null;
+        if (!roomState || roomState.status !== 'active') return;
 
         const studentName = liveAuth
             ? liveAuth.studentName
             : formatLiveStudentIdentity(ssoAuth.firstName, ssoAuth.lastName, ssoAuth.email);
 
-        // Reject stale socket reconnects from a previous device/browser session
+        // Reject kicked students and stale socket reconnects from a previous device/browser session
         const rawBoardCheck = await stateStore.get(`live:board:${cleanId}`);
         const boardCheck = rawBoardCheck ? (typeof rawBoardCheck === 'string' ? JSON.parse(rawBoardCheck) : rawBoardCheck) : {};
+        if (boardCheck[studentName]?.kicked) {
+            socket.emit('student-moderated', { studentName, action: 'kick' });
+            return;
+        }
         if (liveAuth && boardCheck[studentName]?.activeSessionId && boardCheck[studentName].activeSessionId !== liveAuth.sessionId) {
             socket.emit('session-replaced', {
                 reason: 'You joined this room from another device or browser tab. Your previous session has been disconnected.'

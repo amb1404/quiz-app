@@ -1173,8 +1173,7 @@ async function initiateRazorpayPayment(itemId, amount, email, firstName, lastNam
                     body: JSON.stringify({
                         razorpay_order_id: response.razorpay_order_id,
                         razorpay_payment_id: response.razorpay_payment_id,
-                        razorpay_signature: response.razorpay_signature,
-                        itemId: itemId
+                        razorpay_signature: response.razorpay_signature
                     })
                 });
                 const verifyData = await verifyRes.json();
@@ -2061,7 +2060,10 @@ function startTimer() {
     }, 1000);
 }
 
+let isSubmittingQuiz = false;
+
 async function submitQuiz(isAuto = false) {
+    if (isSubmittingQuiz) return;
     const answeredCount = Object.keys(userAnswers).length;
     const total = currentQuestionsCount;
     if (!isAuto && answeredCount < total) {
@@ -2069,6 +2071,7 @@ async function submitQuiz(isAuto = false) {
         return;
     }
 
+    isSubmittingQuiz = true;
     clearInterval(timerInterval);
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) { submitBtn.innerText = 'Submitting...'; submitBtn.disabled = true; }
@@ -2131,6 +2134,7 @@ async function submitQuiz(isAuto = false) {
     } catch {
         alert('Network error while submitting quiz.');
     } finally {
+        isSubmittingQuiz = false;
         if (submitBtn) { submitBtn.innerText = 'Submit Quiz'; submitBtn.disabled = false; }
     }
 }
