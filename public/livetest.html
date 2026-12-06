@@ -644,18 +644,15 @@
         try {
             let myName = (typeof window.getMyStudentName === 'function' && window.getMyStudentName()) || "";
             if (!myName) {
-                const tokenObj = localStorage.getItem('pp_id_token') || "";
-                myName = "Student";
-                if (tokenObj) {
-                    const parts = tokenObj.split('|||')[0].split('|');
-                    if (parts.length > 2) myName = decodeURIComponent(parts[1] + ' ' + parts[2]);
-                }
+                const u = window.__PP_USER || {};
+                myName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || "Student";
             }
 
             const authHeader = (typeof liveToken !== 'undefined' && liveToken)
                 ? { 'Authorization': `Bearer ${liveToken}` }
                 : {};
             const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=${encodeURIComponent(myName)}`, {
+                credentials: 'same-origin',
                 headers: authHeader
             });
             if (!res.ok) return;

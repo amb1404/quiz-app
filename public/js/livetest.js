@@ -28,7 +28,11 @@ async function loadAvailableRooms() {
     if (!listBox) return;
 
     try {
-        const res = await fetch('/api/live/rooms');
+        const res = await fetch('/api/live/rooms', { credentials: 'same-origin' });
+        if (res.status === 401) {
+            handleExpiredSession();
+            return;
+        }
         const data = await res.json();
 
         if (data.success && Array.isArray(data.rooms) && data.rooms.length > 0) {
@@ -82,6 +86,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
         fetch('/api/live/student/rejoin', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Authorization': `Bearer ${liveToken}` }
         })
         .then(async (r) => {
@@ -114,17 +119,18 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function handleExpiredSession() {
-    localStorage.clear();
+    window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
+    ['pp_id_token', 'pp_auth_provider', 'pp_fname', 'pp_lname', 'pp_email'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('pioneers_prep_state');
-    sessionStorage.setItem('force_login_open', 'true');
+    sessionStorage.removeItem('live_student_session');
+    sessionStorage.setItem('pp_open_google_auth', 'true');
     alert('Session expired. Please sign in again.');
     window.location.replace('/');
 }
 
 async function joinLiveRoom(selectedRoomId, btnEl) {
-    const token = localStorage.getItem('pp_id_token');
-    if (!token) {
-        sessionStorage.setItem('force_login_open', 'true');
+    if (!window.__PP_USER || !window.__PP_USER.authenticated) {
+        sessionStorage.setItem('pp_open_google_auth', 'true');
         alert('Please sign in on the homepage first.');
         window.location.replace('/');
         return;
@@ -141,10 +147,8 @@ async function joinLiveRoom(selectedRoomId, btnEl) {
     try {
         const res = await fetch('/api/live/student/verify', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ quizId: currentQuizId })
         });
 
@@ -462,6 +466,7 @@ if (typeof io !== 'undefined') {
         try {
             fetch('/api/live/student/leave', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${liveToken}`
@@ -524,6 +529,7 @@ if (typeof io !== 'undefined') {
             try {
                 fetch('/api/live/student/leave', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${liveToken}`
@@ -540,6 +546,7 @@ if (typeof io !== 'undefined') {
         try {
             fetch('/api/live/student/leave', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${liveToken}`
@@ -562,6 +569,7 @@ if (typeof io !== 'undefined') {
         }
         fetch('/api/live/student/rejoin', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Authorization': `Bearer ${liveToken}` },
             keepalive: true
         }).catch(() => {});
@@ -625,6 +633,7 @@ if (typeof io !== 'undefined') {
 
             // Fetch full breakdown scorecard from server before clearing session UI
             fetch(`/api/live/student/scorecard?quizId=${encodeURIComponent(currentQuizId)}&screen=${activeStudentScreen}`, {
+                credentials: 'same-origin',
                 headers: { 'Authorization': `Bearer ${liveToken}` }
             })
             .then(res => res.json())
@@ -672,6 +681,7 @@ function startHeartbeat() {
             }
             fetch('/api/live/student/rejoin', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Authorization': `Bearer ${liveToken}` },
                 keepalive: true
             }).then((r) => {
@@ -1094,6 +1104,7 @@ async function renderLivePdf(data) {
     try {
         const targetScreen = data && data.screen === 2 ? 2 : 1;
         const res = await fetch(`/api/live/pdf?quizId=${encodeURIComponent(currentQuizId)}&screen=${targetScreen}&v=${encodeURIComponent(data.pdfVersion || Date.now())}`, {
+            credentials: 'same-origin',
             headers: { 'Authorization': `Bearer ${liveToken}` }
         });
         if (!res.ok) {
@@ -1216,6 +1227,7 @@ function renderQuestion(data) {
 
             fetch('/api/live/student/submit', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${liveToken}` },
                 body: JSON.stringify({ index: targetIndex, answer: idx, screen: targetScreen })
             }).then(r => {
@@ -1303,12 +1315,12 @@ function renderLiveMockResults(scorecard, breakdown) {
     `;
 
     breakdown.forEach(item => {
-    let statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : '#eab308');
-    let statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : '#fef9c3');
-    let selColor = item.status === 'Correct' ? '#15803d' : (item.status === 'Incorrect' ? '#991b1b' : '#64748b');
-    const expText = (item.explanation || item.exp || item.solution || '').trim();
+        let statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : '#eab308');
+        let statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : '#fef9c3');
+        let selColor = item.status === 'Correct' ? '#15803d' : (item.status === 'Incorrect' ? '#991b1b' : '#64748b');
+        const expText = (item.explanation || item.exp || item.solution || '').trim();
 
-    html += `
+        html += `
                 <tr style="border-bottom: 1px solid #e2e8f0;">
                     <td style="padding: 16px; vertical-align: top; font-weight: bold; color: #475569;">${item.qNum}</td>
                     <td style="padding: 16px; vertical-align: top;">

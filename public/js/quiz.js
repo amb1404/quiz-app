@@ -38,10 +38,24 @@ function escapeClientHtml(str) {
     return div.innerHTML;
 }
 
+function isStudentSignedIn() {
+    return Boolean(window.__PP_USER && window.__PP_USER.authenticated);
+}
+
+function getStudentProfile() {
+    const u = window.__PP_USER || {};
+    return {
+        firstName: u.firstName || localStorage.getItem('pp_fname') || 'STUDENT',
+        lastName: u.lastName || localStorage.getItem('pp_lname') || '',
+        email: u.email || localStorage.getItem('pp_email') || ''
+    };
+}
+
 function handleExpiredSession() {
-    localStorage.clear();
+    window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
+    ['pp_id_token', 'pp_auth_provider', 'pp_fname', 'pp_lname', 'pp_email'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('pioneers_prep_state');
-    sessionStorage.setItem('force_login_open', 'true');
+    sessionStorage.setItem('pp_open_google_auth', 'true');
     alert('Session expired or account deregistered. Please sign in again.');
     window.location.replace('/');
 }
@@ -447,8 +461,7 @@ window.__ppHandleUrlNavigation = async function() {
 };
 
 window.addEventListener('DOMContentLoaded', async () => {
-    const token = localStorage.getItem('pp_id_token');
-    if (!token) {
+    if (!isStudentSignedIn()) {
         handleExpiredSession();
         return;
     }
@@ -458,8 +471,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (normalizedRoute === '/test-portal.html') {
         try {
             const res = await fetch('/api/quizzes', {
-                credentials: 'same-origin',
-                headers: { 'Authorization': `Bearer ${token}` }
+                credentials: 'same-origin'
             });
             if (res.status === 401) {
                 handleExpiredSession();
@@ -690,12 +702,10 @@ async function restoreSessionState(state) {
         // 4. ACTIVE QUIZ OR SCORECARD DEEP-URL RESTORATION (Enforces Auth, Purchase & Availability)
         if (targetScreen === 'quiz-screen' && currentQuizId) {
             if (serverStartTime && timerSignature && quizDuration) {
-                const token = localStorage.getItem('pp_id_token');
                 const qRes = await fetch('/api/quiz/' + encodeURIComponent(currentQuizId), {
                     credentials: 'same-origin',
                     headers: {
-                        'X-Requested-With': 'PioneersPrepApp',
-                        'Authorization': `Bearer ${token}`
+                        'X-Requested-With': 'PioneersPrepApp'
                     }
                 });
                 if (qRes.status === 401) {
@@ -733,12 +743,10 @@ async function restoreSessionState(state) {
         }
 
         if (targetScreen === 'result-screen' && currentQuizId) {
-            const token = localStorage.getItem('pp_id_token');
             const qRes = await fetch('/api/quiz/' + encodeURIComponent(currentQuizId), {
                 credentials: 'same-origin',
                 headers: {
-                    'X-Requested-With': 'PioneersPrepApp',
-                    'Authorization': `Bearer ${token}`
+                    'X-Requested-With': 'PioneersPrepApp'
                 }
             });
             if (qRes.status === 401) {
@@ -884,11 +892,9 @@ function selectDescriptiveClass(cName) {
 async function populateDescriptiveList(cName, subject) {
     const container = document.getElementById('descriptive-list-container');
     if (!container) return;
-    const token = localStorage.getItem('pp_id_token');
     try {
         const res = await fetch('/api/descriptive-questions', {
-            credentials: 'same-origin',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'same-origin'
         });
         if (res.status === 401) {
             handleExpiredSession();
@@ -941,11 +947,9 @@ function selectNotesClass(cName) {
 async function populateNotesList(cName, subject) {
     const container = document.getElementById('notes-list-container');
     if (!container) return;
-    const token = localStorage.getItem('pp_id_token');
     try {
         const res = await fetch('/api/notes', {
-            credentials: 'same-origin',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'same-origin'
         });
         if (res.status === 401) {
             handleExpiredSession();
@@ -1095,9 +1099,8 @@ function buildDynamicChaptersDOM(cName) {
 // GLOBAL SSO BYPASS & CONTENT ENTRY
 // ----------------------------------------------------------------------------
 function prepareQuiz(quiz) {
-    const token = localStorage.getItem('pp_id_token');
-    if (!token) {
-        sessionStorage.setItem('force_login_open', 'true');
+    if (!isStudentSignedIn()) {
+        sessionStorage.setItem('pp_open_google_auth', 'true');
         alert('Please sign in on the homepage first.');
         window.location.replace('/');
         return;
@@ -1114,9 +1117,8 @@ function prepareQuiz(quiz) {
 }
 
 function preparePremiumPdf(item, type) {
-    const token = localStorage.getItem('pp_id_token');
-    if (!token) {
-        sessionStorage.setItem('force_login_open', 'true');
+    if (!isStudentSignedIn()) {
+        sessionStorage.setItem('pp_open_google_auth', 'true');
         alert('Please sign in on the homepage first.');
         window.location.replace('/');
         return;
@@ -1134,14 +1136,10 @@ function preparePremiumPdf(item, type) {
 // ----------------------------------------------------------------------------
 async function initiateRazorpayPayment(itemId, amount, email, firstName, lastName, onSuccessCallback) {
     try {
-        const token = localStorage.getItem('pp_id_token');
         const orderRes = await fetch('/api/create-order', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}` 
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ itemId })
         });
         if (orderRes.status === 401) {
@@ -1166,10 +1164,7 @@ async function initiateRazorpayPayment(itemId, amount, email, firstName, lastNam
                 const verifyRes = await fetch('/api/verify-payment', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         razorpay_order_id: response.razorpay_order_id,
                         razorpay_payment_id: response.razorpay_payment_id,
@@ -1201,19 +1196,13 @@ async function initiateRazorpayPayment(itemId, amount, email, firstName, lastNam
 // PRIMARY ACCESS FLOW (PAYWALL -> CONTENT)
 // ----------------------------------------------------------------------------
 async function attemptQuizStart() {
-    const token = localStorage.getItem('pp_id_token');
-    const first = localStorage.getItem('pp_fname');
-    const last = localStorage.getItem('pp_lname');
-    const email = localStorage.getItem('pp_email');
+    const { firstName: first, lastName: last, email } = getStudentProfile();
 
     try {
         const startRes = await fetch('/api/start-quiz', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}` 
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ quizId: currentQuizId, duration: timeRemaining })
         });
         const startData = await startRes.json();
@@ -1252,10 +1241,7 @@ async function attemptQuizStart() {
 
         const qRes = await fetch('/api/quiz/' + encodeURIComponent(currentQuizId), {
             credentials: 'same-origin',
-            headers: { 
-                'X-Requested-With': 'PioneersPrepApp',
-                'Authorization': `Bearer ${token}` 
-            }
+            headers: { 'X-Requested-With': 'PioneersPrepApp' }
         });
         if (qRes.status === 401) {
             handleExpiredSession();
@@ -1373,15 +1359,11 @@ async function pauseQuiz() {
     }
     clearInterval(timerInterval);
 
-    const token = localStorage.getItem('pp_id_token');
     try {
         const res = await fetch('/api/pause-quiz', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 quizId: currentQuizId,
                 currentQuestionIndex,
@@ -1417,20 +1399,12 @@ async function pauseQuiz() {
     }
 }
 async function attemptPdfDownload() {
-    const token = localStorage.getItem('pp_id_token');
-    const first = localStorage.getItem('pp_fname');
-    const last = localStorage.getItem('pp_lname');
-    const email = localStorage.getItem('pp_email');
+    const { firstName: first, lastName: last, email } = getStudentProfile();
 
     const endpoint = activePremiumType === 'notes' ? '/api/download-note/' : '/api/download-descriptive/';
     const url = endpoint + encodeURIComponent(activePremiumPdf.fileName);
 
-    const res = await fetch(url, { 
-        credentials: 'same-origin',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    });
+    const res = await fetch(url, { credentials: 'same-origin' });
 
     if (res.status === 401) {
         handleExpiredSession();
@@ -1469,7 +1443,6 @@ async function renderQuestion() {
     document.getElementById('quiz-screen-heading').innerText = activeQuizTitle;
     const container = document.getElementById('options-container');
     const questionBox = document.getElementById('question-box');
-    const token = localStorage.getItem('pp_id_token');
 
     if (!questionCache[currentQuestionIndex]) {
         questionBox.innerText = `Loading Question ${currentQuestionIndex + 1}...`;
@@ -1477,10 +1450,7 @@ async function renderQuestion() {
         try {
             const res = await fetch(`/api/quiz/${encodeURIComponent(currentQuizId)}/question/${currentQuestionIndex}`, {
                 credentials: 'same-origin',
-                headers: { 
-                    'X-Requested-With': 'PioneersPrepApp',
-                    'Authorization': `Bearer ${token}` 
-                }
+                headers: { 'X-Requested-With': 'PioneersPrepApp' }
             });
             if (res.status === 401) {
                 handleExpiredSession();
@@ -2076,19 +2046,13 @@ async function submitQuiz(isAuto = false) {
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) { submitBtn.innerText = 'Submitting...'; submitBtn.disabled = true; }
 
-    const token = localStorage.getItem('pp_id_token');
-    const first = localStorage.getItem('pp_fname') || 'STUDENT';
-    const last = localStorage.getItem('pp_lname') || '';
-    const email = localStorage.getItem('pp_email') || '';
+    const { firstName: first, lastName: last, email } = getStudentProfile();
 
     try {
         const res = await fetch('/api/submit', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}` 
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 firstName: first, lastName: last, email,
                 className: selectedClassName, chapterTitle: activeQuizTitle, quizId: currentQuizId,

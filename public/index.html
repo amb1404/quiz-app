@@ -873,10 +873,10 @@
                 applyTrackFilter(savedTrack);
             }
 
-            /* --- 2. Global 2-Step Sign-In Modal --- */
-            const token = localStorage.getItem('pp_id_token');
-            const fName = localStorage.getItem('pp_fname');
-            const lName = localStorage.getItem('pp_lname');
+            /* --- 2. Cookie-Backed Navbar Profile State --- */
+            const sessionUser = window.__PP_USER || {};
+            const fName = sessionUser.firstName || '';
+            const lName = sessionUser.lastName || '';
 
             const loginModal = document.getElementById('global-login-modal');
             const signinBtn = document.getElementById('nav-signin-btn');
@@ -889,14 +889,10 @@
             const otpInput = document.getElementById('global-otp');
             const nameFieldsBox = document.getElementById('new-user-name-fields');
 
-            if (token && fName && lName) {
+            if (sessionUser.authenticated && fName) {
                 showProfileBadge(fName, lName);
-            } else {
-                if (signinBtn) signinBtn.style.display = 'block';
-                if (sessionStorage.getItem('force_login_open') === 'true') {
-                    sessionStorage.removeItem('force_login_open');
-                    loginModal.style.display = 'flex';
-                }
+            } else if (signinBtn) {
+                signinBtn.style.display = 'block';
             }
 
             if (emailInput) {
@@ -918,12 +914,12 @@
             if (signinBtn) {
                 signinBtn.addEventListener('click', () => {
                     resetLoginStep();
-                    loginModal.style.display = 'flex';
+                    if (loginModal) loginModal.style.display = 'flex';
                 });
             }
             if (closeBtn) {
                 closeBtn.addEventListener('click', () => {
-                    loginModal.style.display = 'none';
+                    if (loginModal) loginModal.style.display = 'none';
                 });
             }
             document.addEventListener('keydown', (event) => {
@@ -938,10 +934,12 @@
                     try {
                         await fetch('/api/logout', {
                             method: 'POST',
-                            headers: { 'Authorization': `Bearer ${localStorage.getItem('pp_id_token') || ''}` }
+                            credentials: 'same-origin'
                         });
                     } catch (e) {}
-                    ['pp_id_token', 'pp_fname', 'pp_lname', 'pp_email'].forEach((key) => localStorage.removeItem(key));
+                    window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
+                    ['pp_id_token', 'pp_auth_provider', 'pp_fname', 'pp_lname', 'pp_email'].forEach((key) => localStorage.removeItem(key));
+                    sessionStorage.clear();
                     window.location.reload();
                 });
             }
@@ -965,6 +963,7 @@
                     try {
                         const res = await fetch('/api/send-otp', {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ email, firstName: fname, lastName: lname })
                         });
@@ -996,7 +995,7 @@
                 });
             }
 
-            // Step 2: Verify OTP & Establish SSO Token
+            // Step 2: Verify OTP & Establish HttpOnly Cookie Session
             if (verifyOtpBtn) {
                 verifyOtpBtn.addEventListener('click', async () => {
                     const email = document.getElementById('global-email').value.trim();
@@ -1010,19 +1009,27 @@
                     try {
                         const res = await fetch('/api/verify-otp', {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ email, otp })
                         });
                         const data = await res.json();
 
                         if (data.success) {
-                            localStorage.setItem('pp_id_token', data.token);
-                            localStorage.setItem('pp_fname', data.firstName);
-                            localStorage.setItem('pp_lname', data.lastName);
-                            localStorage.setItem('pp_email', data.email);
+                            window.__PP_USER = {
+                                authenticated: true,
+                                firstName: data.firstName || '',
+                                lastName: data.lastName || '',
+                                email: data.email || ''
+                            };
+                            localStorage.removeItem('pp_id_token');
+                            localStorage.removeItem('pp_auth_provider');
+                            localStorage.setItem('pp_fname', data.firstName || '');
+                            localStorage.setItem('pp_lname', data.lastName || '');
+                            localStorage.setItem('pp_email', data.email || '');
 
-                            loginModal.style.display = 'none';
-                            showProfileBadge(data.firstName, data.lastName);
+                            if (loginModal) loginModal.style.display = 'none';
+                            showProfileBadge(data.firstName || '', data.lastName || '');
                         } else {
                             alert(data.error || 'Invalid OTP.');
                         }
@@ -1037,12 +1044,18 @@
         });
 
         function resetLoginStep() {
-            document.getElementById('login-step-2').style.display = 'none';
-            document.getElementById('login-step-1').style.display = 'block';
-            document.getElementById('new-user-name-fields').style.display = 'none';
-            document.getElementById('global-otp').value = '';
-            document.getElementById('global-fname').value = '';
-            document.getElementById('global-lname').value = '';
+            const s2 = document.getElementById('login-step-2');
+            const s1 = document.getElementById('login-step-1');
+            const nf = document.getElementById('new-user-name-fields');
+            if (s2) s2.style.display = 'none';
+            if (s1) s1.style.display = 'block';
+            if (nf) nf.style.display = 'none';
+            const otpEl = document.getElementById('global-otp');
+            const fnEl = document.getElementById('global-fname');
+            const lnEl = document.getElementById('global-lname');
+            if (otpEl) otpEl.value = '';
+            if (fnEl) fnEl.value = '';
+            if (lnEl) lnEl.value = '';
         }
 
         function showProfileBadge(fName, lName) {
@@ -1053,8 +1066,8 @@
 
             if (signinBtn) signinBtn.style.display = 'none';
             if (profileBadge) profileBadge.style.display = 'flex';
-            if (avatar) avatar.innerText = (fName.charAt(0) + lName.charAt(0)).toUpperCase();
-            if (nameDisplay) nameDisplay.innerText = `${fName.toUpperCase()} ${lName.toUpperCase()}`;
+            if (avatar) avatar.innerText = ((fName || 'S').charAt(0) + (lName || '').charAt(0)).toUpperCase();
+            if (nameDisplay) nameDisplay.innerText = `${(fName || '').toUpperCase()} ${(lName || '').toUpperCase()}`.trim();
         }
     </script>
 </body>

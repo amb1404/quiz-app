@@ -1,4 +1,3 @@
-let adminKey = "";
 let quizId = ""; // Holds the active Room Name
 let activeQuizFile = "";
 let currentIndex = 0;
@@ -12,17 +11,13 @@ async function populateAdminQuizDropdown(selectedFile = "", selectedFile2 = "") 
     const selectEl = document.getElementById('admin-quiz-select');
     const selectEl2 = document.getElementById('admin-quiz-select-2');
     if (!selectEl && !selectEl2) return;
-
-    const { adminKey: activeKey } = getActiveAdminCreds();
-    if (!activeKey) return;
+    if (!window.isAdminAuthenticated) return;
 
     const target1 = selectedFile || activeQuizFile || (selectEl ? selectEl.value : "");
     const target2 = selectedFile2 || activeQuizFile2 || (selectEl2 ? selectEl2.value : "");
 
     try {
-        const res = await fetch('/api/live/list', {
-            headers: { 'X-Admin-Key': activeKey }
-        });
+        const res = await fetch('/api/live/list', { credentials: 'same-origin' });
         if (!res.ok) return;
         const data = await res.json();
         const tests = (data.success && Array.isArray(data.tests)) ? data.tests : [];
@@ -51,7 +46,7 @@ async function populateAdminQuizDropdown(selectedFile = "", selectedFile2 = "") 
 }
 window.populateAdminQuizDropdown = populateAdminQuizDropdown;
 
-// Auto-populate if the dropdown is clicked while still empty (e.g., key entered after load)
+// Auto-populate if the dropdown is clicked while still empty
 ['admin-quiz-select', 'admin-quiz-select-2'].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -105,12 +100,7 @@ function removeAllRejoinButtons() {
 }
 
 async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
-    adminKey = document.getElementById('admin-key').value.trim();
-    if (!adminKey) {
-        alert("Please enter your Admin Secret Key first.");
-        document.getElementById('admin-key')?.focus();
-        return;
-    }
+    if (typeof window.ensureAdminUnlocked === 'function' && !(await window.ensureAdminUnlocked())) return;
 
     if (btnEl) {
         btnEl.disabled = true;
@@ -120,8 +110,9 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
     try {
         const res = await fetch('/api/live/admin/resume', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ adminKey, quizId: targetRoomId })
+            body: JSON.stringify({ quizId: targetRoomId })
         });
         const data = await res.json();
         if (data.success) {
@@ -144,10 +135,7 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
             if (showBtn) showBtn.style.display = 'none';
             removeAllRejoinButtons();
 
-            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2, adminKey }));
-            if (typeof window.saveAdminPanelState === 'function') {
-                window.saveAdminPanelState({ adminKey });
-            }
+            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2 }));
 
             const startBtn = document.getElementById('start-btn');
             startBtn.innerText = "Room Active";
@@ -178,14 +166,16 @@ async function rejoinActiveRoom(targetRoomId, targetRoomName, btnEl) {
 }
 
 async function checkAndShowRejoinRoomButton() {
+    if (!window.isAdminAuthenticated) return;
     try {
-        const res = await fetch('/api/live/rooms');
+        const res = await fetch('/api/live/rooms', { credentials: 'same-origin' });
+        if (!res.ok) return;
         const data = await res.json();
         if (!data.success || !Array.isArray(data.rooms) || data.rooms.length === 0) return;
 
         const sorted = [...data.rooms].sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
         const showBtn = document.getElementById('show-create-room-btn');
-        if (!showBtn) return;
+        if (!showBtn || showBtn.style.display === 'none') return;
 
         removeAllRejoinButtons();
         let insertAnchor = showBtn;
@@ -202,9 +192,10 @@ async function checkAndShowRejoinRoomButton() {
         });
     } catch (e) {}
 }
+window.checkAndShowRejoinRoomButton = checkAndShowRejoinRoomButton;
 
-// Restore active Room session on browser refresh, or offer 1-click Rejoin for every active room
-window.addEventListener('DOMContentLoaded', async () => {
+// Called once HttpOnly admin session cookie is verified on load or unlock
+window.restoreAdminLiveRoomState = async function() {
     await populateAdminQuizDropdown();
     updateQuestionControlsUI();
 
@@ -212,49 +203,47 @@ window.addEventListener('DOMContentLoaded', async () => {
         const saved = sessionStorage.getItem('live_admin_session');
         if (saved) {
             const parsed = JSON.parse(saved);
-            quizId = parsed.quizId;
+            quizId = parsed.quizId || "";
             activeQuizFile = parsed.activeQuizFile || "";
             activeQuizFile2 = parsed.activeQuizFile2 || "";
-            if (parsed.adminKey) {
-                adminKey = parsed.adminKey;
-            } else {
-                const panelState = JSON.parse(sessionStorage.getItem('pp_admin_panel_state') || '{}');
-                if (panelState.adminKey) adminKey = panelState.adminKey;
+
+            if (quizId) {
+                // Strip any legacy adminKey from sessionStorage immediately
+                sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2 }));
+
+                document.title = `Admin - ${quizId}`;
+                document.getElementById('quiz-id').value = quizId;
+                document.getElementById('otp-display').innerText = `🟢 Active Room: ${quizId}`;
+                document.getElementById('create-room-box').style.display = 'flex';
+                document.getElementById('control-panel').style.display = 'block';
+                document.getElementById('board-panel').style.display = 'block';
+
+                const showBtn = document.getElementById('show-create-room-btn');
+                if (showBtn) showBtn.style.display = 'none';
+
+                const startBtn = document.getElementById('start-btn');
+                startBtn.innerText = "Room Active";
+                startBtn.disabled = true;
+                startBtn.style.opacity = '0.7';
+                startBtn.style.cursor = 'not-allowed';
+
+                await populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
+                startDashboardSync();
+                if (typeof window.ensureAdminLiveKitConnected === 'function') {
+                    window.ensureAdminLiveKitConnected(quizId, true).catch(() => {});
+                }
+                return;
             }
-
-            document.title = `Admin - ${quizId}`;
-            document.getElementById('quiz-id').value = quizId;
-            document.getElementById('otp-display').innerText = `🟢 Active Room: ${quizId}`;
-            document.getElementById('create-room-box').style.display = 'flex';
-            document.getElementById('control-panel').style.display = 'block';
-            document.getElementById('board-panel').style.display = 'block';
-
-            const showBtn = document.getElementById('show-create-room-btn');
-            if (showBtn) showBtn.style.display = 'none';
-
-            const startBtn = document.getElementById('start-btn');
-            startBtn.innerText = "Room Active";
-            startBtn.disabled = true;
-            startBtn.style.opacity = '0.7';
-            startBtn.style.cursor = 'not-allowed';
-
-            await populateAdminQuizDropdown(activeQuizFile, activeQuizFile2);
-            startDashboardSync();
-        } else {
-            await checkAndShowRejoinRoomButton();
         }
+        await checkAndShowRejoinRoomButton();
     } catch (e) {}
-});
+};
 
-// Step 1A: Clicking 'Create Room' validates Admin Key & reveals Room Name box
+// Step 1A: Clicking 'Create Room' unlocks Admin session if needed & reveals Room Name box
 const showCreateRoomBtn = document.getElementById('show-create-room-btn');
 if (showCreateRoomBtn) {
-    showCreateRoomBtn.addEventListener('click', () => {
-        adminKey = document.getElementById('admin-key').value.trim();
-        if (!adminKey) {
-            alert("Please enter your Admin Secret Key first.");
-            return;
-        }
+    showCreateRoomBtn.addEventListener('click', async () => {
+        if (typeof window.ensureAdminUnlocked === 'function' && !(await window.ensureAdminUnlocked())) return;
         document.getElementById('create-room-box').style.display = 'flex';
         document.getElementById('quiz-id').focus();
     });
@@ -262,17 +251,18 @@ if (showCreateRoomBtn) {
 
 // Step 1B: Clicking 'Launch Room' creates the room immediately
 document.getElementById('start-btn').addEventListener('click', async () => {
-    adminKey = document.getElementById('admin-key').value.trim();
+    if (typeof window.ensureAdminUnlocked === 'function' && !(await window.ensureAdminUnlocked())) return;
     quizId = document.getElementById('quiz-id').value.trim();
-    if (!adminKey || !quizId) return alert("Please enter both your Admin Secret Key and a Room Name.");
+    if (!quizId) return alert("Please enter a Room Name.");
 
     const startBtn = document.getElementById('start-btn');
     startBtn.innerText = "Creating Room...";
     try {
         const res = await fetch('/api/live/admin/start', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ adminKey, quizId })
+            body: JSON.stringify({ quizId })
         });
         const data = await res.json();
         if (data.success) {
@@ -291,10 +281,7 @@ document.getElementById('start-btn').addEventListener('click', async () => {
             if (showCreateRoomBtn) showCreateRoomBtn.style.display = 'none';
             removeAllRejoinButtons();
 
-            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2, adminKey }));
-            if (typeof window.saveAdminPanelState === 'function') {
-                window.saveAdminPanelState({ adminKey });
-            }
+            sessionStorage.setItem('live_admin_session', JSON.stringify({ quizId, activeQuizFile, activeQuizFile2 }));
 
             startBtn.innerText = "Room Active";
             startBtn.disabled = true;
@@ -319,20 +306,17 @@ document.getElementById('start-btn').addEventListener('click', async () => {
 
 // Step 2: Selecting a Question File from /livemock Dropdown (Screen 1 or Screen 2)
 async function handleScreenQuizSelect(selectedFile, screenNum) {
+    if (typeof window.ensureAdminUnlocked === 'function' && !(await window.ensureAdminUnlocked())) return;
     const creds = getActiveAdminCreds();
-    if (!creds.adminKey || !creds.quizId) {
-        alert("Please enter your Admin Secret Key first.");
-        return;
-    }
-    adminKey = creds.adminKey;
+    if (!creds.quizId) return;
     quizId = creds.quizId;
 
     try {
         const res = await fetch('/api/live/admin/select-quiz', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                adminKey: creds.adminKey,
                 quizId: creds.quizId,
                 questionFile: selectedFile,
                 screen: screenNum
@@ -341,6 +325,7 @@ async function handleScreenQuizSelect(selectedFile, screenNum) {
         const data = await res.json();
         if (data.success) {
             const saved = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
+            delete saved.adminKey;
             if (screenNum === 2) {
                 activeQuizFile2 = data.activeQuizFile || "";
                 totalQuestions2 = data.totalQuestions || 0;
@@ -375,22 +360,13 @@ if (adminQuizSelect2) {
 const studentModUIState = new Map();
 
 function getActiveAdminCreds() {
-    const inputKey = (document.getElementById('admin-key')?.value || '').trim();
     const inputQuizId = (document.getElementById('quiz-id')?.value || '').trim();
-    let creds = {
-        adminKey: inputKey || adminKey || '',
-        quizId: quizId || inputQuizId || ''
-    };
+    let creds = { quizId: quizId || inputQuizId || '' };
     try {
         const activeSessionStr = sessionStorage.getItem('live_admin_session');
         if (activeSessionStr) {
             const parsed = JSON.parse(activeSessionStr);
             if (!creds.quizId && parsed.quizId) creds.quizId = parsed.quizId;
-            if (!creds.adminKey && parsed.adminKey) creds.adminKey = parsed.adminKey;
-        }
-        if (!creds.adminKey) {
-            const panelState = JSON.parse(sessionStorage.getItem('pp_admin_panel_state') || '{}');
-            if (panelState.adminKey) creds.adminKey = panelState.adminKey;
         }
     } catch (err) {}
     return creds;
@@ -405,8 +381,9 @@ document.addEventListener('click', async (e) => {
     if (!endBtn && !clearBtn && !modBtn) return;
     e.preventDefault();
 
+    if (!window.isAdminAuthenticated) return;
     const creds = getActiveAdminCreds();
-    if (!creds.adminKey || !creds.quizId) return;
+    if (!creds.quizId) return;
 
     // 1. Student Mute / Unmute / Remove (Built identically to Clear & Close Room buttons)
     if (modBtn) {
@@ -445,9 +422,9 @@ document.addEventListener('click', async (e) => {
         try {
             const res = await fetch('/api/live/admin/moderate-student', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    adminKey: creds.adminKey,
                     quizId: creds.quizId,
                     studentName,
                     action
@@ -496,20 +473,21 @@ document.addEventListener('click', async (e) => {
         try {
             const res = await fetch('/api/live/admin/end', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(creds)
+                body: JSON.stringify({ quizId: creds.quizId })
             });
             const data = await res.json();
-        if (!res.ok || !data.success) {
-            endBtn.innerText = "Auth Failed";
-            return;
-        }
+            if (!res.ok || !data.success) {
+                endBtn.innerText = "Auth Failed";
+                return;
+            }
 
-        if (typeof window.stopAdminBroadcastStream === 'function') {
-            await window.stopAdminBroadcastStream(false);
-        }
+            if (typeof window.stopAdminBroadcastStream === 'function') {
+                await window.stopAdminBroadcastStream(false);
+            }
 
-        clearInterval(dashInterval);
+            clearInterval(dashInterval);
             quizId = "";
             activeQuizFile = "";
             currentIndex = 0;
@@ -568,8 +546,9 @@ document.addEventListener('click', async (e) => {
         try {
             const res = await fetch('/api/live/admin/clear-question', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...creds, screen: screenNum })
+                body: JSON.stringify({ quizId: creds.quizId, screen: screenNum })
             });
             const data = await res.json();
             clearBtn.innerText = data.success ? "Cleared!" : "Failed";
@@ -589,6 +568,7 @@ document.addEventListener('click', async (e) => {
 });
 
 async function setQuestionIndex(newIndex, screenNum = 1) {
+    if (!window.isAdminAuthenticated) return;
     const isS2 = screenNum === 2;
     const file = isS2 ? activeQuizFile2 : activeQuizFile;
     const total = isS2 ? totalQuestions2 : totalQuestions;
@@ -602,8 +582,9 @@ async function setQuestionIndex(newIndex, screenNum = 1) {
     const creds = getActiveAdminCreds();
     await fetch('/api/live/admin/set-index', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminKey: creds.adminKey, quizId: creds.quizId, index: newIndex, screen: screenNum })
+        body: JSON.stringify({ quizId: creds.quizId, index: newIndex, screen: screenNum })
     });
 
     if (isS2) currentIndex2 = newIndex;
@@ -625,8 +606,8 @@ if (typeof io !== 'undefined') {
     // Automatically rejoin admin room on initial connect AND after any new commit / server restart
     socket.on("connect", () => {
         const creds = getActiveAdminCreds();
-        if (creds.quizId && creds.adminKey) {
-            socket.emit("join-admin-room", { quizId: creds.quizId, adminKey: creds.adminKey });
+        if (creds.quizId && window.isAdminAuthenticated) {
+            socket.emit("join-admin-room", { quizId: creds.quizId });
         }
     });
 
@@ -746,9 +727,20 @@ if (typeof io !== 'undefined') {
 
 window.startDashboardSync = function() {
     const creds = getActiveAdminCreds();
-    if (creds.quizId && creds.adminKey && socket) {
-        socket.emit("join-admin-room", { quizId: creds.quizId, adminKey: creds.adminKey });
+    if (creds.quizId && window.isAdminAuthenticated && socket) {
+        socket.emit("join-admin-room", { quizId: creds.quizId });
     }
+};
+
+window.reconnectAdminSocket = function() {
+    return new Promise((resolve) => {
+        if (!socket) return resolve();
+        const done = () => resolve();
+        socket.once('connect', done);
+        setTimeout(done, 2500);
+        try { socket.disconnect(); } catch (e) {}
+        socket.connect();
+    });
 };
 
 window.fetchAndRenderDashboard = function() {

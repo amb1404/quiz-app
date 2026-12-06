@@ -659,12 +659,15 @@
                     <span id="otp-display"></span>
                 </div>
                 <div class="room-controls-row">
-                    <input type="password" id="admin-key" autocomplete="current-password" readonly placeholder="Admin Secret Key" style="width: 190px;">
+                    <input type="password" id="admin-key" autocomplete="current-password" readonly placeholder="Admin Secret Key" style="width: 185px;">
+                    <button id="btn-admin-unlock" type="button" style="background: #059669;">🔓 Unlock</button>
+                    <span id="admin-auth-badge" style="display: none; color: #34d399; font-weight: 700; font-size: 12px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 20px;">🔓 Admin Verified</span>
                     <button id="show-create-room-btn" type="button" style="background: #2563eb;">➕ Create Room</button>
                     <div id="create-room-box" style="display: none; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <input type="text" id="quiz-id" placeholder="Room Name (e.g. Physics-X)" style="width: 185px;">
                         <button id="start-btn" type="button" style="background: #10b981;">Launch Room</button>
                     </div>
+                    <button id="btn-admin-logout" type="button" style="display: none; background: #475569;">🔒 Lock</button>
                 </div>
             </div>
 
@@ -910,18 +913,99 @@
     const activeStudentAudioEls = new Map();
 
     const ADMIN_PANEL_STORAGE_KEY = 'pp_admin_panel_state';
+    window.isAdminAuthenticated = false;
 
     function getAdminCreds() {
-        let adminKey = document.getElementById('admin-key')?.value.trim() || '';
         let quizId = document.getElementById('quiz-id')?.value.trim() || '';
         try {
             const savedRoom = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
-            const savedPanel = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
-            if (!adminKey) adminKey = savedPanel.adminKey || savedRoom.adminKey || '';
             if (!quizId) quizId = savedRoom.quizId || '';
         } catch (e) {}
-        return { adminKey, quizId };
+        return { quizId };
     }
+
+    function updateAdminAuthUI(isAuthed) {
+        window.isAdminAuthenticated = Boolean(isAuthed);
+        const keyEl = document.getElementById('admin-key');
+        const unlockBtn = document.getElementById('btn-admin-unlock');
+        const badgeEl = document.getElementById('admin-auth-badge');
+        const logoutBtn = document.getElementById('btn-admin-logout');
+        if (keyEl) {
+            if (isAuthed) keyEl.value = '';
+            keyEl.style.display = isAuthed ? 'none' : 'inline-block';
+        }
+        if (unlockBtn) unlockBtn.style.display = isAuthed ? 'none' : 'inline-flex';
+        if (badgeEl) badgeEl.style.display = isAuthed ? 'inline-flex' : 'none';
+        if (logoutBtn) logoutBtn.style.display = isAuthed ? 'inline-flex' : 'none';
+    }
+
+    async function unlockAdminSession(rawKey) {
+        const key = String(rawKey || '').trim();
+        if (!key) {
+            alert('Please enter your Admin Secret Key at the top first.');
+            document.getElementById('admin-key')?.focus();
+            return false;
+        }
+        const unlockBtn = document.getElementById('btn-admin-unlock');
+        if (unlockBtn) { unlockBtn.disabled = true; unlockBtn.textContent = 'Verifying...'; }
+        try {
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ adminKey: key })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                alert(data.error || 'Unauthorized Admin Secret Key.');
+                return false;
+            }
+            updateAdminAuthUI(true);
+            if (typeof window.reconnectAdminSocket === 'function') {
+                await window.reconnectAdminSocket();
+            }
+            if (typeof window.populateAdminQuizDropdown === 'function') {
+                window.populateAdminQuizDropdown();
+            }
+            if (typeof window.checkAndShowRejoinRoomButton === 'function') {
+                window.checkAndShowRejoinRoomButton();
+            }
+            initAllJsonDropdown();
+            return true;
+        } catch (err) {
+            alert('Network error verifying Admin Secret Key.');
+            return false;
+        } finally {
+            if (unlockBtn) { unlockBtn.disabled = false; unlockBtn.textContent = '🔓 Unlock'; }
+        }
+    }
+
+    window.ensureAdminUnlocked = async function() {
+        if (window.isAdminAuthenticated) return true;
+        const typedKey = document.getElementById('admin-key')?.value.trim() || '';
+        return await unlockAdminSession(typedKey);
+    };
+
+    document.getElementById('btn-admin-unlock')?.addEventListener('click', () => {
+        unlockAdminSession(document.getElementById('admin-key')?.value || '');
+    });
+    document.getElementById('admin-key')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            unlockAdminSession(e.target.value || '');
+        }
+    });
+    document.getElementById('btn-admin-logout')?.addEventListener('click', async () => {
+        try {
+            if (typeof window.stopAdminBroadcastStream === 'function') {
+                await window.stopAdminBroadcastStream(false);
+            }
+            await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+        } catch (e) {}
+        sessionStorage.removeItem(ADMIN_PANEL_STORAGE_KEY);
+        sessionStorage.removeItem('live_admin_session');
+        window.location.reload();
+    });
 
     const studentAudioSignalState = new Map(); // identity -> 'live' | 'silent' | 'connecting'
 
@@ -1533,15 +1617,13 @@
 
         connectingPromise = (async () => {
             try {
-                const creds = getAdminCreds();
-                const adminKey = creds && creds.adminKey ? creds.adminKey : '';
-                if (!adminKey && !window.isAdminAuthenticated) {
-                    throw new Error("Admin Secret Key missing. Please re-enter it.");
+                if (!window.isAdminAuthenticated) {
+                    throw new Error("Please unlock the Admin Dashboard first.");
                 }
-                const fetchOpts = { method: 'GET', credentials: 'same-origin' };
-                if (adminKey) fetchOpts.headers = { 'X-Admin-Key': adminKey };
-
-                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin`, fetchOpts);
+                const res = await fetch(`/api/livekit/token?quizId=${encodeURIComponent(quizId)}&studentName=admin`, {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
                 if (!res.ok) {
                     let serverErr = '';
                     try { serverErr = (await res.json())?.error || ''; } catch (e) {}
@@ -1726,9 +1808,9 @@
     // Automatically connect Admin to LiveKit and verify active tracks stay published
     setInterval(() => {
         if (adminReplacedByOtherDevice || isVideoToggling || isMicToggling || isScreenToggling) return;
-        const { adminKey, quizId } = getAdminCreds();
+        const { quizId } = getAdminCreds();
         const controlPanel = document.getElementById('control-panel');
-        if (adminKey && quizId && controlPanel && controlPanel.style.display !== 'none') {
+        if (window.isAdminAuthenticated && quizId && controlPanel && controlPanel.style.display !== 'none') {
             if (room.state === 'disconnected') {
                 ensureRoomConnected(quizId, false).catch(() => {});
             } else if (room.state === 'connected') {
@@ -1887,20 +1969,21 @@
     };
 
     async function syncModeToServer() {
-        const { adminKey, quizId } = getAdminCreds();
-        if (!adminKey || !quizId) return;
+        const { quizId } = getAdminCreds();
+        if (!window.isAdminAuthenticated || !quizId) return;
         await fetch('/api/live/rtc/admin/mode', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ adminKey, quizId, broadcastMode })
+            body: JSON.stringify({ quizId, broadcastMode })
         }).catch(() => {});
     }
 
     // 1. Dedicated Camera Button Handler (Shows PIP & plays local preview FIRST, then publishes cleanly without duplicate tracks)
     document.getElementById('btn-admin-video').addEventListener('click', async () => {
         if (isVideoToggling) return;
-        const { adminKey, quizId } = getAdminCreds();
-        if (!adminKey || !quizId) return alert("Please launch a room first.");
+        const { quizId } = getAdminCreds();
+        if (!window.isAdminAuthenticated || !quizId) return alert("Please launch a room first.");
 
         const btnVideo = document.getElementById('btn-admin-video');
         isVideoToggling = true;
@@ -2001,8 +2084,8 @@
     // 2. Dedicated Hardware Microphone Button Handler
     document.getElementById('btn-admin-audio').addEventListener('click', async () => {
         if (isMicToggling) return;
-        const { adminKey, quizId } = getAdminCreds();
-        if (!adminKey || !quizId) return alert("Please launch a room first.");
+        const { quizId } = getAdminCreds();
+        if (!window.isAdminAuthenticated || !quizId) return alert("Please launch a room first.");
 
         const btnAudio = document.getElementById('btn-admin-audio');
         isMicToggling = true;
@@ -2091,8 +2174,8 @@
     // 3. Dedicated Screen Share / PPT Helper (Race-free window switching across Firefox, Chrome & Edge)
     async function activatePptBroadcastMode(targetMode, forceNewWindow = false) {
         if (isScreenToggling) return;
-        const { adminKey, quizId } = getAdminCreds();
-        if (!adminKey || !quizId) return alert("Please launch a room first.");
+        const { quizId } = getAdminCreds();
+        if (!window.isAdminAuthenticated || !quizId) return alert("Please launch a room first.");
 
         isScreenToggling = true;
         const reselectBtn = document.getElementById('btn-reselect-ppt');
@@ -2352,8 +2435,7 @@
 
     // Forensic Question Leak Decoder Handler
     document.getElementById('btn-decode-leak').addEventListener('click', async () => {
-        const { adminKey } = getAdminCreds();
-        if (!adminKey) return alert('Please enter your Admin Secret Key at the top first.');
+        if (!(await window.ensureAdminUnlocked())) return;
         const leakedText = document.getElementById('leak-sample-input').value;
         if (!leakedText) return alert('Paste the leaked question text first.');
 
@@ -2362,8 +2444,9 @@
         try {
             const res = await fetch('/api/admin/decode-leak', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey, leakedText })
+                body: JSON.stringify({ leakedText })
             });
             const data = await res.json();
             statusEl.style.color = data.success ? '#34d399' : '#fbbf24';
@@ -2374,53 +2457,24 @@
         }
     });
 
-    // --- Dedicated State Persistence for Admin Data & Analytics Panels ---
+    // --- UI-Only State Persistence for Admin Data & Analytics Panels (Never stores secrets) ---
     function saveAdminPanelState(updates = {}) {
         try {
             const current = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
-            const keyInput = document.getElementById('admin-key')?.value.trim() || '';
-            if (keyInput) current.adminKey = keyInput;
-            Object.assign(current, updates);
+            delete current.adminKey;
+            const cleanUpdates = { ...updates };
+            delete cleanUpdates.adminKey;
+            Object.assign(current, cleanUpdates);
             sessionStorage.setItem(ADMIN_PANEL_STORAGE_KEY, JSON.stringify(current));
-
-            if (current.adminKey) {
-                const savedRoom = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
-                if (savedRoom && savedRoom.quizId) {
-                    savedRoom.adminKey = current.adminKey;
-                    sessionStorage.setItem('live_admin_session', JSON.stringify(savedRoom));
-                }
-            }
         } catch (e) {}
     }
-
     window.saveAdminPanelState = saveAdminPanelState;
-    document.getElementById('admin-key')?.addEventListener('input', () => saveAdminPanelState());
-
-    function getSavedAdminKey() {
-        let key = document.getElementById('admin-key')?.value.trim() || '';
-        if (!key) {
-            try {
-                const panelState = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
-                if (panelState.adminKey) {
-                    key = panelState.adminKey;
-                    const inputEl = document.getElementById('admin-key');
-                    if (inputEl) inputEl.value = key;
-                }
-            } catch (e) {}
-        }
-        if (!key) {
-            const creds = getAdminCreds();
-            key = creds.adminKey || '';
-        }
-        return key;
-    }
 
     // --- 1. Load & Manage Registered Accounts ---
     async function loadRegisteredUsersTable() {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key at the top first.');
+        if (!(await window.ensureAdminUnlocked())) return;
 
-        saveAdminPanelState({ adminKey, usersTableOpen: true });
+        saveAdminPanelState({ usersTableOpen: true });
         initAllJsonDropdown();
 
         const tbody = document.getElementById('users-tbody');
@@ -2430,12 +2484,13 @@
         try {
             const res = await fetch('/api/admin/users/list', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey })
+                body: JSON.stringify({})
             });
             const data = await res.json();
             if (!data.success || !Array.isArray(data.users)) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 12px; color:#f87171;">Failed to load users. Check your Admin Key.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 12px; color:#f87171;">Failed to load users. Please unlock again.</td></tr>';
                 return;
             }
 
@@ -2479,8 +2534,7 @@
     });
 
     window.deleteUserData = async function(email, dataType) {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return;
+        if (!(await window.ensureAdminUnlocked())) return;
 
         let msg = `Are you sure you want to wipe ${dataType} for ${email}?`;
         if (dataType === 'account') msg = `WARNING: Are you sure you want to completely deregister ${email}? They will need to sign in again to create a new profile.`;
@@ -2489,8 +2543,9 @@
         try {
             const res = await fetch('/api/admin/users/delete-data', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey, email, dataType })
+                body: JSON.stringify({ email, dataType })
             });
             const data = await res.json();
             if (data.success) {
@@ -2505,13 +2560,13 @@
 
     // --- 2. Load JSON Files Dropdown & Quiz Analytics ---
     async function initAllJsonDropdown(selectedIdToRestore = '') {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return;
+        if (!window.isAdminAuthenticated) return;
         try {
             const res = await fetch('/api/admin/json-files/list', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey })
+                body: JSON.stringify({})
             });
             const data = await res.json();
             const selectEl = document.getElementById('admin-all-json-select');
@@ -2530,12 +2585,11 @@
     }
 
     async function loadQuizAttemptsTable() {
-        const adminKey = getSavedAdminKey();
+        if (!(await window.ensureAdminUnlocked())) return;
         const quizId = document.getElementById('admin-all-json-select').value;
-        if (!adminKey) return alert('Please enter your Admin Secret Key first.');
         if (!quizId) return alert('Please select a JSON test file from the dropdown.');
 
-        saveAdminPanelState({ adminKey, selectedAnalyticsJson: quizId });
+        saveAdminPanelState({ selectedAnalyticsJson: quizId });
 
         const tbody = document.getElementById('quiz-attempts-tbody');
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 12px; color:#94a3b8;">Loading attempts...</td></tr>';
@@ -2544,8 +2598,9 @@
         try {
             const res = await fetch('/api/admin/quiz-attempts', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey, quizId })
+                body: JSON.stringify({ quizId })
             });
             const data = await res.json();
             if (!data.success || !Array.isArray(data.attempts)) {
@@ -2720,10 +2775,9 @@
     }
 
     async function loadPermanentLiveReports() {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key at the top first.');
+        if (!(await window.ensureAdminUnlocked())) return;
 
-        saveAdminPanelState({ adminKey, liveReportsOpen: true });
+        saveAdminPanelState({ liveReportsOpen: true });
 
         const tableEl = document.getElementById('live-reports-table');
         const tbody = document.getElementById('live-reports-tbody');
@@ -2734,8 +2788,9 @@
         try {
             const res = await fetch('/api/admin/live-reports/list', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey })
+                body: JSON.stringify({})
             });
             const data = await res.json();
             if (!data.success || !Array.isArray(data.reports)) {
@@ -2899,13 +2954,13 @@
     }
 
     async function openAdminLiveReportPdf(reportId, autoPrint = false) {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key first.');
+        if (!(await window.ensureAdminUnlocked())) return;
         try {
             const res = await fetch('/api/admin/live-reports/detail', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey, reportId })
+                body: JSON.stringify({ reportId })
             });
             const data = await res.json();
             if (!data.success || !data.report) {
@@ -2919,8 +2974,7 @@
     }
 
     async function deleteAdminLiveReport(reportId, studentName, quizTitle, btnEl) {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key first.');
+        if (!(await window.ensureAdminUnlocked())) return;
 
         const label = `${studentName || 'this student'}${quizTitle ? ` (${quizTitle})` : ''}`;
         if (!confirm(`Permanently delete the archived live test report for ${label}? This cannot be undone.`)) {
@@ -2935,8 +2989,9 @@
         try {
             const res = await fetch('/api/admin/live-reports/delete', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminKey, reportId })
+                body: JSON.stringify({ reportId })
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
@@ -2961,8 +3016,7 @@
     }
 
     async function publishCheckedResultPdf(reportId, studentName, quizTitle, btnEl) {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key at the top first.');
+        if (!(await window.ensureAdminUnlocked())) return;
 
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
@@ -2996,12 +3050,9 @@
                     const pdfBase64 = ev.target && ev.target.result ? String(ev.target.result) : '';
                     const res = await fetch('/api/admin/live-reports/publish-result', {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-Admin-Key': adminKey
-                        },
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            adminKey,
                             reportId,
                             fileName: file.name,
                             pdfBase64
@@ -3044,18 +3095,15 @@
     }
 
     async function viewPublishedResultPdfAsAdmin(reportId, btnEl) {
-        const adminKey = getSavedAdminKey();
-        if (!adminKey) return alert('Please enter your Admin Secret Key first.');
+        if (!(await window.ensureAdminUnlocked())) return;
         const origText = btnEl ? btnEl.textContent : '';
         if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Opening...'; }
         try {
             const res = await fetch('/api/admin/live-reports/published-pdf', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Admin-Key': adminKey
-                },
-                body: JSON.stringify({ adminKey, reportId })
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reportId })
             });
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
@@ -3242,62 +3290,41 @@ if (adminKeyInputEl) {
     adminKeyInputEl.addEventListener('keydown', unlockAdminKeyInput);
 }
 
-// --- 3. Allow Saved Key on New Visits; Keep Key on Refresh or Active Room in Same Tab ---
+// --- 3. Cookie-Only Admin Session Bootstrap (Zero Secrets in Browser Storage) ---
     window.addEventListener('DOMContentLoaded', async () => {
         try {
-            const navEntries = (window.performance && window.performance.getEntriesByType)
-                ? window.performance.getEntriesByType('navigation')
-                : [];
-            const isPageRefresh = (navEntries.length > 0 && navEntries[0].type === 'reload') ||
-                (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
+            // Strip any legacy plaintext adminKey left over in sessionStorage
+            try {
+                const rawPanel = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
+                if (rawPanel.adminKey) { delete rawPanel.adminKey; sessionStorage.setItem(ADMIN_PANEL_STORAGE_KEY, JSON.stringify(rawPanel)); }
+                const rawRoom = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
+                if (rawRoom.adminKey) { delete rawRoom.adminKey; sessionStorage.setItem('live_admin_session', JSON.stringify(rawRoom)); }
+            } catch (e) {}
 
-            const keyEl = document.getElementById('admin-key');
-            const saved = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
-            const savedRoom = JSON.parse(sessionStorage.getItem('live_admin_session') || '{}');
-            const hasActiveRoomInTab = Boolean(savedRoom && savedRoom.quizId);
-
-            if (!isPageRefresh && !hasActiveRoomInTab) {
-                sessionStorage.removeItem(ADMIN_PANEL_STORAGE_KEY);
+            const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
+            const sessionData = await sessionRes.json().catch(() => ({}));
+            if (!sessionData || !sessionData.authenticated) {
+                updateAdminAuthUI(false);
                 return;
             }
 
-            // Keep Secret Key intact across refresh (keep readonly until user manually clicks so browser cannot autofill)
-            const restoredKey = saved.adminKey || savedRoom.adminKey || '';
-            if (restoredKey) {
-                if (keyEl) {
-                    keyEl.value = restoredKey;
-                    setTimeout(() => {
-                        if (document.activeElement !== keyEl && keyEl.value !== restoredKey) {
-                            keyEl.value = restoredKey;
-                        }
-                    }, 200);
-                }
-                saveAdminPanelState({ adminKey: restoredKey });
+            updateAdminAuthUI(true);
 
-                // Re-join the live admin socket room now that the Admin Key has been restored on refresh
-                if (typeof window.startDashboardSync === 'function') {
-                    window.startDashboardSync();
-                }
-                if (typeof window.populateAdminQuizDropdown === 'function') {
-                    window.populateAdminQuizDropdown(savedRoom.activeQuizFile || '', savedRoom.activeQuizFile2 || '');
-                }
+            if (typeof window.restoreAdminLiveRoomState === 'function') {
+                await window.restoreAdminLiveRoomState();
+            }
 
-                // Immediately pre-connect LiveKit on refresh so Audio, Video & PPT buttons respond instantly
-                if (savedRoom.quizId) {
-                    ensureRoomConnected(savedRoom.quizId, true).catch(() => {});
-                }
+            const saved = JSON.parse(sessionStorage.getItem(ADMIN_PANEL_STORAGE_KEY) || '{}');
+            await initAllJsonDropdown(saved.selectedAnalyticsJson || '');
 
-                await initAllJsonDropdown(saved.selectedAnalyticsJson || '');
-
-                if (saved.usersTableOpen) {
-                    await loadRegisteredUsersTable();
-                }
-                if (saved.selectedAnalyticsJson) {
-                    await loadQuizAttemptsTable();
-                }
-                if (saved.liveReportsOpen) {
-                    await loadPermanentLiveReports();
-                }
+            if (saved.usersTableOpen) {
+                await loadRegisteredUsersTable();
+            }
+            if (saved.selectedAnalyticsJson) {
+                await loadQuizAttemptsTable();
+            }
+            if (saved.liveReportsOpen) {
+                await loadPermanentLiveReports();
             }
         } catch (e) {}
     });

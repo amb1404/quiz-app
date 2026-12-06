@@ -53,11 +53,15 @@ function loadOrGenerateMasterSecret() {
 }
 
 const SECRET = loadOrGenerateMasterSecret();
-const APPS_SECRET = process.env.APPS_SCRIPT_SECRET || '';
+const APPS_SECRET = (process.env.APPS_SCRIPT_SECRET || '').trim();
+const ADMIN_SECRET = (process.env.ADMIN_SECRET || APPS_SECRET).trim();
 const ADMIN_EMAIL = process.env.TARGET_EMAIL || 'anibanerjee699@gmail.com';
 
-if (!process.env.TIMER_SECRET || !process.env.APPS_SCRIPT_SECRET) {
+if (!process.env.TIMER_SECRET || !APPS_SECRET) {
     console.warn('[Security Notice] Missing TIMER_SECRET or APPS_SCRIPT_SECRET in environment variables. Ensure both are set in Render dashboard.');
+}
+if (!process.env.ADMIN_SECRET) {
+    console.warn('[Security Notice] ADMIN_SECRET is not set separately; falling back to APPS_SCRIPT_SECRET. Set a dedicated ADMIN_SECRET in Render for full secret isolation.');
 }
 
 let razorpay = null;
@@ -528,43 +532,96 @@ function isSecureConnection(req) {
     return Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production');
 }
 
-// Implementation 2: Prioritize Explicit Authorization Header over Stale Ambient Cookies
-function extractAuthToken(req) {
-    const headerToken = req.get('Authorization')?.replace('Bearer ', '').trim();
-    if (headerToken && headerToken.includes('|||')) {
-        return headerToken;
-    }
+const ADMIN_COOKIE_NAME = 'pioneers_admin_session_v1';
+const ADMIN_SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const ADMIN_SESSION_MAX_AGE_SEC = Math.ceil(ADMIN_SESSION_MAX_AGE_MS / 1000);
 
-    const cookieHeader = req.headers['cookie'];
-    if (typeof cookieHeader === 'string' && cookieHeader.length > 0) {
-        const pairs = cookieHeader.split(';');
-        for (let i = 0; i < pairs.length; i++) {
-            const pair = pairs[i].trim();
-            if (pair.startsWith(AUTH_COOKIE_NAME + '=')) {
-                const rawVal = pair.slice(AUTH_COOKIE_NAME.length + 1);
-                try {
-                    const decoded = decodeURIComponent(rawVal).trim();
-                    if (decoded.includes('|||')) return decoded;
-                } catch {
-                    if (rawVal.includes('|||')) return rawVal;
-                }
+function parseCookieFromString(cookieHeader, cookieName) {
+    if (typeof cookieHeader !== 'string' || !cookieHeader) return null;
+    const prefix = `${cookieName}=`;
+    const pairs = cookieHeader.split(';');
+    for (let i = 0; i < pairs.length; i++) {
+        const pair = pairs[i].trim();
+        if (pair.startsWith(prefix)) {
+            const rawVal = pair.slice(prefix.length);
+            try {
+                return decodeURIComponent(rawVal).trim();
+            } catch {
+                return rawVal.trim();
             }
         }
     }
     return null;
 }
 
-// Helper to keep the HttpOnly cookie synchronized with the latest valid Bearer token (for direct PDF links)
-function syncAuthCookieIfNeeded(req, res, token) {
-    if (token && req.get('Authorization')) {
-        res.cookie(AUTH_COOKIE_NAME, token, {
-            httpOnly: true,
-            secure: isSecureConnection(req),
-            sameSite: 'strict',
-            maxAge: TOKEN_MAX_AGE_MS,
-            path: '/'
-        });
+function getStudentCookieOptions(req, forClear = false) {
+    const opts = {
+        httpOnly: true,
+        secure: isSecureConnection(req),
+        sameSite: 'lax',
+        path: '/'
+    };
+    if (!forClear) opts.maxAge = TOKEN_MAX_AGE_MS;
+    return opts;
+}
+
+function getAdminCookieOptions(req, forClear = false) {
+    const opts = {
+        httpOnly: true,
+        secure: isSecureConnection(req),
+        sameSite: 'strict',
+        path: '/'
+    };
+    if (!forClear) opts.maxAge = ADMIN_SESSION_MAX_AGE_MS;
+    return opts;
+}
+
+// Student SSO tokens are read strictly from HttpOnly cookies; short-lived LIVE| room tokens remain supported via Bearer header
+function extractAuthToken(req) {
+    const headerToken = req.get('Authorization')?.replace(/^Bearer\s+/i, '').trim();
+    if (headerToken && headerToken.startsWith('LIVE|') && headerToken.includes('|||')) {
+        return headerToken;
     }
+    const cookieToken = parseCookieFromString(req.headers['cookie'], AUTH_COOKIE_NAME);
+    if (cookieToken && cookieToken.includes('|||')) {
+        return cookieToken;
+    }
+    return null;
+}
+
+// No-op: Student SSO now lives exclusively in the HttpOnly cookie
+function syncAuthCookieIfNeeded() {}
+
+function signAdminSessionData(tokenData) {
+    return crypto.createHmac('sha256', `${SECRET}:${ADMIN_SECRET}`).update(tokenData).digest('hex');
+}
+
+function createAdminSessionToken() {
+    const tokenData = `ADMIN|${Date.now()}|${crypto.randomBytes(12).toString('hex')}`;
+    return `${tokenData}|||${signAdminSessionData(tokenData)}`;
+}
+
+async function verifyAdminSessionToken(rawToken) {
+    if (!ADMIN_SECRET || !rawToken || typeof rawToken !== 'string' || !rawToken.includes('|||')) return null;
+    const parts = rawToken.split('|||');
+    if (parts.length !== 2) return null;
+    const [tokenData, sig] = parts;
+    if (!safeCompareHex(sig, signAdminSessionData(tokenData))) return null;
+
+    const isRevoked = await stateStore.get(`blacklist:admin:${sig}`);
+    if (isRevoked) return null;
+
+    const fields = tokenData.split('|');
+    if (fields.length !== 3 || fields[0] !== 'ADMIN') return null;
+    const issuedAt = parseInt(fields[1], 10);
+    if (isNaN(issuedAt) || (Date.now() - issuedAt) > ADMIN_SESSION_MAX_AGE_MS) return null;
+
+    return { valid: true, issuedAt, signature: sig };
+}
+
+async function verifyAdminSessionCookieFromHeader(cookieHeader) {
+    const rawToken = parseCookieFromString(cookieHeader, ADMIN_COOKIE_NAME);
+    return await verifyAdminSessionToken(rawToken);
 }
 
 // Strict Same-Origin CSRF Guard for all state-changing API routes (exempts server-to-server Razorpay webhook)
@@ -644,7 +701,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
     const isHome = canonicalBaseRoute === '/';
     const nonce = res.locals.cspNonce;
 
-    // Check if the browser already has a valid 30-day HttpOnly auth cookie
+    // Validate 30-day HttpOnly auth cookie (never expose raw token to client HTML or JS)
     let serverRestoredSession = null;
     try {
         const cookieToken = extractAuthToken(req);
@@ -652,13 +709,12 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
             const authCheck = await verifyAuthToken(cookieToken, null, false);
             if (authCheck && authCheck.valid) {
                 serverRestoredSession = {
-                    token: cookieToken,
                     firstName: authCheck.firstName || '',
                     lastName: authCheck.lastName || '',
                     email: authCheck.email || ''
                 };
             } else {
-                res.clearCookie(AUTH_COOKIE_NAME);
+                res.clearCookie(AUTH_COOKIE_NAME, getStudentCookieOptions(req, true));
             }
         }
     } catch (e) {}
@@ -723,12 +779,12 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         📲 Download App
                     </button>
                     
-                    <!-- Global Auth UI -->
+                    <!-- Global Auth UI (Pre-Rendered From HttpOnly Cookie) -->
                     <div id="auth-ui-container" style="margin-left: 15px; padding-left: 15px; border-left: 2px solid #e2e8f0; display: flex; align-items: center;">
-                        <button id="nav-signin-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; display: none;">Sign In</button>
-                        <div id="nav-profile-badge" style="display: none; align-items: center; gap: 10px;">
-                            <div id="nav-avatar" style="width: 32px; height: 32px; background: #1e3a8a; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;"></div>
-                            <span id="nav-name" style="font-weight: bold; color: #1e293b; font-size: 13px;"></span>
+                        <button id="nav-signin-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; display: ${serverRestoredSession ? 'none' : 'block'};">Sign In</button>
+                        <div id="nav-profile-badge" style="display: ${serverRestoredSession ? 'flex' : 'none'}; align-items: center; gap: 10px;">
+                            <div id="nav-avatar" style="width: 32px; height: 32px; background: #1e3a8a; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;">${serverRestoredSession ? escapeHtml(((serverRestoredSession.firstName || 'S').charAt(0) + (serverRestoredSession.lastName || '').charAt(0)).toUpperCase()) : ''}</div>
+                            <span id="nav-name" style="font-weight: bold; color: #1e293b; font-size: 13px;">${serverRestoredSession ? escapeHtml(`${serverRestoredSession.firstName || ''} ${serverRestoredSession.lastName || ''}`.trim().toUpperCase()) : ''}</span>
                             <button id="nav-logout-btn" style="background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0;">Logout</button>
                         </div>
                     </div>
@@ -777,15 +833,16 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
             </div>
         `;
 
-        const restoredSessionScript = serverRestoredSession
-            ? `if (!localStorage.getItem('pp_id_token') || localStorage.getItem('pp_auth_provider') !== 'google_v2') {
-                        localStorage.setItem('pp_auth_provider', 'google_v2');
-                        localStorage.setItem('pp_id_token', ${JSON.stringify(serverRestoredSession.token)});
-                        localStorage.setItem('pp_fname', ${JSON.stringify(serverRestoredSession.firstName)});
-                        localStorage.setItem('pp_lname', ${JSON.stringify(serverRestoredSession.lastName)});
-                        localStorage.setItem('pp_email', ${JSON.stringify(serverRestoredSession.email)});
-                    }`
-            : '';
+        const safeClientSessionJson = JSON.stringify(
+            serverRestoredSession
+                ? {
+                    authenticated: true,
+                    firstName: serverRestoredSession.firstName,
+                    lastName: serverRestoredSession.lastName,
+                    email: serverRestoredSession.email
+                }
+                : { authenticated: false, firstName: '', lastName: '', email: '' }
+        ).replace(/</g, '\\u003c');
 
         const headRouteGuardScript = `<base href="/">
         <link rel="preconnect" href="https://accounts.google.com">
@@ -796,30 +853,32 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
             (function() {
                 var baseRoute = '${canonicalBaseRoute}';
                 var isHome = (baseRoute === '/');
+                window.__PP_USER = ${safeClientSessionJson};
                 try {
-                    ${restoredSessionScript}
+                    // Purge any legacy token from localStorage; auth lives strictly in HttpOnly cookies
+                    localStorage.removeItem('pp_id_token');
+                    localStorage.removeItem('pp_auth_provider');
 
-                    // Force all pre-Google legacy OTP browsers to log out immediately
-                    if (localStorage.getItem('pp_auth_provider') !== 'google_v2') {
-                        localStorage.removeItem('pp_id_token');
+                    var isAuthed = Boolean(window.__PP_USER && window.__PP_USER.authenticated);
+                    if (isAuthed) {
+                        localStorage.setItem('pp_fname', window.__PP_USER.firstName || '');
+                        localStorage.setItem('pp_lname', window.__PP_USER.lastName || '');
+                        localStorage.setItem('pp_email', window.__PP_USER.email || '');
+                        sessionStorage.removeItem('force_login_open');
+                        sessionStorage.removeItem('pp_open_google_auth');
+                    } else {
                         localStorage.removeItem('pp_fname');
                         localStorage.removeItem('pp_lname');
                         localStorage.removeItem('pp_email');
+                        if (sessionStorage.getItem('force_login_open') === 'true') {
+                            sessionStorage.removeItem('force_login_open');
+                            sessionStorage.setItem('pp_open_google_auth', 'true');
+                        }
                     }
 
-                    var token = localStorage.getItem('pp_id_token');
-                    if (token) {
-                        // Browser is already signed in: clear any pending login popup flags
-                        sessionStorage.removeItem('force_login_open');
-                        sessionStorage.removeItem('pp_open_google_auth');
-                    } else if (sessionStorage.getItem('force_login_open') === 'true') {
-                        sessionStorage.removeItem('force_login_open');
-                        sessionStorage.setItem('pp_open_google_auth', 'true');
-                    }
-
-                    // GLOBAL SSO GUARD: Save target deep URL and send unauthenticated users to the Google Sign-In screen
+                    // GLOBAL SSO GUARD: Save target deep URL and send unauthenticated users to Sign-In
                     var isExemptAdmin = (baseRoute === '/admin-live');
-                    if (!isHome && !isExemptAdmin && !token) {
+                    if (!isHome && !isExemptAdmin && !isAuthed) {
                         sessionStorage.setItem('pp_post_login_redirect', window.location.pathname + window.location.search);
                         sessionStorage.removeItem('force_login_open');
                         sessionStorage.setItem('pp_open_google_auth', 'true');
@@ -1118,15 +1177,13 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     document.getElementById('btn-pub-zoom-reset')?.addEventListener('click', function() { setPubZoom(1); });
                     document.getElementById('btn-pub-zoom-in')?.addEventListener('click', function() { setPubZoom(zoomLevel + 0.25); });
 
-                    var token = localStorage.getItem('pp_id_token') || '';
                     var pdfBlobUrl = null;
                     var pageInfoEl = document.getElementById('pub-pdf-page-info');
                     var dlBtn = document.getElementById('btn-pub-download-pdf');
                     var openBtn = document.getElementById('btn-pub-open-pdf');
 
                     fetch(data.publishedPdfUrl, {
-                        credentials: 'same-origin',
-                        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+                        credentials: 'same-origin'
                     })
                     .then(function(r) {
                         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1821,7 +1878,25 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     }
 
                     function isUserSignedIn() {
-                        return Boolean(localStorage.getItem('pp_id_token') && localStorage.getItem('pp_auth_provider') === 'google_v2');
+                        return Boolean(window.__PP_USER && window.__PP_USER.authenticated);
+                    }
+
+                    function syncNavAuthBadge() {
+                        var signinBtn = document.getElementById('nav-signin-btn');
+                        var badge = document.getElementById('nav-profile-badge');
+                        var avatar = document.getElementById('nav-avatar');
+                        var nameEl = document.getElementById('nav-name');
+                        if (isUserSignedIn()) {
+                            var fn = (window.__PP_USER.firstName || 'S').trim();
+                            var ln = (window.__PP_USER.lastName || '').trim();
+                            if (signinBtn) signinBtn.style.display = 'none';
+                            if (badge) badge.style.display = 'flex';
+                            if (avatar) avatar.textContent = (fn.charAt(0) + ln.charAt(0)).toUpperCase();
+                            if (nameEl) nameEl.textContent = (fn + ' ' + ln).trim().toUpperCase();
+                        } else {
+                            if (signinBtn) signinBtn.style.display = 'block';
+                            if (badge) badge.style.display = 'none';
+                        }
                     }
 
                     function completePortalLogin(data) {
@@ -1829,7 +1904,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             clearInterval(activePollTimer);
                             activePollTimer = null;
                         }
-                        if (!data || !data.success || !data.token) {
+                        if (!data || !data.success) {
                             var statusEl = document.getElementById('pp-google-auth-status');
                             if (statusEl) {
                                 statusEl.style.color = '#dc2626';
@@ -1839,8 +1914,14 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             }
                             return;
                         }
-                        localStorage.setItem('pp_auth_provider', 'google_v2');
-                        localStorage.setItem('pp_id_token', data.token);
+                        window.__PP_USER = {
+                            authenticated: true,
+                            firstName: data.firstName || '',
+                            lastName: data.lastName || '',
+                            email: data.email || ''
+                        };
+                        localStorage.removeItem('pp_id_token');
+                        localStorage.removeItem('pp_auth_provider');
                         localStorage.setItem('pp_fname', data.firstName || '');
                         localStorage.setItem('pp_lname', data.lastName || '');
                         localStorage.setItem('pp_email', data.email || '');
@@ -2053,7 +2134,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             fetch('/api/auth/mail-app/poll?pollId=' + encodeURIComponent(pollId))
                                 .then(function(r) { return r.json(); })
                                 .then(function(d) {
-                                    if (d && d.approved && d.token) {
+                                    if (d && d.approved) {
                                         clearInterval(activePollTimer);
                                         activePollTimer = null;
                                         completePortalLogin(d);
@@ -2264,6 +2345,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             e.preventDefault();
                             e.stopPropagation();
                             e.stopImmediatePropagation();
+                            window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
                             localStorage.removeItem('pp_auth_provider');
                             localStorage.removeItem('pp_id_token');
                             localStorage.removeItem('pp_fname');
@@ -2305,6 +2387,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
 
                     window.addEventListener('DOMContentLoaded', function() {
                         killLegacyOtpModal();
+                        syncNavAuthBadge();
 
                         if (isUserSignedIn()) {
                             sessionStorage.removeItem('pp_open_google_auth');
@@ -4253,22 +4336,63 @@ function extractAdminKey(req) {
     return '';
 }
 
-function requireAdminAuth(req, res, next) {
+// Admin Session Endpoints (Registered before requireAdminAuth so login/session/logout operate cleanly)
+app.post('/api/admin/login', async (req, res) => {
     const clientIp = getClientIp(req);
+    res.setHeader('Cache-Control', 'no-store');
     if (isAdminAuthLocked(clientIp)) {
         return res.status(429).json({ success: false, error: 'Too many failed admin attempts. Please wait 15 minutes.' });
     }
     const providedKey = extractAdminKey(req);
-    if (!APPS_SECRET || !providedKey || !safeCompareStrings(providedKey, APPS_SECRET)) {
+    if (!ADMIN_SECRET || !providedKey || !safeCompareStrings(providedKey, ADMIN_SECRET)) {
         recordAdminAuthFailure(clientIp);
         return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
     }
     clearAdminAuthFailures(clientIp);
+    const sessionToken = createAdminSessionToken();
+    res.cookie(ADMIN_COOKIE_NAME, sessionToken, getAdminCookieOptions(req));
+    return res.json({ success: true, authenticated: true });
+});
+
+app.get('/api/admin/session', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    const session = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
+    if (!session) {
+        if (parseCookieFromString(req.headers['cookie'], ADMIN_COOKIE_NAME)) {
+            res.clearCookie(ADMIN_COOKIE_NAME, getAdminCookieOptions(req, true));
+        }
+        return res.json({ authenticated: false });
+    }
+    return res.json({ authenticated: true });
+});
+
+app.post('/api/admin/logout', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+        const session = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
+        if (session && session.signature) {
+            await stateStore.set(`blacklist:admin:${session.signature}`, '1', ADMIN_SESSION_MAX_AGE_SEC);
+        }
+    } catch {}
+    res.clearCookie(ADMIN_COOKIE_NAME, getAdminCookieOptions(req, true));
+    return res.json({ success: true });
+});
+
+async function requireAdminAuth(req, res, next) {
+    const clientIp = getClientIp(req);
+    if (isAdminAuthLocked(clientIp)) {
+        return res.status(429).json({ success: false, error: 'Too many failed admin attempts. Please wait 15 minutes.' });
+    }
+    const adminSession = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
+    if (!adminSession || !adminSession.valid) {
+        return res.status(403).json({ success: false, error: 'Admin session required. Please unlock with your Admin Secret Key.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    req.adminSession = adminSession;
     next();
 }
 
-// Protect every admin HTTP endpoint with IP brute-force lockout + Cache-Control: no-store
+// Protect every admin HTTP endpoint with signed HttpOnly admin cookie + Cache-Control: no-store
 app.use(['/api/admin', '/api/live/admin', '/api/live/rtc/admin'], requireAdminAuth);
 
 function validateRoomId(raw) {
@@ -5320,17 +5444,11 @@ app.post('/api/auth/google', async (req, res) => {
 
         await stateStore.set(`ip:verified:${clientIp}`, '1', TOKEN_MAX_AGE_SEC);
 
-        res.cookie(AUTH_COOKIE_NAME, authToken, {
-            httpOnly: true,
-            secure: isSecureConnection(req),
-            sameSite: 'strict',
-            maxAge: TOKEN_MAX_AGE_MS,
-            path: '/'
-        });
+        res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
+        res.setHeader('Cache-Control', 'no-store');
 
         res.json({
             success: true,
-            token: authToken,
             firstName: finalFirstName,
             lastName: finalLastName,
             email
@@ -5432,16 +5550,11 @@ app.get('/api/auth/mail-app/magic', async (req, res) => {
             }), 300);
         }
 
-        res.cookie(AUTH_COOKIE_NAME, authToken, {
-            httpOnly: true,
-            secure: isSecureConnection(req),
-            sameSite: 'strict',
-            maxAge: TOKEN_MAX_AGE_MS,
-            path: '/'
-        });
+        res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
 
         const nonce = res.locals.cspNonce;
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
         res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Signed In — Pioneers Prep</title></head>
         <body style="font-family:-apple-system,sans-serif;background:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;text-align:center;">
             <div style="background:#fff;padding:28px;border-radius:16px;max-width:380px;width:100%;box-shadow:0 10px 25px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
@@ -5452,8 +5565,8 @@ app.get('/api/auth/mail-app/magic', async (req, res) => {
             </div>
             <script nonce="${nonce}">
                 try {
-                    localStorage.setItem('pp_auth_provider', 'google_v2');
-                    localStorage.setItem('pp_id_token', ${JSON.stringify(authToken)});
+                    localStorage.removeItem('pp_id_token');
+                    localStorage.removeItem('pp_auth_provider');
                     localStorage.setItem('pp_fname', ${JSON.stringify(finalFirstName)});
                     localStorage.setItem('pp_lname', ${JSON.stringify(finalLastName)});
                     localStorage.setItem('pp_email', ${JSON.stringify(cleanEmail)});
@@ -5480,17 +5593,11 @@ app.get('/api/auth/mail-app/poll', async (req, res) => {
         const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (data && data.status === 'approved' && data.token) {
             await stateStore.del(`mailauth:poll:${pollId}`);
-            res.cookie(AUTH_COOKIE_NAME, data.token, {
-                httpOnly: true,
-                secure: isSecureConnection(req),
-                sameSite: 'strict',
-                maxAge: TOKEN_MAX_AGE_MS,
-                path: '/'
-            });
+            res.cookie(AUTH_COOKIE_NAME, data.token, getStudentCookieOptions(req));
+            res.setHeader('Cache-Control', 'no-store');
             return res.json({
                 approved: true,
                 success: true,
-                token: data.token,
                 firstName: data.firstName,
                 lastName: data.lastName,
                 email: data.email
@@ -5545,17 +5652,11 @@ app.post('/api/auth/mail-app/verify', async (req, res) => {
 
         await stateStore.set(`ip:verified:${clientIp}`, '1', TOKEN_MAX_AGE_SEC);
 
-        res.cookie(AUTH_COOKIE_NAME, authToken, {
-            httpOnly: true,
-            secure: isSecureConnection(req),
-            sameSite: 'strict',
-            maxAge: TOKEN_MAX_AGE_MS,
-            path: '/'
-        });
+        res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
+        res.setHeader('Cache-Control', 'no-store');
 
         res.json({
             success: true,
-            token: authToken,
             firstName: finalFirstName,
             lastName: finalLastName,
             email: cleanEmail
@@ -5565,10 +5666,32 @@ app.post('/api/auth/mail-app/verify', async (req, res) => {
     }
 });
 
+// Safe Session Status Endpoint (Returns non-secret UI metadata from HttpOnly cookie)
+app.get('/api/auth/session', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+        const cookieToken = parseCookieFromString(req.headers['cookie'], AUTH_COOKIE_NAME);
+        if (!cookieToken) return res.json({ authenticated: false });
+        const authCheck = await verifyAuthToken(cookieToken, null, false);
+        if (!authCheck || !authCheck.valid) {
+            res.clearCookie(AUTH_COOKIE_NAME, getStudentCookieOptions(req, true));
+            return res.json({ authenticated: false });
+        }
+        return res.json({
+            authenticated: true,
+            firstName: authCheck.firstName || '',
+            lastName: authCheck.lastName || '',
+            email: authCheck.email || ''
+        });
+    } catch {
+        return res.json({ authenticated: false });
+    }
+});
+
 // Secure Logout Endpoint (Token Revocation)
 app.post('/api/logout', async (req, res) => {
     try {
-        const token = extractAuthToken(req);
+        const token = parseCookieFromString(req.headers['cookie'], AUTH_COOKIE_NAME);
         if (token) {
             const parts = token.split('|||');
             if (parts.length === 2) {
@@ -5576,7 +5699,7 @@ app.post('/api/logout', async (req, res) => {
                 await stateStore.set(`blacklist:token:${signature}`, '1', TOKEN_MAX_AGE_SEC);
             }
         }
-        res.clearCookie(AUTH_COOKIE_NAME);
+        res.clearCookie(AUTH_COOKIE_NAME, getStudentCookieOptions(req, true));
         res.json({ success: true });
     } catch (err) {
         res.status(500).json({ success: false });
@@ -6011,9 +6134,19 @@ async function loadActiveRoomsFromRedis() {
     } catch {}
 }
 
-// Step 4: Return Active Rooms for the Student 1-Click "Join Room" Lobby
+// Step 4: Return Active Rooms strictly to signed-in students or verified admins
 app.get('/api/live/rooms', async (req, res) => {
     try {
+        res.setHeader('Cache-Control', 'no-store');
+        const ssoToken = parseCookieFromString(req.headers['cookie'], AUTH_COOKIE_NAME);
+        const studentAuth = ssoToken ? await verifyAuthToken(ssoToken, null, false) : null;
+        const adminAuth = (!studentAuth || !studentAuth.valid)
+            ? await verifyAdminSessionCookieFromHeader(req.headers['cookie'])
+            : null;
+        if ((!studentAuth || !studentAuth.valid) && (!adminAuth || !adminAuth.valid)) {
+            return res.status(401).json({ success: false, error: 'Authentication required.', rooms: [] });
+        }
+
         await loadActiveRoomsFromRedis();
         const now = Date.now();
         const rooms = [];
@@ -6033,11 +6166,10 @@ app.get('/api/live/rooms', async (req, res) => {
     }
 });
 
-// Step 5: Admin Mute / Unmute / Remove (Kick) Student Control
+// Step 5: Admin Mute / Unmute / Remove (Kick) Student Control (Protected by requireAdminAuth)
 app.post('/api/live/admin/moderate-student', async (req, res) => {
     try {
-        const { adminKey, quizId, studentName, action } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized Admin' });
+        const { quizId, studentName, action } = req.body;
 
         const cleanId = path.basename(String(quizId || '')).trim();
         const targetName = String(studentName || '').trim();
@@ -6278,8 +6410,7 @@ async function emitAdminBoard(cleanId) {
 // Step 1: Admin Creates a Named Room (resumes intact if an active room with the same name already exists)
 app.post('/api/live/admin/start', async (req, res) => {
     try {
-        const { adminKey, quizId, questionFile } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized Admin' });
+        const { quizId, questionFile } = req.body;
 
         const rawRoomName = String(quizId || '').trim();
         const cleanId = path.basename(rawRoomName).trim();
@@ -6368,8 +6499,7 @@ app.post('/api/live/admin/start', async (req, res) => {
 // Admin Rejoin Last Active Room (after disconnect or accidental browser close)
 app.post('/api/live/admin/resume', async (req, res) => {
     try {
-        const { adminKey, quizId } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized Admin' });
+        const { quizId } = req.body;
 
         const cleanId = path.basename(String(quizId || '')).trim();
         if (!cleanId) return res.status(400).json({ error: 'Room ID is required.' });
@@ -6409,8 +6539,7 @@ app.post('/api/live/admin/resume', async (req, res) => {
 // Step 2: Admin Selects or Switches Question Set from /livemock Dropdown (Screen 1 or Screen 2)
 app.post('/api/live/admin/select-quiz', async (req, res) => {
     try {
-        const { adminKey, quizId, questionFile, screen } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized Admin' });
+        const { quizId, questionFile, screen } = req.body;
 
         const cleanId = path.basename(String(quizId || '')).trim();
         const screenNum = Number(screen) === 2 ? 2 : 1;
@@ -6533,8 +6662,7 @@ app.post('/api/live/admin/select-quiz', async (req, res) => {
 // Admin: Switch Student Main Screen Mode ('question', 'presentation', 'both')
 app.post('/api/live/rtc/admin/mode', async (req, res) => {
     try {
-        const { adminKey, quizId, broadcastMode } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized' });
+        const { quizId, broadcastMode } = req.body;
 
         const cleanId = path.basename(String(quizId || '')).trim();
         const stateStr = await stateStore.get(`live:state:${cleanId}`);
@@ -6554,8 +6682,7 @@ app.post('/api/live/rtc/admin/mode', async (req, res) => {
 // Admin: Clear Current Question Responses (Screen 1 or Screen 2)
 app.post('/api/live/admin/clear-question', async (req, res) => {
     try {
-        const { adminKey, quizId, screen } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized' });
+        const { quizId, screen } = req.body;
 
         const cleanId = path.basename(String(quizId || '')).trim();
         const screenNum = Number(screen) === 2 ? 2 : 1;
@@ -6590,8 +6717,7 @@ app.post('/api/live/admin/clear-question', async (req, res) => {
 // Admin: End Room
 app.post('/api/live/admin/end', async (req, res) => {
     try {
-        const { adminKey, quizId } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized' });
+        const { quizId } = req.body;
         const cleanId = path.basename(String(quizId)).trim();
 
         const stateStr = await stateStore.get(`live:state:${cleanId}`);
@@ -6645,8 +6771,7 @@ app.post('/api/live/admin/end', async (req, res) => {
 // Admin: Change Question Index (Screen 1 or Screen 2)
 app.post('/api/live/admin/set-index', async (req, res) => {
     try {
-        const { adminKey, quizId, index, screen } = req.body;
-        if (!safeCompareStrings(adminKey, APPS_SECRET)) return res.status(403).json({ error: 'Unauthorized' });
+        const { quizId, index, screen } = req.body;
 
         const cleanId = path.basename(String(quizId)).trim();
         const screenNum = Number(screen) === 2 ? 2 : 1;
@@ -7205,16 +7330,10 @@ serveDynamicHtml = function(req, res, fileName, canonicalBaseRoute) {
     var isSyncingDom = false;
 
     function getAdminCredsSafe() {
-        var key = '';
         var quizId = '';
-        try {
-            if (typeof getSavedAdminKey === 'function') key = getSavedAdminKey() || '';
-            else key = (document.getElementById('admin-key') && document.getElementById('admin-key').value.trim()) || '';
-        } catch (e) {}
         try {
             if (typeof getAdminCreds === 'function') {
                 var c = getAdminCreds() || {};
-                if (!key && c.adminKey) key = c.adminKey;
                 quizId = c.quizId || '';
             }
         } catch (e) {}
@@ -7224,7 +7343,7 @@ serveDynamicHtml = function(req, res, fileName, canonicalBaseRoute) {
                 quizId = saved.quizId || (document.getElementById('quiz-id') && document.getElementById('quiz-id').value.trim()) || '';
             } catch (e) {}
         }
-        return { adminKey: key, quizId: quizId };
+        return { quizId: quizId };
     }
 
     function isBoardActive() {
@@ -7279,16 +7398,12 @@ serveDynamicHtml = function(req, res, fileName, canonicalBaseRoute) {
             statusEl.textContent = 'Saving...';
             statusEl.style.color = '#93c5fd';
         }
-        var headers = { 'Content-Type': 'application/json' };
-        if (creds.adminKey) headers['X-Admin-Key'] = creds.adminKey;
-
         try {
             var res = await fetch('/api/live/admin/manual-score', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: headers,
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    adminKey: creds.adminKey,
                     mode: 'save',
                     quizId: creds.quizId,
                     screen: screenNum,
@@ -7455,17 +7570,14 @@ serveDynamicHtml = function(req, res, fileName, canonicalBaseRoute) {
     async function fetchLiveOralState() {
         if (!isBoardActive()) return;
         var creds = getAdminCredsSafe();
-        if (!creds.quizId) return;
-        var headers = { 'Content-Type': 'application/json' };
-        if (creds.adminKey) headers['X-Admin-Key'] = creds.adminKey;
+        if (!creds.quizId || !window.isAdminAuthenticated) return;
 
         try {
             var res = await fetch('/api/live/admin/manual-score', {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: headers,
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    adminKey: creds.adminKey,
                     mode: 'state',
                     quizId: creds.quizId
                 })
@@ -7740,16 +7852,10 @@ app.get('/api/livekit/token', async (req, res) => {
         const isAdmin = rawName.toLowerCase() === 'admin';
 
         if (isAdmin) {
-            const clientIp = getClientIp(req);
-            if (isAdminAuthLocked(clientIp)) {
-                return res.status(429).json({ error: "Too many failed admin attempts. Please wait 15 minutes." });
-            }
-            const adminKey = extractAdminKey(req);
-            if (!APPS_SECRET || !adminKey || !safeCompareStrings(adminKey, APPS_SECRET)) {
-                recordAdminAuthFailure(clientIp);
+            const adminSession = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
+            if (!adminSession || !adminSession.valid) {
                 return res.status(403).json({ error: "Unauthorized Admin LiveKit token request." });
             }
-            clearAdminAuthFailures(clientIp);
         }
 
         let canStudentPublish = true;
@@ -7798,10 +7904,6 @@ app.get('/api/livekit/token', async (req, res) => {
 // 1. Get all registered accounts, test histories, and purchase records (Deduplicated)
 app.post('/api/admin/users/list', async (req, res) => {
     try {
-        const { adminKey } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
 
         const usersMap = new Map();
 
@@ -7925,10 +8027,7 @@ app.post('/api/admin/users/list', async (req, res) => {
 // 2. Targetedly delete a user's test history, purchase history, or deregister account
 app.post('/api/admin/users/delete-data', async (req, res) => {
     try {
-        const { adminKey, email, dataType } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
+        const { email, dataType } = req.body;
 
         const cleanEmail = String(email || '').trim().toLowerCase();
         if (!cleanEmail) return res.status(400).json({ error: 'Missing email.' });
@@ -8011,10 +8110,6 @@ app.post('/api/admin/users/delete-data', async (req, res) => {
 // 3. List all JSON files across all folders for the dropdown
 app.post('/api/admin/json-files/list', async (req, res) => {
     try {
-        const { adminKey } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
 
         const allFolders = [
             path.join(__dirname, 'quizzes'),
@@ -8054,10 +8149,7 @@ app.post('/api/admin/json-files/list', async (req, res) => {
 // 4. Get attempts and scores for a specific test file ID
 app.post('/api/admin/quiz-attempts', async (req, res) => {
     try {
-        const { adminKey, quizId } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
+        const { quizId } = req.body;
 
         const cleanQuizId = path.basename(String(quizId || '')).trim().toLowerCase();
         const attempts = [];
@@ -8520,10 +8612,6 @@ async function deleteQuizFolderAttempt(reportId) {
 // 5. List all permanently archived Live Room reports + attempted /quizzes test reports
 app.post('/api/admin/live-reports/list', async (req, res) => {
     try {
-        const { adminKey } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
 
         // Auto-recover any recently ended live rooms still within their 8-hour Redis TTL
         try {
@@ -8571,10 +8659,7 @@ app.post('/api/admin/live-reports/list', async (req, res) => {
 // 6. Fetch full scorecard & breakdown for a single archived Live Room or /quizzes student report
 app.post('/api/admin/live-reports/detail', async (req, res) => {
     try {
-        const { adminKey, reportId } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
+        const { reportId } = req.body;
         const cleanReportId = String(reportId || '').trim();
         const report = cleanReportId.startsWith('qa_')
             ? await getQuizFolderAttemptDetail(cleanReportId)
@@ -8624,10 +8709,7 @@ function deletePermanentLiveReport(reportId) {
 // 7. Permanently delete a single student's archived Live Room or /quizzes performance report
 app.post('/api/admin/live-reports/delete', async (req, res) => {
     try {
-        const { adminKey, reportId } = req.body;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key' });
-        }
+        const { reportId } = req.body;
         const cleanReportId = String(reportId || '').trim();
         if (!cleanReportId) {
             return res.status(400).json({ error: 'Missing report ID.' });
@@ -8651,11 +8733,6 @@ app.post('/api/admin/live-reports/publish-result', (req, res, next) => {
     });
 }, async (req, res) => {
     try {
-        const providedKey = extractAdminKey(req);
-        if (!APPS_SECRET || !safeCompareStrings(providedKey, APPS_SECRET)) {
-            return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
-        }
-
         const { reportId, pdfBase64, fileName } = req.body || {};
         const decoded = decodeQuizAttemptReportId(String(reportId || '').trim());
         if (!decoded) {
@@ -8716,10 +8793,6 @@ app.post('/api/admin/live-reports/publish-result', (req, res, next) => {
 // 9. Admin: Preview/Download Published Checked PDF
 app.post('/api/admin/live-reports/published-pdf', async (req, res) => {
     try {
-        const providedKey = extractAdminKey(req);
-        if (!APPS_SECRET || !safeCompareStrings(providedKey, APPS_SECRET)) {
-            return res.status(403).json({ error: 'Unauthorized Admin Key.' });
-        }
         const decoded = decodeQuizAttemptReportId(String(req.body?.reportId || '').trim());
         if (!decoded) return res.status(400).json({ error: 'Invalid report ID.' });
 
@@ -8901,7 +8974,8 @@ io.on("connection", (socket) => {
         const liveAuth = verifyLiveRoomToken(token);
         if (liveAuth && liveAuth.quizId !== cleanId) return;
 
-        const ssoAuth = !liveAuth ? await verifyAuthToken(token, null, false) : null;
+        const cookieSsoToken = !liveAuth ? parseCookieFromString(socket.handshake.headers?.cookie, AUTH_COOKIE_NAME) : null;
+        const ssoAuth = !liveAuth ? await verifyAuthToken(cookieSsoToken, null, false) : null;
         if (!liveAuth && (!ssoAuth || !ssoAuth.valid)) return;
 
         const rawRoomState = await stateStore.get(`live:state:${cleanId}`);
@@ -9036,20 +9110,9 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("join-admin-room", async ({ quizId, adminKey } = {}) => {
-        const sockIp = String(
-            socket.handshake.headers['cf-connecting-ip'] ||
-            (socket.handshake.headers['x-forwarded-for'] || '').split(',')[0] ||
-            socket.handshake.address ||
-            'unknown'
-        ).trim().slice(0, 64);
-
-        if (isAdminAuthLocked(sockIp)) return;
-        if (!APPS_SECRET || !safeCompareStrings(adminKey, APPS_SECRET)) {
-            recordAdminAuthFailure(sockIp);
-            return;
-        }
-        clearAdminAuthFailures(sockIp);
+    socket.on("join-admin-room", async ({ quizId } = {}) => {
+        const adminSession = await verifyAdminSessionCookieFromHeader(socket.handshake.headers?.cookie);
+        if (!adminSession || !adminSession.valid) return;
 
         const cleanId = validateRoomId(quizId);
         if (!cleanId) return;
