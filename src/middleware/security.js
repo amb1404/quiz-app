@@ -19,6 +19,8 @@ const {
     getClientIp
 } = require('../services/stateStore');
 
+const { logSecurityEvent } = require('../services/securityLogger');
+
 // ============================================================================
 // 1. STRING SANITIZATION & CONSTANT-TIME COMPARISONS
 // ============================================================================
@@ -510,6 +512,7 @@ function applyCoreSecurityMiddleware(app) {
 
         const fetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
         if (fetchSite === 'cross-site') {
+            logSecurityEvent({ event: 'CSRF_CROSS_SITE_BLOCKED', severity: 'warn', req, details: { fetchSite } });
             return res.status(403).json({ success: false, error: 'Cross-site request blocked.' });
         }
 
@@ -526,6 +529,7 @@ function applyCoreSecurityMiddleware(app) {
         const origin = req.headers['origin'];
         if (typeof origin === 'string' && origin.trim() !== '') {
             if (!isTrustedSource(origin)) {
+                logSecurityEvent({ event: 'CSRF_ORIGIN_BLOCKED', severity: 'warn', req, details: { origin } });
                 return res.status(403).json({ success: false, error: 'Untrusted request origin.' });
             }
             return next();
@@ -534,12 +538,14 @@ function applyCoreSecurityMiddleware(app) {
         const referer = req.headers['referer'];
         if (typeof referer === 'string' && referer.trim() !== '') {
             if (!isTrustedSource(referer)) {
+                logSecurityEvent({ event: 'CSRF_REFERER_BLOCKED', severity: 'warn', req, details: { referer } });
                 return res.status(403).json({ success: false, error: 'Untrusted request referer.' });
             }
             return next();
         }
 
         if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+            logSecurityEvent({ event: 'CSRF_FETCH_SITE_BLOCKED', severity: 'warn', req, details: { fetchSite } });
             return res.status(403).json({ success: false, error: 'Forbidden request source.' });
         }
         next();
@@ -557,6 +563,7 @@ function applyHardeningAndAdminAuth(app) {
             const forbiddenQueryKeys = ['adminKey', 'adminkey', 'secretKey', 'secretkey', 'timerSecret', 'livekitSecret'];
             for (const fk of forbiddenQueryKeys) {
                 if (Object.prototype.hasOwnProperty.call(req.query, fk)) {
+                    logSecurityEvent({ event: 'SECRET_IN_QUERY_BLOCKED', severity: 'critical', req, details: { param: fk } });
                     return res.status(400).json({ success: false, error: 'Secrets must not be passed in URL query parameters.' });
                 }
             }
@@ -564,6 +571,7 @@ function applyHardeningAndAdminAuth(app) {
 
         // Block Prototype Pollution payloads across body, query, and params
         if (hasPrototypePollutionKeys(req.body) || hasPrototypePollutionKeys(req.query) || hasPrototypePollutionKeys(req.params)) {
+            logSecurityEvent({ event: 'PROTOTYPE_POLLUTION_BLOCKED', severity: 'critical', req });
             return res.status(400).json({ error: 'Malformed request payload rejected.' });
         }
 
@@ -571,6 +579,7 @@ function applyHardeningAndAdminAuth(app) {
         if (req.method === 'POST' && req.path !== '/api/submit' && req.path !== '/api/pause-quiz' && req.path !== '/api/admin/live-reports/publish-result') {
             const contentLength = parseInt(req.headers['content-length'] || '0', 10);
             if (contentLength > 102400) {
+                logSecurityEvent({ event: 'OVERSIZED_PAYLOAD_BLOCKED', severity: 'warn', req, details: { contentLength } });
                 return res.status(413).json({ error: 'Payload too large.' });
             }
         }
@@ -579,10 +588,12 @@ function applyHardeningAndAdminAuth(app) {
         const clientIp = getClientIp(req);
         if (req.path === '/api/send-otp' || req.path === '/api/request-otp') {
             if (!checkRamVelocity(clientIp, 'otp_send', 4, 10 * 60 * 1000)) {
+                logSecurityEvent({ event: 'OTP_VELOCITY_LIMIT', severity: 'warn', req });
                 return res.status(429).json({ error: 'Too many OTP requests. Please wait 10 minutes.' });
             }
         } else if (req.path.startsWith('/api/')) {
             if (!checkRamVelocity(clientIp, 'api_global', 120, 60 * 1000)) {
+                logSecurityEvent({ event: 'API_GLOBAL_VELOCITY_LIMIT', severity: 'warn', req });
                 return res.status(429).json({ error: 'Rate limit exceeded. Please slow down.' });
             }
         }
@@ -594,16 +605,19 @@ function applyHardeningAndAdminAuth(app) {
         const clientIp = getClientIp(req);
         res.setHeader('Cache-Control', 'no-store');
         if (isAdminAuthLocked(clientIp)) {
+            logSecurityEvent({ event: 'ADMIN_LOGIN_LOCKED', severity: 'critical', req, actor: 'admin' });
             return res.status(429).json({ success: false, error: 'Too many failed admin attempts. Please wait 15 minutes.' });
         }
         const providedKey = extractAdminKey(req);
         if (!ADMIN_SECRET || !providedKey || !safeCompareStrings(providedKey, ADMIN_SECRET)) {
             recordAdminAuthFailure(clientIp);
+            logSecurityEvent({ event: 'ADMIN_LOGIN_FAILED', severity: 'critical', req, actor: 'admin' });
             return res.status(403).json({ success: false, error: 'Unauthorized Admin Key.' });
         }
         clearAdminAuthFailures(clientIp);
         const sessionToken = createAdminSessionToken();
         res.cookie(ADMIN_COOKIE_NAME, sessionToken, getAdminCookieOptions(req));
+        logSecurityEvent({ event: 'ADMIN_LOGIN_SUCCESS', severity: 'info', req, actor: 'admin' });
         return res.json({ success: true, authenticated: true });
     });
 
@@ -628,6 +642,7 @@ function applyHardeningAndAdminAuth(app) {
             }
         } catch {}
         res.clearCookie(ADMIN_COOKIE_NAME, getAdminCookieOptions(req, true));
+        logSecurityEvent({ event: 'ADMIN_LOGOUT', severity: 'info', req, actor: 'admin' });
         return res.json({ success: true });
     });
 

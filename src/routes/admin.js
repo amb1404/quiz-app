@@ -9,6 +9,7 @@ const {
 } = require('../config');
 
 const { stateStore } = require('../services/stateStore');
+const { getRecentSecurityEvents } = require('../services/securityLogger');
 
 const {
     submitJsonParser,
@@ -983,6 +984,17 @@ function registerAdminRoutes(app) {
             return res.send(loaded.buffer);
         } catch (err) {
             return res.status(500).json({ error: 'Failed to load published PDF.' });
+        }
+    });
+
+    // 10. Admin: View Recent Centralized Security Audit Events
+    app.post('/api/admin/security-events', async (req, res) => {
+        try {
+            const { limit, severity } = req.body || {};
+            const events = await getRecentSecurityEvents({ limit, severity });
+            res.json({ success: true, count: events.length, events });
+        } catch (err) {
+            res.status(500).json({ success: false, error: 'Failed to load security audit events.' });
         }
     });
 }
