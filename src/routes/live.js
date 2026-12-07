@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { AccessToken } = require('livekit-server-sdk');
+const { AccessToken, RoomServiceClient } = require('livekit-server-sdk');
 
 const {
     ROOT_DIR,
@@ -15,6 +15,81 @@ const {
     updateBoardSecurely,
     getClientIp
 } = require('../services/stateStore');
+
+const { logSecurityEvent } = require('../services/securityLogger');
+
+let cachedLivekitRoomService = null;
+function getLivekitRoomService() {
+    const apiKey = (process.env.LIVEKIT_API_KEY || '').trim();
+    const apiSecret = (process.env.LIVEKIT_API_SECRET || '').trim();
+    if (!apiKey || !apiSecret) return null;
+
+    const rawUrl = (process.env.LIVEKIT_URL || process.env.LIVEKIT_WS_URL || 'https://pioneers-prep-efmg740j.livekit.cloud').trim();
+    const httpHost = rawUrl
+        .replace(/^wss:\/\//i, 'https://')
+        .replace(/^ws:\/\//i, 'http://')
+        .replace(/:443(\/|$)/, '$1')
+        .replace(/\/+$/, '');
+
+    if (!cachedLivekitRoomService || cachedLivekitRoomService._ppHost !== httpHost) {
+        const client = new RoomServiceClient(httpHost, apiKey, apiSecret);
+        client._ppHost = httpHost;
+        cachedLivekitRoomService = client;
+    }
+    return cachedLivekitRoomService;
+}
+
+async function enforceLivekitModeration(cleanId, targetName, action) {
+    const result = { enforced: false, participantsMatched: 0, tracksMuted: 0 };
+    const sfu = getLivekitRoomService();
+    if (!sfu) return result;
+
+    try {
+        const participants = await sfu.listParticipants(cleanId);
+        if (!Array.isArray(participants) || participants.length === 0) return result;
+
+        const targetLower = String(targetName || '').trim().toLowerCase();
+        const stripHexSuffix = (id) => String(id || '').replace(/_[a-f0-9]{4}$/i, '').trim().toLowerCase();
+
+        const matched = participants.filter((p) => {
+            const pid = String(p?.identity || '').trim();
+            if (!pid || pid.toLowerCase() === 'admin') return false;
+            return pid.toLowerCase() === targetLower || stripHexSuffix(pid) === targetLower;
+        });
+
+        result.participantsMatched = matched.length;
+        for (const p of matched) {
+            if (action === 'kick') {
+                await sfu.removeParticipant(cleanId, p.identity);
+                result.enforced = true;
+            } else if (action === 'mute') {
+                await sfu.updateParticipant(cleanId, p.identity, undefined, {
+                    canPublish: false,
+                    canPublishData: false,
+                    canSubscribe: true
+                });
+                const tracks = Array.isArray(p.tracks) ? p.tracks : [];
+                for (const t of tracks) {
+                    if (t && t.sid && !t.muted) {
+                        await sfu.mutePublishedTrack(cleanId, p.identity, t.sid, true);
+                        result.tracksMuted++;
+                    }
+                }
+                result.enforced = true;
+            } else if (action === 'unmute') {
+                await sfu.updateParticipant(cleanId, p.identity, undefined, {
+                    canPublish: true,
+                    canPublishData: true,
+                    canSubscribe: true
+                });
+                result.enforced = true;
+            }
+        }
+    } catch (err) {
+        console.warn(`[LiveKit SFU Moderation] ${action} failed for ${cleanId}:`, err?.message || err);
+    }
+    return result;
+}
 
 const {
     safeCompareHex,
@@ -612,7 +687,7 @@ function registerLiveRoutes(app, liveSocket) {
         }
     });
 
-    // Step 5: Admin Mute / Unmute / Remove (Kick) Student Control (Protected by requireAdminAuth)
+    // Step 5: Admin Mute / Unmute / Remove (Kick) Student Control (Server-Side SFU + Socket.IO Enforced)
     app.post('/api/live/admin/moderate-student', async (req, res) => {
         try {
             const { quizId, studentName, action } = req.body;
@@ -636,10 +711,52 @@ function registerLiveRoutes(app, liveSocket) {
                 return board;
             });
 
-            await emitAdminBoard(cleanId);
-            io.to(cleanId).emit('student-moderated', { studentName: targetName, action });
+            // 1. Authoritative LiveKit SFU enforcement (cannot be bypassed by client DevTools)
+            const sfuResult = await enforceLivekitModeration(cleanId, targetName, action);
 
-            res.json({ success: true, studentName: targetName, action });
+            // 2. Notify room and forcibly sever kicked student sockets server-side
+            io.to(cleanId).emit('student-moderated', { studentName: targetName, action });
+            if (action === 'kick') {
+                const presenceKey = `${cleanId}:::${targetName}`;
+                clearHiddenRosterTimer(presenceKey);
+                liveBackgroundedStudents.delete(presenceKey);
+                if (liveDisconnectTimers.has(presenceKey)) {
+                    clearTimeout(liveDisconnectTimers.get(presenceKey));
+                    liveDisconnectTimers.delete(presenceKey);
+                }
+                const sockSet = liveStudentSockets.get(presenceKey);
+                if (sockSet && sockSet.size > 0) {
+                    for (const sid of sockSet) {
+                        const sObj = io.sockets.sockets.get(sid);
+                        if (sObj) {
+                            sObj.emit('student-moderated', { studentName: targetName, action: 'kick' });
+                            sObj.leave(cleanId);
+                            sObj.quizId = null;
+                            sObj.studentName = null;
+                            sObj.sessionId = null;
+                        }
+                    }
+                    sockSet.clear();
+                    liveStudentSockets.delete(presenceKey);
+                }
+            }
+
+            await emitAdminBoard(cleanId);
+            logSecurityEvent({
+                event: 'LIVE_STUDENT_MODERATED',
+                severity: action === 'kick' ? 'warn' : 'info',
+                req,
+                actor: 'admin',
+                details: {
+                    room: cleanId,
+                    studentName: targetName,
+                    action,
+                    sfuEnforced: sfuResult.enforced,
+                    tracksMuted: sfuResult.tracksMuted
+                }
+            });
+
+            res.json({ success: true, studentName: targetName, action, sfuEnforced: sfuResult.enforced });
         } catch (err) {
             res.status(500).json({ error: 'Failed to moderate student.' });
         }
@@ -1514,6 +1631,7 @@ function registerLiveRoutes(app, liveSocket) {
             if (isAdmin) {
                 const adminSession = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
                 if (!adminSession || !adminSession.valid) {
+                    logSecurityEvent({ event: 'LIVEKIT_ADMIN_TOKEN_DENIED', severity: 'critical', req, details: { room: cleanId } });
                     return res.status(403).json({ error: "Unauthorized Admin LiveKit token request." });
                 }
             }
@@ -1531,9 +1649,15 @@ function registerLiveRoutes(app, liveSocket) {
                 const board = rawBoard ? (typeof rawBoard === 'string' ? JSON.parse(rawBoard) : rawBoard) : {};
                 const studentRec = board[resolvedStudentName];
                 if (studentRec) {
-                    if (studentRec.kicked) return res.status(403).json({ error: "Removed from room." });
+                    if (studentRec.kicked) {
+                        logSecurityEvent({ event: 'LIVEKIT_KICKED_TOKEN_BLOCKED', severity: 'warn', req, actor: liveCheck.email, details: { room: cleanId } });
+                        return res.status(403).json({ error: "Removed from room." });
+                    }
                     if (studentRec.activeSessionId && liveCheck.sessionId && studentRec.activeSessionId !== liveCheck.sessionId) {
                         return res.status(409).json({ error: "Session replaced by a newer login." });
+                    }
+                    if (studentRec.muted) {
+                        canStudentPublish = false;
                     }
                 }
             }
@@ -1550,6 +1674,7 @@ function registerLiveRoutes(app, liveSocket) {
                 roomJoin: true,
                 room: cleanId,
                 canPublish: isAdmin ? true : canStudentPublish,
+                canPublishData: isAdmin ? true : canStudentPublish,
                 canSubscribe: true
             });
             res.json({ token: await at.toJwt() });
