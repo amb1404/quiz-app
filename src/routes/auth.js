@@ -13,6 +13,8 @@ const {
     getClientIp
 } = require('../services/stateStore');
 
+const { logSecurityEvent } = require('../services/securityLogger');
+
 const {
     escapeHtml,
     safeCompareHex,
@@ -27,6 +29,20 @@ const {
     saveRegisteredStudentProfile
 } = require('../services/storage');
 
+const OTP_RESEND_COOLDOWN_SEC = 60;
+const OTP_EMAIL_WINDOW_SEC = 15 * 60;
+const OTP_EMAIL_MAX_SENDS = 3;
+const OTP_VERIFY_EMAIL_MAX_ATTEMPTS = 10;
+const OTP_LOCKOUT_SEC = 15 * 60;
+const OTP_MAX_WRONG_CODES = 5;
+
+function hashEmailKey(email) {
+    return crypto.createHash('sha256')
+        .update(`${String(email || '').trim().toLowerCase()}:${SECRET}`)
+        .digest('hex')
+        .slice(0, 24);
+}
+
 function registerAuthRoutes(app) {
     // 1. Google Sign-In (Access Token & One Tap ID Token) with single-use replay lock
     app.post('/api/auth/google', async (req, res) => {
@@ -34,6 +50,7 @@ function registerAuthRoutes(app) {
             const clientIp = getClientIp(req);
             const allowed = await stateStore.checkRateLimit('verify', clientIp, 20, 15 * 60);
             if (!allowed) {
+                logSecurityEvent({ event: 'GOOGLE_AUTH_RATE_LIMIT', severity: 'warn', req });
                 return res.status(429).json({ success: false, error: 'Too many sign-in attempts. Please wait 15 minutes.' });
             }
 
@@ -50,10 +67,12 @@ function registerAuthRoutes(app) {
             if (accessToken && typeof accessToken === 'string') {
                 const tokenInfoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
                 if (!tokenInfoRes.ok) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_INVALID_ACCESS_TOKEN', severity: 'warn', req });
                     return res.status(401).json({ success: false, error: 'Invalid Google access token.' });
                 }
                 const tokenInfo = await tokenInfoRes.json();
                 if (tokenInfo.aud !== expectedClientId && tokenInfo.azp !== expectedClientId) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_CLIENT_MISMATCH', severity: 'critical', req, details: { mode: 'accessToken' } });
                     return res.status(403).json({ success: false, error: 'Security Alert: Client ID mismatch.' });
                 }
 
@@ -61,10 +80,12 @@ function registerAuthRoutes(app) {
                     headers: { 'Authorization': `Bearer ${accessToken}` }
                 });
                 if (!profileRes.ok) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_USERINFO_FAILED', severity: 'warn', req });
                     return res.status(401).json({ success: false, error: 'Could not retrieve Google profile.' });
                 }
                 const profile = await profileRes.json();
                 if (!profile.email || !profile.email_verified) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_UNVERIFIED_EMAIL', severity: 'warn', req });
                     return res.status(400).json({ success: false, error: 'Google account email is not verified.' });
                 }
 
@@ -74,13 +95,16 @@ function registerAuthRoutes(app) {
             } else if (credential && typeof credential === 'string') {
                 const idRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
                 if (!idRes.ok) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_INVALID_ID_TOKEN', severity: 'warn', req });
                     return res.status(401).json({ success: false, error: 'Invalid Google ID token.' });
                 }
                 const idInfo = await idRes.json();
                 if (idInfo.aud !== expectedClientId) {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_CLIENT_MISMATCH', severity: 'critical', req, details: { mode: 'idToken' } });
                     return res.status(403).json({ success: false, error: 'Security Alert: Client ID mismatch.' });
                 }
                 if (!idInfo.email || String(idInfo.email_verified) !== 'true') {
+                    logSecurityEvent({ event: 'GOOGLE_AUTH_UNVERIFIED_EMAIL', severity: 'warn', req });
                     return res.status(400).json({ success: false, error: 'Google account email is not verified.' });
                 }
 
@@ -96,6 +120,7 @@ function registerAuthRoutes(app) {
             const googleTokenHash = crypto.createHash('sha256').update(rawGoogleToken).digest('hex');
             const isFreshGoogleToken = await stateStore.setNx(`used:gtoken:${googleTokenHash}`, '1', 3600);
             if (!isFreshGoogleToken) {
+                logSecurityEvent({ event: 'GOOGLE_TOKEN_REPLAY_BLOCKED', severity: 'critical', req, actor: email });
                 return res.status(401).json({ success: false, error: 'Security Alert: This Google sign-in token has already been used.' });
             }
 
@@ -112,6 +137,7 @@ function registerAuthRoutes(app) {
 
             res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
             res.setHeader('Cache-Control', 'no-store');
+            logSecurityEvent({ event: 'STUDENT_LOGIN_SUCCESS', severity: 'info', req, actor: email, details: { provider: 'google' } });
 
             res.json({
                 success: true,
@@ -125,28 +151,63 @@ function registerAuthRoutes(app) {
         }
     });
 
-    // 2. Spam-Proof 6-Digit Verification Code Sender
+    // 2. Spam-Proof 6-Digit Verification Code Sender (IP + Per-Email Quota + 60s Resend Cooldown)
     app.post('/api/auth/mail-app/send', async (req, res) => {
+        let cooldownKey = '';
+        let cooldownAcquired = false;
         try {
             const clientIp = getClientIp(req);
-            const allowed = await stateStore.checkRateLimit('mail_send', clientIp, 6, 10 * 60);
-            if (!allowed) return res.status(429).json({ success: false, error: 'Too many requests. Please wait a few minutes.' });
+            const ipAllowed = await stateStore.checkRateLimit('mail_send', clientIp, 6, 10 * 60);
+            if (!ipAllowed) {
+                logSecurityEvent({ event: 'OTP_SEND_IP_RATE_LIMIT', severity: 'warn', req });
+                return res.status(429).json({ success: false, error: 'Too many requests. Please wait a few minutes.' });
+            }
 
-            const rawEmail = String(req.body.email || '').trim().toLowerCase();
-            if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+            const rawEmail = String(req.body?.email || '').trim().toLowerCase();
+            if (!rawEmail || rawEmail.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
                 return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+            }
+
+            const emailHash = hashEmailKey(rawEmail);
+
+            // Block OTP sends while account is locked from failed verification brute-force
+            const isEmailLocked = await stateStore.get(`mailauth:lock:${emailHash}`);
+            if (isEmailLocked) {
+                logSecurityEvent({ event: 'OTP_SEND_BLOCKED_LOCKED_EMAIL', severity: 'warn', req, actor: rawEmail });
+                return res.status(429).json({ success: false, error: 'Too many failed attempts for this email. Please wait 15 minutes.' });
+            }
+
+            // Enforce 60-second per-email resend cooldown
+            cooldownKey = `mailauth:cooldown:${emailHash}`;
+            cooldownAcquired = await stateStore.setNx(cooldownKey, '1', OTP_RESEND_COOLDOWN_SEC);
+            if (!cooldownAcquired) {
+                logSecurityEvent({ event: 'OTP_SEND_COOLDOWN', severity: 'info', req, actor: rawEmail });
+                return res.status(429).json({ success: false, error: 'Please wait 60 seconds before requesting another verification code.' });
+            }
+
+            // Enforce per-email 15-minute quota (stops multi-IP email bombing & quota drain)
+            const emailAllowed = await stateStore.checkRateLimit('mail_send_email', emailHash, OTP_EMAIL_MAX_SENDS, OTP_EMAIL_WINDOW_SEC);
+            if (!emailAllowed) {
+                await stateStore.del(cooldownKey).catch(() => {});
+                cooldownAcquired = false;
+                logSecurityEvent({ event: 'OTP_SEND_EMAIL_RATE_LIMIT', severity: 'warn', req, actor: rawEmail });
+                return res.status(429).json({ success: false, error: 'Maximum verification codes sent for this email. Please wait 15 minutes.' });
             }
 
             await getRegisteredStudentProfile(rawEmail);
             const code = String(crypto.randomInt(100000, 999999));
-            await stateStore.set(`mailauth:otp:${rawEmail}`, code, 600);
 
             const scriptURL = process.env.APP_SCRIPT_URL;
             if (!scriptURL || !APPS_SECRET) {
+                await stateStore.del(cooldownKey).catch(() => {});
+                cooldownAcquired = false;
                 return res.status(500).json({ success: false, error: 'Mail service not configured on server.' });
             }
 
-            await fetch(scriptURL, {
+            await stateStore.set(`mailauth:otp:${rawEmail}`, code, 600);
+            await stateStore.del(`mailauth:fails:${rawEmail}`);
+
+            const mailRes = await fetch(scriptURL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -168,29 +229,57 @@ function registerAuthRoutes(app) {
                 })
             });
 
+            if (!mailRes.ok) {
+                await stateStore.del(cooldownKey).catch(() => {});
+                cooldownAcquired = false;
+                logSecurityEvent({ event: 'OTP_MAIL_GATEWAY_ERROR', severity: 'warn', req, actor: rawEmail, details: { status: mailRes.status } });
+                return res.status(502).json({ success: false, error: 'Could not send verification email. Please try again.' });
+            }
+
             res.json({ success: true });
         } catch (err) {
+            if (cooldownAcquired && cooldownKey) {
+                await stateStore.del(cooldownKey).catch(() => {});
+            }
             res.status(500).json({ success: false, error: 'Could not send verification email.' });
         }
     });
 
-    // 3. 1-Tap Magic Link Handler
+    // 3. 1-Tap Magic Link Handler (Rate-Limited + Single-Use Replay Lock)
     app.get('/api/auth/mail-app/magic', async (req, res) => {
         try {
+            const clientIp = getClientIp(req);
+            const allowed = await stateStore.checkRateLimit('mail_magic', clientIp, 15, 15 * 60);
+            if (!allowed) {
+                logSecurityEvent({ event: 'MAGIC_LINK_RATE_LIMIT', severity: 'warn', req });
+                return res.status(429).send('Too many sign-in link requests. Please wait.');
+            }
+
             const rawT = String(req.query.t || '');
-            if (!rawT) return res.status(400).send('Invalid sign-in link.');
+            if (!rawT || rawT.length > 512) return res.status(400).send('Invalid sign-in link.');
 
             const decoded = Buffer.from(rawT, 'base64url').toString('utf8');
             if (!decoded.includes('|||')) return res.status(400).send('Malformed sign-in link.');
 
             const [magicPayload, sig] = decoded.split('|||');
             const expectedSig = crypto.createHmac('sha256', SECRET).update(`MAGIC:${magicPayload}`).digest('hex');
-            if (!safeCompareHex(sig, expectedSig)) return res.status(403).send('Invalid or expired sign-in link.');
+            if (!safeCompareHex(sig, expectedSig)) {
+                logSecurityEvent({ event: 'MAGIC_LINK_INVALID_SIGNATURE', severity: 'critical', req });
+                return res.status(403).send('Invalid or expired sign-in link.');
+            }
 
             const [cleanEmail, pollId, issuedAtStr] = magicPayload.split('|');
             const issuedAt = parseInt(issuedAtStr, 10);
             if (!cleanEmail || isNaN(issuedAt) || (Date.now() - issuedAt) > 10 * 60 * 1000) {
+                logSecurityEvent({ event: 'MAGIC_LINK_EXPIRED', severity: 'info', req, actor: cleanEmail || '' });
                 return res.status(403).send('This sign-in link has expired. Please request a new one.');
+            }
+
+            // Single-use magic link redemption lock
+            const isFreshLink = await stateStore.setNx(`used:magic:${sig}`, '1', 600);
+            if (!isFreshLink) {
+                logSecurityEvent({ event: 'MAGIC_LINK_REPLAY_BLOCKED', severity: 'warn', req, actor: cleanEmail });
+                return res.status(403).send('This sign-in link has already been used. Please request a new one.');
             }
 
             const existingProfile = await getRegisteredStudentProfile(cleanEmail);
@@ -204,7 +293,6 @@ function registerAuthRoutes(app) {
             const signature = crypto.createHmac('sha256', SECRET).update(tokenData).digest('hex');
             const authToken = `${tokenData}|||${signature}`;
 
-            const clientIp = getClientIp(req);
             await stateStore.set(`ip:verified:${clientIp}`, '1', TOKEN_MAX_AGE_SEC);
 
             if (pollId) {
@@ -218,6 +306,7 @@ function registerAuthRoutes(app) {
             }
 
             res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
+            logSecurityEvent({ event: 'STUDENT_LOGIN_SUCCESS', severity: 'info', req, actor: cleanEmail, details: { provider: 'magic_link' } });
 
             const nonce = res.locals.cspNonce;
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -252,7 +341,7 @@ function registerAuthRoutes(app) {
     app.get('/api/auth/mail-app/poll', async (req, res) => {
         try {
             const pollId = String(req.query.pollId || '').trim();
-            if (!pollId) return res.json({ approved: false });
+            if (!pollId || pollId.length > 80) return res.json({ approved: false });
 
             const raw = await stateStore.get(`mailauth:poll:${pollId}`);
             if (!raw) return res.json({ approved: false });
@@ -276,36 +365,74 @@ function registerAuthRoutes(app) {
         }
     });
 
-    // 5. 6-Digit Email Code Verification
+    // 5. 6-Digit Email Code Verification (IP + Per-Email Rate Limit + 15-Min Account Lockout)
     app.post('/api/auth/mail-app/verify', async (req, res) => {
         try {
             const clientIp = getClientIp(req);
-            const allowed = await stateStore.checkRateLimit('mail_verify', clientIp, 15, 15 * 60);
-            if (!allowed) return res.status(429).json({ success: false, error: 'Too many attempts. Please wait.' });
+            const ipAllowed = await stateStore.checkRateLimit('mail_verify', clientIp, 15, 15 * 60);
+            if (!ipAllowed) {
+                logSecurityEvent({ event: 'OTP_VERIFY_IP_RATE_LIMIT', severity: 'warn', req });
+                return res.status(429).json({ success: false, error: 'Too many attempts. Please wait.' });
+            }
 
-            const cleanEmail = String(req.body.email || '').trim().toLowerCase();
-            const code = String(req.body.code || '').trim();
-            const inputFirst = String(req.body.firstName || '').trim().toUpperCase().slice(0, 60);
-            const inputLast = String(req.body.lastName || '').trim().toUpperCase().slice(0, 60);
+            const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+            const code = String(req.body?.code || '').trim();
+            const inputFirst = String(req.body?.firstName || '').trim().toUpperCase().slice(0, 60);
+            const inputLast = String(req.body?.lastName || '').trim().toUpperCase().slice(0, 60);
 
-            if (!cleanEmail || !code) {
-                return res.status(400).json({ success: false, error: 'Email and verification code are required.' });
+            if (!cleanEmail || cleanEmail.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !code) {
+                return res.status(400).json({ success: false, error: 'Valid email and verification code are required.' });
+            }
+
+            const emailHash = hashEmailKey(cleanEmail);
+
+            // Check per-email lockout (blocks distributed multi-IP brute-force)
+            const isEmailLocked = await stateStore.get(`mailauth:lock:${emailHash}`);
+            if (isEmailLocked) {
+                logSecurityEvent({ event: 'OTP_VERIFY_EMAIL_LOCKED', severity: 'warn', req, actor: cleanEmail });
+                return res.status(429).json({ success: false, error: 'Too many wrong codes for this account. Please wait 15 minutes.' });
+            }
+
+            const emailAllowed = await stateStore.checkRateLimit('mail_verify_email', emailHash, OTP_VERIFY_EMAIL_MAX_ATTEMPTS, OTP_LOCKOUT_SEC);
+            if (!emailAllowed) {
+                await stateStore.set(`mailauth:lock:${emailHash}`, '1', OTP_LOCKOUT_SEC);
+                await stateStore.del(`mailauth:otp:${cleanEmail}`);
+                logSecurityEvent({ event: 'OTP_VERIFY_EMAIL_RATE_LIMIT', severity: 'critical', req, actor: cleanEmail });
+                return res.status(429).json({ success: false, error: 'Too many verification attempts for this email. Please wait 15 minutes.' });
             }
 
             const savedCode = await stateStore.get(`mailauth:otp:${cleanEmail}`);
-            if (!savedCode || !safeCompareStrings(String(savedCode), code)) {
+            if (!savedCode || !/^\d{6}$/.test(code) || !safeCompareStrings(String(savedCode), code)) {
                 const failKey = `mailauth:fails:${cleanEmail}`;
                 const failCount = Number(await stateStore.get(failKey) || 0) + 1;
-                if (failCount >= 5) {
+                if (failCount >= OTP_MAX_WRONG_CODES) {
                     await stateStore.del(`mailauth:otp:${cleanEmail}`);
                     await stateStore.del(failKey);
-                    return res.status(401).json({ success: false, error: 'Too many wrong codes. Please request a new OTP.' });
+                    await stateStore.set(`mailauth:lock:${emailHash}`, '1', OTP_LOCKOUT_SEC);
+                    logSecurityEvent({
+                        event: 'OTP_VERIFY_LOCKOUT_TRIGGERED',
+                        severity: 'critical',
+                        req,
+                        actor: cleanEmail,
+                        details: { failCount }
+                    });
+                    return res.status(429).json({ success: false, error: 'Too many wrong codes. Please wait 15 minutes and request a new OTP.' });
                 }
                 await stateStore.set(failKey, String(failCount), 600);
+                logSecurityEvent({
+                    event: 'OTP_VERIFY_FAILED',
+                    severity: 'warn',
+                    req,
+                    actor: cleanEmail,
+                    details: { failCount }
+                });
                 return res.status(401).json({ success: false, error: 'Invalid or expired code. Please check your Gmail / Mail app.' });
             }
+
             await stateStore.del(`mailauth:otp:${cleanEmail}`);
             await stateStore.del(`mailauth:fails:${cleanEmail}`);
+            await stateStore.del(`mailauth:cooldown:${emailHash}`);
+            await stateStore.del(`mailauth:lock:${emailHash}`);
 
             const existingProfile = await getRegisteredStudentProfile(cleanEmail);
             const finalFirstName = inputFirst || (existingProfile ? existingProfile.firstName : cleanEmail.split('@')[0].toUpperCase());
@@ -322,6 +449,7 @@ function registerAuthRoutes(app) {
 
             res.cookie(AUTH_COOKIE_NAME, authToken, getStudentCookieOptions(req));
             res.setHeader('Cache-Control', 'no-store');
+            logSecurityEvent({ event: 'STUDENT_LOGIN_SUCCESS', severity: 'info', req, actor: cleanEmail, details: { provider: 'email_otp' } });
 
             res.json({
                 success: true,
@@ -360,14 +488,17 @@ function registerAuthRoutes(app) {
     app.post('/api/logout', async (req, res) => {
         try {
             const token = parseCookieFromString(req.headers['cookie'], AUTH_COOKIE_NAME);
+            let actorEmail = '';
             if (token) {
                 const parts = token.split('|||');
                 if (parts.length === 2) {
+                    actorEmail = String(parts[0].split('|')[0] || '');
                     const signature = parts[1];
                     await stateStore.set(`blacklist:token:${signature}`, '1', TOKEN_MAX_AGE_SEC);
                 }
             }
             res.clearCookie(AUTH_COOKIE_NAME, getStudentCookieOptions(req, true));
+            logSecurityEvent({ event: 'STUDENT_LOGOUT', severity: 'info', req, actor: actorEmail });
             res.json({ success: true });
         } catch (err) {
             res.status(500).json({ success: false });

@@ -586,10 +586,15 @@ function applyHardeningAndAdminAuth(app) {
 
         // RAM-First Quota Protection for sensitive API routes
         const clientIp = getClientIp(req);
-        if (req.path === '/api/send-otp' || req.path === '/api/request-otp') {
-            if (!checkRamVelocity(clientIp, 'otp_send', 4, 10 * 60 * 1000)) {
+        if (req.path === '/api/send-otp' || req.path === '/api/request-otp' || req.path === '/api/auth/mail-app/send') {
+            if (!checkRamVelocity(clientIp, 'otp_send', 6, 10 * 60 * 1000)) {
                 logSecurityEvent({ event: 'OTP_VELOCITY_LIMIT', severity: 'warn', req });
-                return res.status(429).json({ error: 'Too many OTP requests. Please wait 10 minutes.' });
+                return res.status(429).json({ success: false, error: 'Too many OTP requests. Please wait 10 minutes.' });
+            }
+        } else if (req.path === '/api/auth/mail-app/verify' || req.path === '/api/auth/google') {
+            if (!checkRamVelocity(clientIp, 'auth_verify', 20, 15 * 60 * 1000)) {
+                logSecurityEvent({ event: 'AUTH_VERIFY_VELOCITY_LIMIT', severity: 'warn', req });
+                return res.status(429).json({ success: false, error: 'Too many sign-in attempts. Please wait 15 minutes.' });
             }
         } else if (req.path.startsWith('/api/')) {
             if (!checkRamVelocity(clientIp, 'api_global', 120, 60 * 1000)) {
