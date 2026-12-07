@@ -1010,6 +1010,8 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     lastName: authCheck.lastName || '',
                     email: authCheck.email || ''
                 };
+                // Silently upgrade any legacy SameSite=Strict mobile cookies to SameSite=Lax
+                res.cookie(AUTH_COOKIE_NAME, cookieToken, getStudentCookieOptions(req));
             } else {
                 res.clearCookie(AUTH_COOKIE_NAME, getStudentCookieOptions(req, true));
             }
@@ -1118,6 +1120,30 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     localStorage.removeItem('pp_id_token');
                     localStorage.removeItem('pp_auth_provider');
 
+                    var savePendingRedirect = function(targetPath) {
+                        if (!targetPath || targetPath.indexOf('/') !== 0 || targetPath === '/') return;
+                        try { sessionStorage.setItem('pp_post_login_redirect', targetPath); } catch (e) {}
+                        try { localStorage.setItem('pp_post_login_redirect_v2', JSON.stringify({ url: targetPath, ts: Date.now() })); } catch (e) {}
+                    };
+                    var consumePendingRedirect = function() {
+                        var dest = '';
+                        try {
+                            dest = sessionStorage.getItem('pp_post_login_redirect') || '';
+                            sessionStorage.removeItem('pp_post_login_redirect');
+                        } catch (e) {}
+                        try {
+                            var rawLs = localStorage.getItem('pp_post_login_redirect_v2');
+                            localStorage.removeItem('pp_post_login_redirect_v2');
+                            if (!dest && rawLs) {
+                                var parsed = JSON.parse(rawLs);
+                                if (parsed && parsed.url && (Date.now() - Number(parsed.ts || 0)) < 5 * 60 * 1000) {
+                                    dest = String(parsed.url);
+                                }
+                            }
+                        } catch (e) {}
+                        return (dest && dest.indexOf('/') === 0 && dest.indexOf('//') !== 0 && dest !== '/') ? dest : '';
+                    };
+
                     var isAuthed = Boolean(window.__PP_USER && window.__PP_USER.authenticated);
                     if (isAuthed) {
                         localStorage.setItem('pp_fname', window.__PP_USER.firstName || '');
@@ -1125,6 +1151,15 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         localStorage.setItem('pp_email', window.__PP_USER.email || '');
                         sessionStorage.removeItem('force_login_open');
                         sessionStorage.removeItem('pp_open_google_auth');
+
+                        // Resume direct URL immediately if mobile SameSite hop bounced through '/'
+                        if (isHome) {
+                            var pendingDeepUrl = consumePendingRedirect();
+                            if (pendingDeepUrl) {
+                                window.location.replace(pendingDeepUrl);
+                                return;
+                            }
+                        }
                     } else {
                         localStorage.removeItem('pp_fname');
                         localStorage.removeItem('pp_lname');
@@ -1138,7 +1173,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     // GLOBAL SSO GUARD: Save target deep URL and send unauthenticated users to Sign-In
                     var isExemptAdmin = (baseRoute === '/admin-live');
                     if (!isHome && !isExemptAdmin && !isAuthed) {
-                        sessionStorage.setItem('pp_post_login_redirect', window.location.pathname + window.location.search);
+                        savePendingRedirect(window.location.pathname + window.location.search);
                         sessionStorage.removeItem('force_login_open');
                         sessionStorage.setItem('pp_open_google_auth', 'true');
                         window.location.replace('/');
@@ -1152,9 +1187,23 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         }
                     } else {
                         sessionStorage.setItem('pioneers_active_route', baseRoute);
-                        // Preserve valid sub-routes (e.g. /descriptive-papers/question-papers), only rewrite raw .html paths
-                        if (window.location.pathname.indexOf(baseRoute) !== 0) {
-                            history.replaceState({ app: 'pioneers' }, document.title, baseRoute + window.location.search);
+                        // Preserve deep sub-routes case-insensitively and across short aliases (/notes/..., /descriptive/...)
+                        var curPath = window.location.pathname || baseRoute;
+                        var lowerCur = curPath.toLowerCase();
+                        var normalizedPath = curPath;
+                        if (lowerCur === baseRoute || lowerCur.indexOf(baseRoute + '/') === 0) {
+                            normalizedPath = baseRoute + curPath.slice(baseRoute.length);
+                        } else if (baseRoute === '/study-notes' && (lowerCur === '/notes' || lowerCur.indexOf('/notes/') === 0)) {
+                            normalizedPath = '/study-notes' + curPath.slice('/notes'.length);
+                        } else if (baseRoute === '/descriptive-papers' && (lowerCur === '/descriptive' || lowerCur.indexOf('/descriptive/') === 0)) {
+                            normalizedPath = '/descriptive-papers' + curPath.slice('/descriptive'.length);
+                        } else if (baseRoute === '/live-room' && (lowerCur === '/live-test' || lowerCur.indexOf('/live-test/') === 0)) {
+                            normalizedPath = '/live-room' + curPath.slice('/live-test'.length);
+                        } else {
+                            normalizedPath = baseRoute;
+                        }
+                        if (curPath !== normalizedPath) {
+                            history.replaceState({ app: 'pioneers' }, document.title, normalizedPath + window.location.search);
                         }
                     }
                 } catch (e) {}
@@ -1969,9 +2018,9 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         observer.observe(s, { attributes: true, attributeFilter: ['class'] });
                     });
 
-                    // Normalize shorthand direct URLs (e.g. /study-notes/class-x/physics -> /study-notes/class-x/physics/study-materials)
+                    // Normalize shorthand direct URLs without wiping deep sub-routes while async data is still loading on mobile
                     var initialActive = document.querySelector('.app-screen:not(.hidden)');
-                    if (initialActive && baseRoute !== '/') {
+                    if (initialActive && baseRoute !== '/' && initialActive.id !== 'home-dashboard') {
                         var initCleanPath = getCleanUrlForScreen(initialActive.id);
                         if (initCleanPath && window.location.pathname !== initCleanPath) {
                             history.replaceState({ app: 'pioneers', screen: initialActive.id }, document.title, initCleanPath);
@@ -2193,9 +2242,20 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         var modal = document.getElementById('pp-universal-auth-modal');
                         if (modal) modal.remove();
 
-                        var savedTarget = sessionStorage.getItem('pp_post_login_redirect');
+                        var savedTarget = sessionStorage.getItem('pp_post_login_redirect') || '';
                         sessionStorage.removeItem('pp_post_login_redirect');
-                        if (savedTarget && savedTarget.indexOf('/') === 0 && savedTarget !== window.location.pathname) {
+                        try {
+                            var rawLsTarget = localStorage.getItem('pp_post_login_redirect_v2');
+                            localStorage.removeItem('pp_post_login_redirect_v2');
+                            if (!savedTarget && rawLsTarget) {
+                                var parsedLs = JSON.parse(rawLsTarget);
+                                if (parsedLs && parsedLs.url && (Date.now() - Number(parsedLs.ts || 0)) < 5 * 60 * 1000) {
+                                    savedTarget = String(parsedLs.url);
+                                }
+                            }
+                        } catch (e) {}
+                        var currentFull = window.location.pathname + window.location.search;
+                        if (savedTarget && savedTarget.indexOf('/') === 0 && savedTarget.indexOf('//') !== 0 && savedTarget !== currentFull) {
                             window.location.replace(savedTarget);
                         } else {
                             window.location.reload();
@@ -2707,9 +2767,20 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
         .replace('</body>', () => `${clientIntegrationScript}${liveRoomAddon}${adminOralAddon}\n</body>`);
 
     const cleanReqPath = req.path.replace(/\/+$/, '').toLowerCase();
-    const isSubScreenUrl = cleanReqPath !== canonicalBaseRoute && !cleanReqPath.endsWith('.html') && cleanReqPath.startsWith(canonicalBaseRoute + '/');
+    const aliasPrefixes = {
+        '/study-notes': ['/study-notes/', '/notes/'],
+        '/descriptive-papers': ['/descriptive-papers/', '/descriptive/'],
+        '/mock-tests': ['/mock-tests/'],
+        '/live-room': ['/live-room/', '/live-test/']
+    };
+    const validPrefixes = aliasPrefixes[canonicalBaseRoute] || [`${canonicalBaseRoute}/`];
+    const isSubScreenUrl = cleanReqPath !== canonicalBaseRoute &&
+        !cleanReqPath.endsWith('.html') &&
+        validPrefixes.some(prefix => cleanReqPath.startsWith(prefix));
     if ((req.query && req.query.class) || isSubScreenUrl) {
-        dynamicHtml = dynamicHtml.replace(/id="home-dashboard"\s*class="app-screen"/g, 'id="home-dashboard" class="app-screen hidden"');
+        dynamicHtml = dynamicHtml
+            .replace(/id="home-dashboard"([^>]*?)class="app-screen"/g, 'id="home-dashboard"$1class="app-screen hidden"')
+            .replace(/class="app-screen"([^>]*?)id="home-dashboard"/g, 'class="app-screen hidden"$1id="home-dashboard"');
     }
 
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
