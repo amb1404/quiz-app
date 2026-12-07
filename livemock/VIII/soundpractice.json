@@ -1,0 +1,388 @@
+{
+  "title": "Sound - Complete ICSE Class VIII Selina Physics Assessment",
+  "category": "icse",
+  "classLevel": "viii",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Sound",
+  "topic": "Complete Chapter Test (Wave Characteristics, Speed, Loudness, Pitch, Timbre & Instruments)",
+  "duration": 2700,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the classic electric bell-in-a-bell-jar experiment, what happens as air is gradually pumped out of the jar using a vacuum pump while the hammer is still seen striking the gong?",
+      "marks": 1,
+      "options": [
+        "The sound becomes fainter and finally cannot be heard at all, proving sound needs a material medium to travel.",
+        "The speed of sound doubles inside the evacuated jar.",
+        "The sound becomes louder and shriller because air resistance is removed.",
+        "The hammer stops striking the gong immediately because electricity cannot pass through vacuum."
+      ],
+      "answer": 0,
+      "explanation": "Sound is a mechanical wave that requires a material medium (solid, liquid, or gas) for propagation. As air is removed, the sound grows fainter and ceases to be heard in vacuum even though the gong is visibly vibrating.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following correctly defines the amplitude and wavelength of a sound wave along with their SI units?",
+      "marks": 1,
+      "options": [
+        "Amplitude: distance travelled in one second (m/s); Wavelength: maximum displacement (decibel).",
+        "Amplitude: maximum displacement from mean position (metre); Wavelength: distance between two consecutive compressions or crests (metre).",
+        "Amplitude: time taken for one oscillation (second); Wavelength: loudness of the wave (metre).",
+        "Amplitude: number of vibrations per second (hertz); Wavelength: time for one complete vibration (second)."
+      ],
+      "answer": 1,
+      "explanation": "Both amplitude (maximum displacement of a vibrating particle on either side of its mean position) and wavelength (distance between two consecutive crests/troughs or compressions/rarefactions) are lengths, so both have the SI unit metre (m).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Sound travels at different speeds in different media. Arrange the speed of sound in iron (solid), water (liquid), and air (gas) in decreasing order:",
+      "marks": 1,
+      "options": [
+        "Iron (~5100 m/s) > Water (~1500 m/s) > Air (~330 m/s)",
+        "Iron, water, and air all transmit sound at the exact same speed of 330 m/s.",
+        "Air (~330 m/s) > Water (~1500 m/s) > Iron (~5100 m/s)",
+        "Water (~1500 m/s) > Iron (~5100 m/s) > Air (~330 m/s)"
+      ],
+      "answer": 0,
+      "explanation": "Sound travels fastest in solids, slower in liquids, and slowest in gases (V_solid > V_liquid > V_gas) because solids have much higher elasticity and closely packed molecules that transfer vibrations rapidly.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row accurately classifies infrasonic, audible, and ultrasonic sound frequencies for the human ear?",
+      "marks": 1,
+      "options": [
+        "Infrasonic: below 20 dB | Audible: 20 dB to 80 dB | Ultrasonic: above 120 dB",
+        "Infrasonic: below 20 Hz | Audible: 20 Hz to 20,000 Hz | Ultrasonic: above 20,000 Hz",
+        "Infrasonic: 0 Hz to 200 Hz | Audible: 200 Hz to 2,000 Hz | Ultrasonic: above 2,000 Hz",
+        "Infrasonic: above 20,000 Hz | Audible: 20 Hz to 20,000 Hz | Ultrasonic: below 20 Hz"
+      ],
+      "answer": 1,
+      "explanation": "The human ear can hear frequencies from 20 Hz to 20,000 Hz (20 kHz). Frequencies below 20 Hz are infrasonic (heard by elephants/whales), and frequencies above 20,000 Hz are ultrasonic (used by bats/dolphins).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following changes will INCREASE the loudness of a sound produced by a vibrating body?",
+      "marks": 1,
+      "options": [
+        "Decreasing the amplitude of vibration while doubling the frequency.",
+        "Moving the vibrating body into a vacuum chamber.",
+        "Increasing the distance between the source and the listener.",
+        "Increasing the amplitude of vibration and increasing the surface area of the vibrating body."
+      ],
+      "answer": 3,
+      "explanation": "Loudness is directly proportional to the square of amplitude (L ∝ a^2) and increases with a larger vibrating surface area (which sets more air into motion). Increasing distance decreases loudness.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A mosquito produces a high-pitched buzzing sound whereas a lion produces a low-pitched roar. Which physical quantity directly determines the pitch (shrillness) of a sound?",
+      "marks": 1,
+      "options": [
+        "Amplitude of vibration (higher amplitude gives higher pitch).",
+        "Distance from the listener (closer sound always has higher pitch).",
+        "Frequency of vibration (higher frequency gives higher pitch / shriller sound).",
+        "Loudness in decibels (louder sound always has higher pitch)."
+      ],
+      "answer": 2,
+      "explanation": "Pitch depends solely on frequency. A mosquito flaps its wings at a very high frequency (shrill, high-pitched sound of low loudness), while a lion's roar has a low frequency (flat/grave, low-pitched sound of high loudness).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "If a sitar and a flute play the exact same musical note at the exact same loudness and the exact same pitch, a listener with closed eyes can still recognize each instrument due to a difference in:",
+      "marks": 1,
+      "options": [
+        "Quality (Timbre), because each instrument produces a unique waveform with different subsidiary vibrations.",
+        "Audible frequency range of the listener's ear.",
+        "Speed of sound waves travelling through air.",
+        "Time period of the fundamental wave."
+      ],
+      "answer": 0,
+      "explanation": "Quality (or timbre) distinguishes two sounds of the same loudness and same pitch from different sources. It depends on the waveform created by subsidiary vibrations (overtones) mixed with the fundamental note.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In a flute (wind instrument), closing more finger holes increases the length of the vibrating air column inside the pipe. How does this affect the sound produced?",
+      "marks": 1,
+      "options": [
+        "The frequency increases, producing a shriller (higher-pitched) note.",
+        "The sound changes from longitudinal waves to electromagnetic waves.",
+        "The pitch remains unchanged, while only the loudness increases.",
+        "The frequency decreases, producing a note of lower (flatter) pitch."
+      ],
+      "answer": 3,
+      "explanation": "In wind instruments, the frequency of the vibrating air column is inversely proportional to its length. A longer air column vibrates more slowly (lower frequency), yielding a note of lower pitch.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A vibrating tuning fork completes 200 vibrations in 4 seconds. What are its frequency (f) and time period (T) respectively?",
+      "marks": 1,
+      "options": [
+        "Frequency = 800 Hz; Time period = 0.02 s",
+        "Frequency = 200 Hz; Time period = 4 s",
+        "Frequency = 50 Hz; Time period = 0.2 s",
+        "Frequency = 50 Hz; Time period = 0.02 s"
+      ],
+      "answer": 3,
+      "explanation": "Frequency f = (Number of vibrations) / (Time taken) = 200 / 4 = 50 Hz. Time period T = 1 / f = 1 / 50 = 0.02 s.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The SI unit of frequency of a sound wave is __________.",
+      "marks": 1,
+      "answer_text": "hertz",
+      "model_answer": "hertz",
+      "explanation": "Frequency (number of vibrations per second) is measured in hertz (Hz), where 1 Hz = 1 vibration per second.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] Sound waves require a material medium to propagate and therefore cannot travel through __________.",
+      "marks": 1,
+      "answer_text": "vacuum",
+      "model_answer": "vacuum",
+      "explanation": "Sound propagates by mechanical vibrations of medium particles. Since vacuum has no particles, sound cannot travel through it.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] The loudness (sound level) of a sound is measured in a unit called __________.",
+      "marks": 1,
+      "answer_text": "decibel",
+      "model_answer": "decibel",
+      "explanation": "Sound level / loudness is measured in decibel (dB). Normal conversation is around 50–60 dB, while sound above 80 dB causes noise pollution.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "fill_in_the_blanks",
+      "subtype": "Fill in the Blank",
+      "input_type": "textbox",
+      "question": "[Fill in the blank — type your answer in the text box] If the amplitude of a sound wave is doubled while keeping all other factors constant, its loudness increases by a factor of __________.",
+      "marks": 1,
+      "answer_text": "4",
+      "model_answer": "4",
+      "explanation": "Loudness is directly proportional to the square of amplitude (L ∝ a^2). Doubling the amplitude (2a) increases loudness by 2^2 = 4 times.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "descriptive",
+      "subtype": "Short Answer / Definitions",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Define the following terms related to a sound wave and state the SI unit of each:\n(i) Amplitude\n(ii) Time period\n(iii) Frequency\n(iv) Wavelength",
+      "marks": 2,
+      "model_answer": "(i) Amplitude (a): The maximum displacement of a vibrating particle of the medium on either side of its mean position. SI unit: metre (m).\n(ii) Time period (T): The time taken by a vibrating body (or medium particle) to complete one full vibration. SI unit: second (s).\n(iii) Frequency (f): The number of complete vibrations made by a body in one second. SI unit: hertz (Hz).\n(iv) Wavelength (λ): The distance travelled by a wave in one time period (or distance between two consecutive crests/compressions). SI unit: metre (m).",
+      "marking_scheme": [
+        "0.5 mark for each accurate definition paired with its correct SI unit (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Remember the key relations connecting these wave quantities: f = 1/T and V = f × λ.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "descriptive",
+      "subtype": "Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State two points of distinction between a musical sound (music) and noise. Mention the sound level (in dB) above which sound becomes noise pollution.",
+      "marks": 2,
+      "model_answer": "Distinctions:\n(1) Effect on ear: Musical sound is pleasant, smooth, and agreeable to the ear, whereas noise is harsh, jarring, and unpleasant to the ear.\n(2) Nature of vibrations: Musical sound is produced by regular, periodic, and continuous vibrations (smooth regular waveform), whereas noise is produced by irregular, non-periodic, and sudden vibrations (jagged irregular waveform).\nNoise pollution threshold: Sound levels above 80 dB are considered noise pollution (and above 120 dB can cause pain/ear damage).",
+      "marking_scheme": [
+        "1.5 marks for two valid points of difference (effect on ear and regular periodic vs. irregular non-periodic vibrations).",
+        "0.5 mark for stating above 80 dB."
+      ],
+      "explanation": "Even pleasant music played at excessively high volume (above 80–100 dB) turns into noise pollution.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "descriptive",
+      "subtype": "Short Answer / Classification of Instruments",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Classify each of the following musical instruments into its proper category (Stringed, Wind, Percussion, or Solid/Ghana Vadya) and name the vibrating part that produces sound in each:\n(i) Sitar\n(ii) Flute\n(iii) Tabla\n(iv) Manjira (cymbals)",
+      "marks": 2,
+      "model_answer": "(i) Sitar: Stringed instrument — vibrating part: stretched metal strings.\n(ii) Flute: Wind (reed/air-column) instrument — vibrating part: enclosed air column inside the pipe.\n(iii) Tabla: Percussion (membrane) instrument — vibrating part: stretched leather/parchment membrane.\n(iv) Manjira (cymbals): Solid instrument (Ghana Vadya) — vibrating part: the entire metallic body/plates when struck together.",
+      "marking_scheme": [
+        "0.5 mark for each correctly classified instrument with its vibrating part (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Musical instruments are grouped by what vibrates to generate sound: stretched strings, air columns, stretched membranes, or solid bodies.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "descriptive",
+      "subtype": "Short Answer / Factors of Loudness",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State four factors on which the loudness of a sound heard by a listener depends. Explain briefly why a large drum produces a louder sound than a small drum when struck with the same force.",
+      "marks": 3,
+      "model_answer": "Four factors affecting loudness:\n(1) Amplitude of vibration (loudness is proportional to the square of amplitude, L ∝ a^2).\n(2) Surface area of the vibrating body (larger area produces louder sound).\n(3) Distance of the listener from the source (loudness decreases as distance increases).\n(4) Sensitivity of the listener's ear.\nLarge drum vs. small drum: A large drum has a much larger vibrating membrane surface area than a small drum, so it sets a much larger volume of surrounding air into vibration, transmitting more sound energy and producing a louder sound.",
+      "marking_scheme": [
+        "2 marks for stating all four factors accurately (0.5 mark each).",
+        "1 mark for explaining larger vibrating surface area setting more air into vibration."
+      ],
+      "explanation": "This explains why temple bells are made big and stringed instruments have hollow wooden sound boxes—to increase the vibrating surface area.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Give a scientific reason why a flash of lightning is seen much earlier than the sound of thunder is heard, even though both are produced simultaneously in the clouds.",
+      "marks": 2,
+      "model_answer": "The speed of light in air (3 × 10^8 m/s) is enormously greater than the speed of sound in air (about 330–340 m/s). Therefore, light from the lightning flash reaches our eyes almost instantaneously, whereas the sound of thunder takes several seconds to travel the same distance through air to reach our ears.",
+      "marking_scheme": [
+        "1 mark for stating speed of light (~3 × 10^8 m/s) is much greater than speed of sound (~330 m/s).",
+        "1 mark for concluding light reaches almost instantly while sound takes measurable time."
+      ],
+      "explanation": "For the same reason, a spectator at a distance sees smoke from a starter's gun before hearing the bang.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Why can astronauts on the surface of the Moon not hear each other directly even when standing very close together, and how do they communicate?",
+      "marks": 2,
+      "model_answer": "Sound is a mechanical wave that strictly requires a material medium (solid, liquid, or gas) to travel. Since the Moon has no atmosphere (it is surrounded by vacuum), sound waves cannot propagate between the astronauts. They communicate using radio sets inside their helmets, because radio waves are electromagnetic waves that can travel easily through vacuum.",
+      "marking_scheme": [
+        "1 mark for stating sound needs a material medium and the Moon has no atmosphere (vacuum).",
+        "1 mark for stating they use radio sets / electromagnetic radio waves."
+      ],
+      "explanation": "Unlike sound waves, radio waves (electromagnetic waves) travel through vacuum at 3 × 10^8 m/s.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason / Pitch Control in Instruments",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State how the pitch (frequency) of the sound changes in each of the following cases, giving a brief reason:\n(i) The membrane of a tabla or dholak is tightened.\n(ii) A guitarist presses a string at a fret to shorten its vibrating length.\n(iii) A thicker string is plucked instead of a thinner string of the same length and tension.",
+      "marks": 3,
+      "model_answer": "(i) Pitch increases (becomes shriller): Tightening the membrane increases its tension, causing it to vibrate faster (higher frequency).\n(ii) Pitch increases (becomes shriller): Shortening the vibrating length of a stretched string increases its frequency of vibration.\n(iii) Pitch decreases (becomes flatter/deeper): A thicker string has greater mass per unit length, so it vibrates more slowly (lower frequency) than a thinner string.",
+      "marking_scheme": [
+        "1 mark each for correctly stating the pitch change and reason for (i), (ii), and (iii)."
+      ],
+      "explanation": "For stretched strings/membranes: higher tension, shorter length, and smaller thickness all increase frequency (higher pitch).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "descriptive",
+      "subtype": "Give Scientific Reason / Pitch in Air Columns vs Voice",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Answer both parts briefly:\n(i) Why does the sound heard while filling a water pitcher under a running tap become progressively shriller as the water level rises?\n(ii) Why is a woman's or child's voice generally shriller than a man's voice?",
+      "marks": 2,
+      "model_answer": "(i) As water fills the pitcher, the length of the vibrating air column above the water surface decreases. A shorter air column vibrates with a higher frequency, making the sound progressively shriller (higher pitch).\n(ii) Women and children have shorter and thinner vocal cords than men. Shorter, thinner vocal cords vibrate at a higher frequency, producing a higher-pitched (shriller) voice.",
+      "marking_scheme": [
+        "1 mark for explaining shorter air column -> higher frequency -> shriller sound in the pitcher.",
+        "1 mark for explaining shorter/thinner vocal cords -> higher frequency in women/children."
+      ],
+      "explanation": "Note the contrast with a jal tarang struck with sticks: when striking porcelain bowls, more water adds vibrating mass and lowers pitch, whereas blowing over bottles/filling a pitcher vibrates the air column above the water so more water = shorter air column = higher pitch.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "descriptive",
+      "subtype": "Experiment & Quality/Timbre",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Answer the following:\n(i) Describe briefly how the Bell Jar experiment demonstrates that sound requires a material medium for propagation (mention the observation both before and after switching on the vacuum pump).\n(ii) Define 'monotone' and explain how the waveform of a tuning fork differs from the waveform of a violin playing the same note.",
+      "marks": 3,
+      "model_answer": "(i) Bell Jar Experiment: An electric bell is suspended inside an airtight glass bell jar connected to a vacuum pump. When the circuit is switched on with air inside, the bell rings loudly. As the vacuum pump gradually removes air from the jar, the sound becomes fainter and fainter until no sound is heard at all, even though the hammer is still clearly seen striking the gong. When air is readmitted, the sound is heard again. Conclusion: Sound requires a material medium and cannot travel through vacuum.\n(ii) Monotone: A sound of a single, constant frequency (produced by a tuning fork), which has a pure, smooth sine waveform without subsidiary vibrations. In contrast, a violin playing the same fundamental note produces a complex, irregular-looking periodic waveform because subsidiary vibrations (overtones) combine with the fundamental frequency, giving the violin its distinct quality (timbre).",
+      "marking_scheme": [
+        "1.5 marks for describing the Bell Jar setup, observation (hammer moving but no sound in vacuum), and conclusion.",
+        "1.5 marks for defining monotone and contrasting the pure sine wave of a tuning fork with the complex periodic waveform (overtones) of a violin."
+      ],
+      "explanation": "A tuning fork produces a pure single-frequency tone (monotone), whereas musical instruments produce rich tones containing subsidiary vibrations that define timbre.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "descriptive",
+      "subtype": "Waveform Comparison Analysis",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Three sound waves P, Q, and R travelling in air are recorded over a time interval of 1 second:\n- Wave P: amplitude = 2 cm, completes 2 waves in 1 s.\n- Wave Q: amplitude = 6 cm, completes 2 waves in 1 s.\n- Wave R: amplitude = 2 cm, completes 6 waves in 1 s.\n(i) Compare Wave P and Wave Q in terms of loudness (give the exact ratio L_P : L_Q) and pitch.\n(ii) Compare Wave P and Wave R in terms of loudness and pitch (state which is shriller and why).\n(iii) If Wave P and Wave R travel at the same speed in air, which wave has the shorter wavelength?",
+      "marks": 3,
+      "model_answer": "(i) Wave P vs. Wave Q: Both have the same frequency (2 Hz), so they have the same pitch. Since loudness L ∝ a^2, L_P : L_Q = 2^2 : 6^2 = 4 : 36 = 1 : 9 (Wave Q is 9 times louder than Wave P).\n(ii) Wave P vs. Wave R: Both have the same amplitude (2 cm), so they have the same loudness. Wave R has a higher frequency (6 Hz vs. 2 Hz), so Wave R has a higher pitch and is shriller.\n(iii) Wavelength: Since V = f × λ and speed V is the same, λ = V / f. Wave R has the higher frequency (6 Hz), so Wave R has the shorter wavelength (one-third of Wave P's wavelength).",
+      "marking_scheme": [
+        "1 mark for comparing P and Q (same pitch, loudness ratio 1 : 9).",
+        "1 mark for comparing P and R (same loudness, R is shriller due to higher frequency).",
+        "1 mark for identifying Wave R as having the shorter wavelength."
+      ],
+      "explanation": "Waveform comparison questions are tested almost every year in ICSE Physics to check clear separation between amplitude (loudness) and frequency (pitch).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Wave Characteristics)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] A sound wave of frequency 500 Hz travels through air at a speed of 330 m/s. Calculate:\n(i) its time period (T),\n(ii) its wavelength (λ), and\n(iii) the total number of vibrations completed by the source in 10 seconds.",
+      "marks": 3,
+      "model_answer": "Given: Frequency f = 500 Hz, Speed V = 330 m/s, Time t = 10 s.\n(i) Time period T = 1 / f = 1 / 500 = 0.002 s.\n(ii) Using wave velocity formula V = f × λ => λ = V / f = 330 / 500 = 0.66 m.\n(iii) Number of vibrations in 10 s = f × t = 500 × 10 = 5,000 vibrations.",
+      "marking_scheme": [
+        "1 mark for T = 1/f = 0.002 s.",
+        "1 mark for λ = V/f = 0.66 m.",
+        "1 mark for 5,000 vibrations."
+      ],
+      "explanation": "Always check that frequency is in Hz, time is in seconds, and speed is in m/s so wavelength comes out in metres.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Speed of Sound in Different Media)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step solution and final answer in the text box] Solve both parts showing formulas and units:\n(i) During a thunderstorm, a boy hears the sound of thunder 4 seconds after seeing the flash of lightning. Taking the speed of sound in air as 330 m/s, calculate the distance of the thundercloud from the boy.\n(ii) Calculate the time taken by a sound wave to travel a distance of 1020 m in: (a) air (speed = 340 m/s), and (b) a long steel railway track (speed = 5100 m/s).",
+      "marks": 3,
+      "model_answer": "(i) Distance of thundercloud: d = Speed × Time = 330 m/s × 4 s = 1320 m (or 1.32 km).\n(ii) Time = Distance / Speed:\n(a) In air: t_air = 1020 / 340 = 3 s.\n(b) In steel: t_steel = 1020 / 5100 = 0.2 s.",
+      "marking_scheme": [
+        "1 mark for calculating thundercloud distance d = 1320 m.",
+        "1 mark for t_air = 3 s.",
+        "1 mark for t_steel = 0.2 s."
+      ],
+      "explanation": "Note that thunder is a one-way journey (d = V × t), NOT an echo (do not divide by 2!). Part (ii) demonstrates why placing an ear against a railway track lets you hear an approaching train much sooner than through air.",
+      "diagram_required": false
+    }
+  ]
+}
