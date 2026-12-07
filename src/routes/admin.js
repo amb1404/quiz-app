@@ -18,6 +18,8 @@ const {
     requireAdminAuth
 } = require('../middleware/security');
 
+const { validatePublishResultBody } = require('../middleware/validators');
+
 const {
     ATTEMPTS_FILE_PATH,
     USERS_FILE_PATH,
@@ -898,7 +900,7 @@ function registerAdminRoutes(app) {
             if (err) return res.status(400).json({ success: false, error: 'PDF payload too large (max 10 MB) or malformed.' });
             next();
         });
-    }, async (req, res) => {
+    }, validatePublishResultBody, async (req, res) => {
         try {
             const { reportId, pdfBase64, fileName } = req.body || {};
             const decoded = decodeQuizAttemptReportId(String(reportId || '').trim());

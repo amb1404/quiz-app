@@ -65,6 +65,11 @@ const {
     buildSavedAttemptResponse
 } = require('../services/quizEngine');
 
+const {
+    validatePauseQuizBody,
+    validateSubmitBody
+} = require('../middleware/validators');
+
 function registerQuizRoutes(app) {
     app.get('/api/descriptive-questions', async (req, res) => {
         try {
@@ -558,7 +563,7 @@ function registerQuizRoutes(app) {
             if (err) return res.status(400).json({ success: false, error: 'Invalid or oversized pause payload.' });
             next();
         });
-    }, async (req, res) => {
+    }, validatePauseQuizBody, async (req, res) => {
         try {
             const token = extractAuthToken(req);
             const authCheck = await verifyAuthToken(token, null, false);
@@ -625,7 +630,7 @@ function registerQuizRoutes(app) {
             }
             next();
         });
-    }, async (req, res) => {
+    }, validateSubmitBody, async (req, res) => {
         const rawEmail = req.body.email ? String(req.body.email).trim().toLowerCase().slice(0, 120) : null;
         const { className, chapterTitle, quizId, userAnswers, serverStartTime, timerSignature, quizDuration } = req.body;
 

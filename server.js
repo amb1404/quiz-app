@@ -13,6 +13,8 @@ const {
     applyHardeningAndAdminAuth
 } = require('./src/middleware/security');
 
+const { applyRouteSchemaValidation } = require('./src/middleware/validators');
+
 const { serveDynamicHtml } = require('./src/views/htmlRenderer');
 
 const { registerPublicRoutes } = require('./src/routes/public');
@@ -44,8 +46,9 @@ applyCoreSecurityMiddleware(app);
 // 2. Primary HTML Pages, Static Assets, SEO, Legal & Favicon Routes
 registerPublicRoutes(app);
 
-// 3. RAM Velocity Wall, Payload Hardening & Cookie-Only Admin Auth Wall
+// 3. RAM Velocity Wall, Payload Hardening, Cookie-Only Admin Auth & Route Schema Validation
 applyHardeningAndAdminAuth(app);
+applyRouteSchemaValidation(app);
 
 // 4. Modular API Subsystems
 registerPaymentRoutes(app);
