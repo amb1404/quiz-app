@@ -648,6 +648,7 @@
             <button type="button" class="sidebar-nav-btn" data-tool-tab="users">Registered Accounts</button>
             <button type="button" class="sidebar-nav-btn" data-tool-tab="analytics">Quiz Analytics</button>
             <button type="button" class="sidebar-nav-btn" data-tool-tab="leak">Leak Detector</button>
+            <button type="button" class="sidebar-nav-btn" data-tool-tab="security">🛡️ Security Audit</button>
         </aside>
 
         <!-- Main Right Workspace -->
@@ -859,6 +860,47 @@
                     <button id="btn-decode-leak" type="button" style="background: #2563eb;">Identify Leaker</button>
                 </div>
                 <div id="leak-status-msg" style="margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #34d399;"></div>
+            </div>
+
+            <!-- Panel: Centralized Security Audit Trail (Pure textContent / Zero-XSS Rendering) -->
+            <div class="panel tool-panel view-hidden" data-tool-panel="security">
+                <div class="tool-panel-header">
+                    <h3 style="color: #f87171;">🛡️ Centralized Security Audit Trail</h3>
+                    <button type="button" class="btn-back-to-live" data-tool-tab="live">&larr; Back to Live Room</button>
+                </div>
+                <p class="tool-desc">Live 7-day security telemetry across authentication, OTP rate limits, CSRF blocks, schema validation rejections, and LiveKit SFU moderation. All sensitive secrets are redacted server-side.</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
+                    <button id="btn-load-security-events" type="button" style="background: #dc2626;">🔄 Refresh Audit Log</button>
+                    <select id="security-severity-filter" style="min-width: 150px; font-weight: 600; cursor: pointer;">
+                        <option value="">All Severities</option>
+                        <option value="critical">🔴 Critical Only</option>
+                        <option value="warn">🟠 Warnings Only</option>
+                        <option value="info">🔵 Info Only</option>
+                    </select>
+                    <select id="security-limit-select" style="min-width: 125px; font-weight: 600; cursor: pointer;">
+                        <option value="50">Last 50</option>
+                        <option value="100" selected>Last 100</option>
+                        <option value="250">Last 250</option>
+                    </select>
+                    <input type="text" id="security-events-search" placeholder="Filter by event, IP, route, or actor..." style="flex: 1; min-width: 210px;">
+                    <span id="security-events-summary" style="font-size: 12px; font-weight: 700; color: #94a3b8;"></span>
+                </div>
+                <div class="tool-table-wrap">
+                    <table id="security-events-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Time (IST)</th>
+                                <th>Severity</th>
+                                <th>Event</th>
+                                <th>IP Address</th>
+                                <th>Actor</th>
+                                <th>Route</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="security-events-tbody"></tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
@@ -3214,7 +3256,7 @@
     let activeAdminSidebarView = 'live';
 
     function setActiveAdminToolTab(tabName) {
-        const validTabs = ['live', 'reports', 'users', 'analytics', 'leak'];
+        const validTabs = ['live', 'reports', 'users', 'analytics', 'leak', 'security'];
         const chosen = validTabs.includes(tabName) ? tabName : 'live';
         activeAdminSidebarView = chosen;
 
@@ -3231,6 +3273,10 @@
             const pName = panel.getAttribute('data-tool-panel');
             panel.classList.toggle('view-hidden', pName !== chosen);
         });
+
+        if (chosen === 'security' && window.isAdminAuthenticated && typeof window.loadSecurityAuditEvents === 'function') {
+            window.loadSecurityAuditEvents();
+        }
 
         try { sessionStorage.setItem('pp_admin_tools_tab', chosen); } catch (e) {}
     }
@@ -3326,8 +3372,179 @@ if (adminKeyInputEl) {
             if (saved.liveReportsOpen) {
                 await loadPermanentLiveReports();
             }
+            if (activeAdminSidebarView === 'security' && typeof window.loadSecurityAuditEvents === 'function') {
+                await window.loadSecurityAuditEvents();
+            }
         } catch (e) {}
     });
+
+    // --- 4. Pure-Security Audit Trail Viewer (Zero innerHTML, Cookie-Only Auth) ---
+    (function initSecurityAuditViewer() {
+        let cachedSecurityEvents = [];
+
+        function formatIstTime(iso) {
+            try {
+                if (!iso) return '-';
+                return new Date(iso).toLocaleString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            } catch {
+                return String(iso || '-');
+            }
+        }
+
+        function createSeverityPill(sev) {
+            const clean = String(sev || 'info').toLowerCase();
+            const span = document.createElement('span');
+            span.textContent = clean.toUpperCase();
+            span.style.cssText = 'display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;letter-spacing:0.4px;';
+            if (clean === 'critical') {
+                span.style.background = 'rgba(239, 68, 68, 0.2)';
+                span.style.color = '#fca5a5';
+                span.style.border = '1px solid rgba(239, 68, 68, 0.45)';
+            } else if (clean === 'warn') {
+                span.style.background = 'rgba(245, 158, 11, 0.2)';
+                span.style.color = '#fcd34d';
+                span.style.border = '1px solid rgba(245, 158, 11, 0.45)';
+            } else {
+                span.style.background = 'rgba(59, 130, 246, 0.2)';
+                span.style.color = '#93c5fd';
+                span.style.border = '1px solid rgba(59, 130, 246, 0.45)';
+            }
+            return span;
+        }
+
+        function renderSecurityAuditTable() {
+            const table = document.getElementById('security-events-table');
+            const tbody = document.getElementById('security-events-tbody');
+            const summaryEl = document.getElementById('security-events-summary');
+            const q = String(document.getElementById('security-events-search')?.value || '').trim().toLowerCase();
+            if (!table || !tbody) return;
+
+            while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+            const filtered = cachedSecurityEvents.filter((ev) => {
+                if (!q) return true;
+                const blob = [
+                    ev.event,
+                    ev.severity,
+                    ev.ip,
+                    ev.actor,
+                    ev.route,
+                    JSON.stringify(ev.details || {})
+                ].join(' ').toLowerCase();
+                return blob.includes(q);
+            });
+
+            let critCount = 0;
+            let warnCount = 0;
+            filtered.forEach((ev) => {
+                if (ev.severity === 'critical') critCount++;
+                else if (ev.severity === 'warn') warnCount++;
+            });
+
+            if (summaryEl) {
+                summaryEl.textContent = `${filtered.length} Events • ${critCount} Critical • ${warnCount} Warn`;
+            }
+
+            table.style.display = 'table';
+            if (filtered.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 7;
+                td.style.cssText = 'text-align:center;color:#94a3b8;padding:16px;';
+                td.textContent = 'No security events matched the current filter.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            filtered.forEach((ev) => {
+                const tr = document.createElement('tr');
+
+                const tdTime = document.createElement('td');
+                tdTime.style.whiteSpace = 'nowrap';
+                tdTime.textContent = formatIstTime(ev.ts);
+
+                const tdSev = document.createElement('td');
+                tdSev.appendChild(createSeverityPill(ev.severity));
+
+                const tdEvent = document.createElement('td');
+                tdEvent.style.cssText = 'font-family:monospace;font-weight:700;color:#e2e8f0;';
+                tdEvent.textContent = String(ev.event || '');
+
+                const tdIp = document.createElement('td');
+                tdIp.style.cssText = 'font-family:monospace;color:#cbd5e1;';
+                tdIp.textContent = String(ev.ip || '-');
+
+                const tdActor = document.createElement('td');
+                tdActor.style.color = '#93c5fd';
+                tdActor.textContent = String(ev.actor || '-');
+
+                const tdRoute = document.createElement('td');
+                tdRoute.style.cssText = 'font-family:monospace;font-size:12px;color:#cbd5e1;';
+                tdRoute.textContent = String(ev.route || '-');
+
+                const tdDetails = document.createElement('td');
+                tdDetails.style.cssText = 'font-family:monospace;font-size:11.5px;color:#94a3b8;max-width:280px;word-break:break-word;';
+                const detailKeys = ev.details && typeof ev.details === 'object' ? Object.keys(ev.details) : [];
+                tdDetails.textContent = detailKeys.length > 0 ? JSON.stringify(ev.details) : '-';
+
+                tr.appendChild(tdTime);
+                tr.appendChild(tdSev);
+                tr.appendChild(tdEvent);
+                tr.appendChild(tdIp);
+                tr.appendChild(tdActor);
+                tr.appendChild(tdRoute);
+                tr.appendChild(tdDetails);
+                frag.appendChild(tr);
+            });
+            tbody.appendChild(frag);
+        }
+
+        async function loadSecurityAuditEvents() {
+            const ok = await window.ensureAdminUnlocked();
+            if (!ok) return;
+
+            const btn = document.getElementById('btn-load-security-events');
+            const severity = document.getElementById('security-severity-filter')?.value || '';
+            const limit = parseInt(document.getElementById('security-limit-select')?.value || '100', 10);
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+            try {
+                const res = await fetch('/api/admin/security-events', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ limit, severity })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    alert(data.error || 'Failed to load security audit events.');
+                    return;
+                }
+                cachedSecurityEvents = Array.isArray(data.events) ? data.events : [];
+                renderSecurityAuditTable();
+            } catch (err) {
+                alert('Network error loading security audit log.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh Audit Log'; }
+            }
+        }
+
+        window.loadSecurityAuditEvents = loadSecurityAuditEvents;
+
+        document.getElementById('btn-load-security-events')?.addEventListener('click', loadSecurityAuditEvents);
+        document.getElementById('security-severity-filter')?.addEventListener('change', loadSecurityAuditEvents);
+        document.getElementById('security-limit-select')?.addEventListener('change', loadSecurityAuditEvents);
+        document.getElementById('security-events-search')?.addEventListener('input', renderSecurityAuditTable);
+    })();
 </script>
 </body>
 </html>
