@@ -9,6 +9,11 @@ const {
 } = require('../config');
 
 const {
+    CDN_ASSETS,
+    buildCdnScriptTag
+} = require('../config/cdn');
+
+const {
     escapeHtml,
     extractAuthToken,
     verifyAuthToken,
@@ -97,7 +102,19 @@ async function getCompiledHtmlTemplate(fileName) {
         .replace(/(href="\/css\/style\.css)([^"]*)(")/g, `$1?v=${APP_VERSION}$3`)
         .replace(
             /<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/canvas-confetti@1\.5\.1\/dist\/confetti\.browser\.min\.js"[^>]*><\/script>/gi,
-            `<script nonce="${NONCE_PLACEHOLDER}" src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>`
+            () => buildCdnScriptTag(CDN_ASSETS.confetti, NONCE_PLACEHOLDER)
+        )
+        .replace(
+            /<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/pdfjs-dist@3\.11\.174\/build\/pdf\.min\.js"[^>]*><\/script>/gi,
+            () => buildCdnScriptTag(CDN_ASSETS.pdfjs, NONCE_PLACEHOLDER)
+        )
+        .replace(
+            /<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/pdfjs-dist@3\.11\.174\/build\/pdf\.worker\.min\.js"[^>]*><\/script>/gi,
+            () => buildCdnScriptTag(CDN_ASSETS.pdfjsWorker, NONCE_PLACEHOLDER)
+        )
+        .replace(
+            /<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/livekit-client(?:@[^/"]+)?\/dist\/livekit-client\.umd\.min\.js"[^>]*><\/script>/gi,
+            () => buildCdnScriptTag(CDN_ASSETS.livekit, NONCE_PLACEHOLDER)
         )
         .replace(
             /<meta name="viewport"[^>]*>/i,
@@ -1089,7 +1106,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
         const headRouteGuardScript = `<base href="/">
         <link rel="preconnect" href="https://accounts.google.com">
         <script nonce="${nonce}" src="https://accounts.google.com/gsi/client" async></script>
-        <script nonce="${nonce}" src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js" defer></script>
+        ${buildCdnScriptTag(CDN_ASSETS.dompurify, nonce, 'defer')}
         <script nonce="${nonce}" src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
         <script nonce="${nonce}">
             (function() {
@@ -1325,19 +1342,22 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
 
             function ensureStudentPdfJsLoaded() {
                 if (window.pdfjsLib || window['pdfjs-dist/build/pdf']) return Promise.resolve(window.pdfjsLib || window['pdfjs-dist/build/pdf']);
-                function loadScript(src) {
+                function loadScript(src, integrity) {
                     return new Promise(function(resolve, reject) {
                         var s = document.createElement('script');
                         s.src = src;
                         s.setAttribute('nonce', '${nonce}');
+                        if (integrity) s.integrity = integrity;
+                        s.crossOrigin = 'anonymous';
+                        s.referrerPolicy = 'no-referrer';
                         s.onload = resolve;
                         s.onerror = reject;
                         document.head.appendChild(s);
                     });
                 }
-                return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js')
+                return loadScript('${CDN_ASSETS.pdfjs.url}', '${CDN_ASSETS.pdfjs.integrity}')
                     .then(function() {
-                        return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js');
+                        return loadScript('${CDN_ASSETS.pdfjsWorker.url}', '${CDN_ASSETS.pdfjsWorker.integrity}');
                     })
                     .then(function() {
                         return window.pdfjsLib || window['pdfjs-dist/build/pdf'] || null;
