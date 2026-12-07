@@ -11,13 +11,7 @@ const {
     SITE_URL,
     TRUST_PROXY_DEPTH,
     SECRET,
-    APPS_SECRET,
-    ADMIN_EMAIL,
-    razorpay,
-    CLEAN_RAZORPAY_KEY_ID,
-    CLEAN_RAZORPAY_KEY_SECRET,
     TOKEN_MAX_AGE_SEC,
-    CACHE_TTL_MS,
     AUTH_COOKIE_NAME,
     SUBMISSIONS_REDIS_KEY
 } = require('./src/config');
@@ -25,13 +19,10 @@ const {
 const {
     stateStore,
     updateBoardSecurely,
-    checkContentAccess,
     getClientIp
 } = require('./src/services/stateStore');
 
 const {
-    escapeHtml,
-    maskEmail,
     safeCompareHex,
     submitJsonParser,
     parseCookieFromString,
@@ -39,11 +30,8 @@ const {
     syncAuthCookieIfNeeded,
     verifyAdminSessionCookieFromHeader,
     verifyAuthToken,
-    preSubmitSecurityGuard,
     checkRamVelocity,
-    getCoarseDeviceSignature,
     getStudentWatermarkBits,
-    embedInvisibleWatermark,
     extractInvisibleWatermarkBits,
     requireAdminAuth,
     validateRoomId,
@@ -57,52 +45,32 @@ const {
 const { serveDynamicHtml } = require('./src/views/htmlRenderer');
 
 const {
-    fsCache,
     ATTEMPTS_FILE_PATH,
     USERS_FILE_PATH,
     getAllJsonFiles,
     getAllPdfFiles,
-    getCachedQuizFiles,
     getCachedQuizContent,
-    resolveSafeQuizPath,
-    getCachedNoteFiles,
-    getCachedDescFiles,
-    resolveSafeNotePath,
-    resolveSafeDescriptivePath,
-    parsePdfMetadata,
-    loadAnswerImage,
     deleteAnswerImage,
     parseSafeBase64Pdf,
     savePublishedResultPdf,
     loadPublishedResultPdf,
     deletePublishedResultPdf,
-    persistAnswersWithImageRefs,
-    savePausedExam,
-    getPausedExam,
-    deletePausedExam,
     getHistoricalSubmissions,
     clearHistoricalSubmissionsCache,
-    queueSubmissionBackup,
     savePermanentStudentAttempt,
     getPermanentStudentAttempt
 } = require('./src/services/storage');
 
 const {
-    getDeterministicPermutation,
-    getSafeOptionPermutation,
     xorCipher,
-    getOfficialQuizDuration,
     getQuizEvaluationType,
-    getNormalizedQuestionType,
-    getSessionRemainingSeconds,
-    getOrCreateExamSession,
-    computeQuizCompetitiveStats,
-    buildDetailedQuizBreakdownList,
-    buildSavedAttemptResponse
+    buildDetailedQuizBreakdownList
 } = require('./src/services/quizEngine');
 
 const { registerPublicRoutes } = require('./src/routes/public');
 const { registerAuthRoutes } = require('./src/routes/auth');
+const { registerPaymentRoutes } = require('./src/routes/payments');
+const { registerQuizRoutes } = require('./src/routes/quizzes');
 
 const app = express();
 app.set('trust proxy', TRUST_PROXY_DEPTH);
@@ -182,200 +150,12 @@ app.post('/api/admin/decode-leak', requireAdminAuth, async (req, res) => {
 // ============================================================================
 // 6. RAZORPAY ORDER & PAYMENT VERIFICATION ENDPOINTS
 // ============================================================================
-app.post('/api/create-order', async (req, res) => {
-    try {
-        if (!razorpay) return res.status(503).json({ error: 'Payments are currently unavailable.' });
-        const token = extractAuthToken(req);
-        const authCheck = await verifyAuthToken(token);
-        if (!authCheck.valid) return res.status(401).json({ error: authCheck.error });
-        syncAuthCookieIfNeeded(req, res, token);
-
-        const { itemId } = req.body;
-        if (!itemId) return res.status(400).json({ error: 'Missing item ID.' });
-
-        const cleanId = path.basename(String(itemId)).trim();
-        let canonicalItemId = cleanId;
-        let actualPrice = 49;
-
-        // Verify the item actually exists on disk and read its authoritative server-side price
-        if (cleanId.toUpperCase().endsWith('.PDF')) {
-            const pdfPath = resolveSafeNotePath(cleanId) || resolveSafeDescriptivePath(cleanId);
-            if (!pdfPath) return res.status(404).json({ error: 'Item not found.' });
-            canonicalItemId = path.basename(pdfPath);
-            actualPrice = parsePdfMetadata(canonicalItemId).price || 49;
-        } else {
-            const quizPath = resolveSafeQuizPath(cleanId);
-            if (!quizPath) return res.status(404).json({ error: 'Item not found.' });
-            const content = getCachedQuizContent(quizPath);
-            actualPrice = Number(content.price) > 0 ? Number(content.price) : 49;
-        }
-
-        const order = await razorpay.orders.create({
-            amount: Math.round(actualPrice * 100),
-            currency: "INR",
-            receipt: `rcpt_${Date.now().toString().slice(-8)}`,
-            notes: {
-                itemId: canonicalItemId,
-                email: authCheck.email
-            }
-        });
-
-        // Bind this Razorpay order ID strictly to this student email and item ID on the server
-        await stateStore.set(`rzp:order:${order.id}`, {
-            email: authCheck.email,
-            itemId: canonicalItemId,
-            amount: order.amount
-        }, 60 * 60 * 24);
-
-        res.json({ success: true, orderId: order.id, amount: order.amount, keyId: CLEAN_RAZORPAY_KEY_ID });
-    } catch (err) {
-        console.error('Order creation error:', err);
-        const rzpErr = err?.error?.description || err?.message || 'Order creation failed.';
-        res.status(500).json({ error: rzpErr });
-    }
-});
-
-app.post('/api/verify-payment', async (req, res) => {
-    try {
-        const token = extractAuthToken(req);
-        const authCheck = await verifyAuthToken(token);
-        if (!authCheck.valid) return res.status(401).json({ error: authCheck.error });
-        syncAuthCookieIfNeeded(req, res, token);
-
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
-        if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-            return res.status(400).json({ error: 'Missing payment verification details.' });
-        }
-
-        const cleanOrderId = String(razorpay_order_id).trim();
-        const body = `${cleanOrderId}|${String(razorpay_payment_id).trim()}`;
-        const expectedSignature = crypto
-            .createHmac('sha256', CLEAN_RAZORPAY_KEY_SECRET)
-            .update(body)
-            .digest('hex');
-
-        if (!safeCompareHex(expectedSignature, razorpay_signature)) {
-            return res.status(400).json({ error: 'Invalid payment signature.' });
-        }
-
-        // Look up the authoritative (email, itemId) bound to this order on the server — NEVER trust req.body.itemId
-        let orderBinding = null;
-        try {
-            const rawBinding = await stateStore.get(`rzp:order:${cleanOrderId}`);
-            if (rawBinding) {
-                orderBinding = typeof rawBinding === 'string' ? JSON.parse(rawBinding) : rawBinding;
-            }
-        } catch {}
-
-        // Fallback to Razorpay Orders API if Redis cache expired or server restarted mid-checkout
-        if ((!orderBinding || !orderBinding.itemId || !orderBinding.email) && razorpay) {
-            try {
-                const fetchedOrder = await razorpay.orders.fetch(cleanOrderId);
-                if (fetchedOrder && fetchedOrder.notes && fetchedOrder.notes.itemId && fetchedOrder.notes.email) {
-                    orderBinding = {
-                        email: String(fetchedOrder.notes.email).trim().toLowerCase(),
-                        itemId: String(fetchedOrder.notes.itemId).trim(),
-                        amount: fetchedOrder.amount
-                    };
-                }
-            } catch {}
-        }
-
-        if (!orderBinding || !orderBinding.itemId || !orderBinding.email) {
-            return res.status(400).json({ error: 'Order record not found or expired.' });
-        }
-
-        if (orderBinding.email !== authCheck.email) {
-            return res.status(403).json({ error: 'Security Alert: This payment order belongs to a different account.' });
-        }
-
-        const verifiedItemId = orderBinding.itemId;
-        const tenYearsSec = 60 * 60 * 24 * 365 * 10;
-        const claimValue = `${authCheck.email}::${verifiedItemId}`;
-
-        // Single-use redemption lock (prevents replaying one payment across multiple items)
-        const claimed = await stateStore.setNx(`rzp:used:${cleanOrderId}`, claimValue, tenYearsSec);
-        if (!claimed) {
-            const existingClaim = await stateStore.get(`rzp:used:${cleanOrderId}`);
-            if (existingClaim === claimValue) {
-                return res.json({ success: true });
-            }
-            return res.status(409).json({ error: 'This payment order has already been redeemed.' });
-        }
-
-        await stateStore.set(`user:purchases:${authCheck.email}:${verifiedItemId}`, '1', tenYearsSec);
-        await stateStore.sadd(`user:purchases:${authCheck.email}`, verifiedItemId);
-        await stateStore.del(`rzp:order:${cleanOrderId}`);
-
-        res.json({ success: true });
-    } catch (err) {
-        console.error('Payment verification error:', err);
-        res.status(500).json({ error: 'Payment verification failed.' });
-    }
-});
-// Server-Side Webhook to catch dropped connections during payment
-app.post('/api/razorpay-webhook', async (req, res) => {
-    try {
-        const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
-        if (!webhookSecret) {
-            return res.status(503).json({ error: 'Webhook verification not configured.' });
-        }
-        const signature = req.get('X-Razorpay-Signature') || '';
-        const rawPayload = req.rawBody || Buffer.from(JSON.stringify(req.body || {}));
-        const expectedSig = crypto.createHmac('sha256', webhookSecret).update(rawPayload).digest('hex');
-        if (!safeCompareHex(signature, expectedSig)) {
-            return res.status(400).json({ error: 'Invalid webhook signature' });
-        }
-
-        const event = req.body?.event;
-        if (event === 'payment.captured') {
-            const payment = req.body?.payload?.payment?.entity;
-            const cleanEmail = String(payment?.notes?.email || payment?.email || '').trim().toLowerCase();
-            const rawItemId = String(payment?.notes?.itemId || '').trim();
-            const cleanId = rawItemId ? path.basename(rawItemId).trim() : '';
-
-            if (cleanEmail && cleanId) {
-                let canonicalItemId = null;
-                let expectedPrice = 49;
-
-                if (cleanId.toUpperCase().endsWith('.PDF')) {
-                    const pdfPath = resolveSafeNotePath(cleanId) || resolveSafeDescriptivePath(cleanId);
-                    if (pdfPath) {
-                        canonicalItemId = path.basename(pdfPath);
-                        expectedPrice = parsePdfMetadata(canonicalItemId).price || 49;
-                    }
-                } else {
-                    const quizPath = resolveSafeQuizPath(cleanId);
-                    if (quizPath) {
-                        canonicalItemId = cleanId;
-                        const content = getCachedQuizContent(quizPath);
-                        expectedPrice = Number(content.price) > 0 ? Number(content.price) : 49;
-                    }
-                }
-
-                const paidAmount = Number(payment?.amount) || 0;
-                if (canonicalItemId && paidAmount >= Math.round(expectedPrice * 100)) {
-                    const tenYearsSec = 60 * 60 * 24 * 365 * 10;
-                    const orderId = String(payment?.order_id || '').trim();
-                    if (orderId) {
-                        await stateStore.setNx(`rzp:used:${orderId}`, `${cleanEmail}::${canonicalItemId}`, tenYearsSec);
-                        await stateStore.del(`rzp:order:${orderId}`);
-                    }
-                    await stateStore.set(`user:purchases:${cleanEmail}:${canonicalItemId}`, '1', tenYearsSec);
-                    await stateStore.sadd(`user:purchases:${cleanEmail}`, canonicalItemId);
-                    console.log(`[Webhook] Verified & unlocked purchase for ${maskEmail(cleanEmail)} -> ${canonicalItemId}`);
-                }
-            }
-        }
-        res.json({ status: 'ok' });
-    } catch (err) {
-        res.status(500).json({ error: 'Webhook processing failed.' });
-    }
-});
+registerPaymentRoutes(app);
 
 // ============================================================================
 // 7. CONTENT & EXAM API ENDPOINTS
 // ============================================================================
+registerQuizRoutes(app);
 
 
 app.get('/api/descriptive-questions', async (req, res) => {
@@ -932,319 +712,7 @@ app.post('/api/pause-quiz', (req, res, next) => {
 
 
 registerAuthRoutes(app);
-// Implementation 7: Per-Exam Replay Lock, Persistent Cookie & Redis Leaderboard
-app.post('/api/submit', preSubmitSecurityGuard, (req, res, next) => {
-    submitJsonParser(req, res, async (err) => {
-        if (err) {
-            return res.status(400).json({ success: false, error: 'Invalid or oversized submission payload.' });
-        }
-        next();
-    });
-}, async (req, res) => {
-    const rawEmail = req.body.email ? String(req.body.email).trim().toLowerCase().slice(0, 120) : null;
-    const { className, chapterTitle, quizId, userAnswers, serverStartTime, timerSignature, quizDuration } = req.body;
 
-    const tokenToVerify = extractAuthToken(req);
-    const authCheck = await verifyAuthToken(tokenToVerify, rawEmail, false);
-    if (!authCheck.valid) {
-        return res.status(401).json({ success: false, error: authCheck.error });
-    }
-    syncAuthCookieIfNeeded(req, res, tokenToVerify);
-
-    const firstName = authCheck.firstName || (req.body.firstName ? String(req.body.firstName).trim().toUpperCase().slice(0, 60) : 'UNKNOWN');
-    const lastName = authCheck.lastName || (req.body.lastName ? String(req.body.lastName).trim().toUpperCase().slice(0, 60) : 'NAME');
-    const email = authCheck.email;
-
-    const cleanQuizId = path.basename(String(quizId || '')).trim();
-    const filePath = resolveSafeQuizPath(cleanQuizId);
-    if (!filePath) {
-        return res.status(400).json({ success: false, error: 'Invalid quiz ID.' });
-    }
-
-    // Fail-closed access & availability check on submission
-    const preContent = getCachedQuizContent(filePath);
-    const isQuizAvailable = preContent.isAvailable !== false && !cleanQuizId.toUpperCase().startsWith('SOON_');
-    if (!isQuizAvailable) {
-        return res.status(403).json({ success: false, error: 'This test is not yet available.' });
-    }
-    const isUltraQuiz = preContent.isUltra === true || cleanQuizId.toUpperCase().startsWith('ULTRA_');
-    const isPremiumQuiz = isUltraQuiz || preContent.isPremium === true || cleanQuizId.toUpperCase().startsWith('PRO_');
-    if (isPremiumQuiz) {
-        const hasAccess = await checkContentAccess(email, cleanQuizId, isPremiumQuiz, isUltraQuiz);
-        if (!hasAccess) {
-            return res.status(403).json({ success: false, error: 'Unauthorized quiz submission.' });
-        }
-    }
-
-    // Enforce device-class session lock on submission
-    const savedDevice = await stateStore.get(`exam:device:${authCheck.signature}`);
-    if (savedDevice && savedDevice !== getCoarseDeviceSignature(req)) {
-        return res.status(403).json({ success: false, error: 'Security Violation: Submission from a different device rejected.' });
-    }
-
-    const sessionKey = `exam:session:${authCheck.signature}`;
-    const rawLockedSession = await stateStore.get(sessionKey);
-    const lockedSession = rawLockedSession ? (typeof rawLockedSession === 'string' ? JSON.parse(rawLockedSession) : rawLockedSession) : null;
-
-    const officialDuration = getOfficialQuizDuration(cleanQuizId, null);
-    const effectiveStartTime = (lockedSession && lockedSession.quizId === cleanQuizId) ? lockedSession.startTime : Number(serverStartTime);
-    const effectiveDuration = (lockedSession && lockedSession.quizId === cleanQuizId) ? lockedSession.duration : officialDuration;
-
-    if (!effectiveStartTime || !timerSignature || !effectiveDuration) {
-        return res.status(400).json({ success: false, error: 'Missing quiz timer credentials.' });
-    }
-
-    const expectedTimerSig = crypto.createHmac('sha256', SECRET).update(`${cleanQuizId}:${effectiveDuration}:${effectiveStartTime}`).digest('hex');
-    if (!safeCompareHex(timerSignature, expectedTimerSig)) {
-        return res.status(400).json({ success: false, error: 'Tampered timer token detected.' });
-    }
-
-    // Support pause-resumed timing using active segment start + remaining budget
-    const activeSegStart = (lockedSession && lockedSession.quizId === cleanQuizId && lockedSession.activeSegmentStartTime)
-        ? Number(lockedSession.activeSegmentStartTime)
-        : effectiveStartTime;
-    const allowedWindowSec = (lockedSession && lockedSession.quizId === cleanQuizId && lockedSession.segmentRemainingSeconds !== undefined)
-        ? Number(lockedSession.segmentRemainingSeconds)
-        : effectiveDuration;
-
-    const elapsedSeconds = (Date.now() - activeSegStart) / 1000;
-    if (elapsedSeconds < 0 || elapsedSeconds > allowedWindowSec + 120) {
-        return res.status(400).json({ success: false, error: 'Quiz time limit exceeded.' });
-    }
-
-    // Atomic per-student per-quiz lock (blocks 2-tab double-attempt & race exploits)
-    const studentQuizLockKey = `sub:student:${email}:${cleanQuizId}`;
-    const acquiredStudentLock = await stateStore.setNx(studentQuizLockKey, '1', 60);
-    if (!acquiredStudentLock) {
-        return res.status(429).json({ success: false, error: 'Submission is already being processed.' });
-    }
-
-    const existingAttempt = await getPermanentStudentAttempt(email, cleanQuizId);
-    if (existingAttempt) {
-        await stateStore.del(studentQuizLockKey);
-        return res.status(403).json({ success: false, error: 'You have already submitted this test.' });
-    }
-
-    // Per-exam submission lock & replay guard
-    const lockKey = `sub:lock:${expectedTimerSig}`;
-    const acquired = await stateStore.setNx(lockKey, '1', 60);
-    if (!acquired) {
-        await stateStore.del(studentQuizLockKey);
-        return res.status(429).json({ success: false, error: 'Submission is already being processed.' });
-    }
-
-    const markedUnused = await stateStore.setNx(`exam:used:${expectedTimerSig}`, '1', TOKEN_MAX_AGE_SEC);
-    if (!markedUnused) {
-        await stateStore.del(lockKey);
-        await stateStore.del(studentQuizLockKey);
-        return res.status(403).json({ success: false, error: 'This quiz attempt has already been submitted.' });
-    }
-    await stateStore.del(sessionKey);
-    await deletePausedExam(email, cleanQuizId);
-
-    try {
-        const safeUserAnswers = (userAnswers && typeof userAnswers === 'object') ? userAnswers : {};
-        const content = getCachedQuizContent(filePath);
-        const realQuestions = content.questions || [];
-        const evalType = getQuizEvaluationType(content);
-        const isAdminEval = (evalType === 'administrator');
-
-        // Persist uploaded answer images cleanly into dedicated storage keys (IMG_REF::<id>)
-        const { storedAnswers: sanitizedAnswersToSave, resolvedImagesByKey } =
-            await persistAnswersWithImageRefs(email, cleanQuizId, safeUserAnswers);
-
-        let correctCount = 0, incorrectCount = 0, attemptedCount = 0;
-        const totalCount = realQuestions.length;
-
-        const seedCandidates = [expectedTimerSig];
-        if (authCheck.signature && authCheck.signature !== expectedTimerSig) {
-            seedCandidates.push(authCheck.signature);
-        }
-
-        let bestEval = null;
-        for (const seedKey of seedCandidates) {
-            let cCount = 0, iCount = 0, aCount = 0;
-            const qOrder = getDeterministicPermutation(totalCount, `${seedKey}:${cleanQuizId}:q`);
-            const origToClientIndex = new Array(totalCount);
-            qOrder.forEach((origIdx, clientIdx) => {
-                origToClientIndex[origIdx] = clientIdx;
-            });
-
-            let html = `<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;"><tr style="background-color:#f1f5f9;text-align:left;"><th>#</th><th>Question</th><th>Student's Selection</th><th>Correct Option</th><th>Status</th></tr>`;
-
-            realQuestions.forEach((q, origIndex) => {
-                const clientIdx = origToClientIndex[origIndex];
-                const keyStr = clientIdx.toString();
-                const response = sanitizedAnswersToSave[keyStr] !== undefined ? sanitizedAnswersToSave[keyStr] : sanitizedAnswersToSave[clientIdx];
-                const resolvedImg = resolvedImagesByKey[keyStr] || resolvedImagesByKey[clientIdx] || null;
-                const attempted = response !== undefined && response !== null && response !== "";
-                if (attempted) aCount++;
-
-                const qType = getNormalizedQuestionType(q);
-                let isCorrect = false, selText = "Skipped", corrText = "N/A", rawStatus = "Skipped", statusColor = "yellow";
-
-                if (qType === 'fill_in_the_blanks' || qType === 'fib') {
-                    selText = attempted ? escapeHtml(String(response).slice(0, 500)) : "Skipped";
-                    corrText = escapeHtml(q.answer_text || q.model_answer || "Refer to marking scheme");
-                    if (isAdminEval) {
-                        rawStatus = attempted ? "Pending Review" : "Skipped";
-                        statusColor = attempted ? "lightblue" : "yellow";
-                    } else {
-                        isCorrect = attempted && String(response).trim().toLowerCase() === String(q.answer_text || q.model_answer || '').trim().toLowerCase();
-                        if (isCorrect) cCount++; else if (attempted) iCount++;
-                        rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
-                        statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
-                    }
-                } else if (qType === 'mcq') {
-                    const clientOptIdx = parseInt(response, 10);
-                    const optOrder = getSafeOptionPermutation(q.options || [], `${seedKey}:${cleanQuizId}:opt:${origIndex}`);
-                    const actualOptIdx = (attempted && !isNaN(clientOptIdx) && optOrder[clientOptIdx] !== undefined) ? optOrder[clientOptIdx] : clientOptIdx;
-
-                    selText = attempted ? escapeHtml(q.options?.[actualOptIdx] || "Unknown") : "Skipped";
-                    corrText = q.options?.[q.answer] !== undefined ? escapeHtml(q.options[q.answer]) : "N/A";
-                    if (isAdminEval) {
-                        rawStatus = attempted ? "Pending Review" : "Skipped";
-                        statusColor = attempted ? "lightblue" : "yellow";
-                    } else {
-                        isCorrect = attempted && actualOptIdx === q.answer;
-                        if (isCorrect) cCount++; else if (attempted) iCount++;
-                        rawStatus = isCorrect ? "Correct" : (attempted ? "Incorrect" : "Skipped");
-                        statusColor = isCorrect ? "lightgreen" : (attempted ? "lightcoral" : "yellow");
-                    }
-                } else {
-                    if (attempted && resolvedImg) {
-                        selText = `<img src="${resolvedImg}" style="max-width:260px;border-radius:4px;" />`;
-                    } else {
-                        selText = attempted ? escapeHtml(String(response).slice(0, 2000)) : "Skipped";
-                    }
-                    corrText = escapeHtml(q.model_answer || "Refer to marking scheme");
-                    if (attempted) {
-                        rawStatus = isAdminEval ? "Pending Review" : "Needs Review";
-                        statusColor = isAdminEval ? "lightblue" : "orange";
-                    }
-                }
-
-                let questionText = escapeHtml(q.question || "N/A");
-                if (q.explanation) {
-                    questionText += `<br><br><span style="color: green;"><b>Explanation:</b> ${escapeHtml(q.explanation)}</span>`;
-                }
-
-                html += `<tr><td>${origIndex + 1}</td><td>${questionText}</td><td>${selText}</td><td>${corrText}</td><td style="text-align:center;"><span style="background-color:${statusColor};color:black;font-weight:bold;padding:4px 8px;border-radius:4px;">${rawStatus}</span></td></tr>`;
-            });
-            html += `</table>`;
-
-            if (!bestEval || cCount > bestEval.cCount) {
-                bestEval = { cCount, iCount, aCount, html, seedKey };
-            }
-            if (lockedSession && lockedSession.signature === expectedTimerSig) break;
-        }
-
-        correctCount = isAdminEval ? null : bestEval.cCount;
-        incorrectCount = isAdminEval ? null : bestEval.iCount;
-        attemptedCount = bestEval.aCount;
-        const winningSeedKey = bestEval.seedKey || expectedTimerSig;
-        const breakdownHtml = bestEval.html;
-
-        const skippedCount = Math.max(0, totalCount - attemptedCount);
-        const scorePercentage = (!isAdminEval && totalCount > 0) ? Number(((correctCount / totalCount) * 100).toFixed(1)) : null;
-        const accuracyPercentage = (!isAdminEval && attemptedCount > 0) ? Number(((correctCount / attemptedCount) * 100).toFixed(1)) : null;
-
-        const cleanClassName = String(className || '').trim().slice(0, 40);
-        const cleanChapterTitle = String(chapterTitle || content.title || 'Quiz').trim().slice(0, 120);
-        const fullTitle = (cleanClassName && !cleanChapterTitle.startsWith(cleanClassName)) ? `${cleanClassName} - ${cleanChapterTitle}` : cleanChapterTitle;
-        const timestampIso = new Date().toISOString();
-
-        await savePermanentStudentAttempt(email, cleanQuizId, {
-            quizId: cleanQuizId,
-            chapterTitle: fullTitle,
-            evaluationType: evalType,
-            seedKey: winningSeedKey,
-            userAnswers: sanitizedAnswersToSave,
-            score: correctCount,
-            total: totalCount,
-            correct: correctCount,
-            incorrect: incorrectCount,
-            attempted: attemptedCount,
-            skipped: skippedCount,
-            scorePercentage,
-            accuracyPercentage,
-            timestamp: timestampIso
-        });
-
-        const payload = {
-            quizId: cleanQuizId,
-            evaluationType: evalType,
-            firstName: escapeHtml(firstName), lastName: escapeHtml(lastName), email: escapeHtml(email),
-            className: escapeHtml(cleanClassName), chapterTitle: escapeHtml(fullTitle),
-            subject: `New Quiz Submission - ${fullTitle} - ${firstName} ${lastName}`.trim(),
-            score: isAdminEval ? 'Pending Admin Review' : correctCount,
-            total: totalCount, attempted: attemptedCount, skipped: skippedCount,
-            correct: isAdminEval ? 'Pending' : correctCount,
-            incorrect: isAdminEval ? 'Pending' : incorrectCount,
-            scorePercentage: isAdminEval ? 'Pending' : scorePercentage,
-            accuracyPercentage: isAdminEval ? 'Pending' : accuracyPercentage,
-            breakdown: breakdownHtml, targetEmail: ADMIN_EMAIL, secretKey: APPS_SECRET
-        };
-
-        const lightweightBreakdown = breakdownHtml.replace(/<img src="data:image\/[^;]+;base64,[^"]+"[^>]*>/g, '[Image submitted - View in Admin Portal PDF]');
-        const lightweightPayload = { ...payload, score: correctCount, breakdown: lightweightBreakdown };
-
-        await queueSubmissionBackup({ timestamp: timestampIso, ...lightweightPayload });
-
-        if (isAdminEval) {
-            res.json({
-                success: true,
-                evaluationType: 'administrator',
-                quizId: cleanQuizId,
-                chapterTitle: fullTitle,
-                attemptedCount,
-                skipped: skippedCount,
-                total: totalCount,
-                timestamp: timestampIso
-            });
-        } else {
-            const stats = await computeQuizCompetitiveStats(cleanQuizId, fullTitle, cleanChapterTitle, email, correctCount, totalCount);
-            const breakdownItems = await buildDetailedQuizBreakdownList(
-                realQuestions,
-                sanitizedAnswersToSave,
-                winningSeedKey,
-                cleanQuizId,
-                { evaluationType: 'student', includeImages: false }
-            );
-
-            res.json({
-                success: true,
-                evaluationType: 'student',
-                quizId: cleanQuizId,
-                chapterTitle: fullTitle,
-                score: correctCount,
-                total: totalCount,
-                correct: correctCount,
-                incorrect: incorrectCount,
-                attemptedCount,
-                skipped: skippedCount,
-                scorePercentage,
-                accuracyPercentage,
-                percentile: stats.percentile,
-                average: stats.average,
-                totalAttempts: stats.totalAttempts,
-                leaderboard: stats.leaderboard,
-                breakdownItems,
-                timestamp: timestampIso
-            });
-        }
-
-        const scriptURL = process.env.APP_SCRIPT_URL;
-        if (scriptURL && APPS_SECRET) {
-            fetch(scriptURL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(err => console.error('Email error:', err));
-        }
-    } catch (err) {
-        res.status(500).json({ success: false, error: 'Grading failed.' });
-    } finally {
-        await stateStore.del(lockKey);
-        await stateStore.del(studentQuizLockKey);
-    }
-});
 
 const activeLiveRooms = new Map(); // Tracks active rooms for 1-click student joining
 
@@ -3717,43 +3185,7 @@ app.post('/api/admin/live-reports/published-pdf', async (req, res) => {
     }
 });
 
-// 10. Student: Stream Own Published Checked Result PDF for a Specific Test
-app.get('/api/published-result/:quizId', async (req, res) => {
-    try {
-        const token = extractAuthToken(req);
-        const authCheck = await verifyAuthToken(token, null, false);
-        if (!authCheck.valid) return res.status(401).send(authCheck.error || 'Unauthorized');
-        syncAuthCookieIfNeeded(req, res, token);
 
-        const cleanId = path.basename(String(req.params.quizId || '')).trim();
-        if (!cleanId) return res.status(400).send('Invalid quiz ID.');
-
-        const { byId } = getQuizzesFolderCatalog();
-        const normId = cleanId.replace(/\.json$/i, '').toLowerCase();
-        const meta = byId.get(normId);
-
-        let savedAttempt = await getPermanentStudentAttempt(authCheck.email, cleanId);
-        if (!savedAttempt && meta && cleanId !== meta.id) {
-            savedAttempt = await getPermanentStudentAttempt(authCheck.email, meta.id);
-        }
-
-        if (!savedAttempt || !savedAttempt.publishedResult || !savedAttempt.publishedResult.pdfId) {
-            return res.status(404).send('Result has not been published yet.');
-        }
-
-        const loaded = await loadPublishedResultPdf(savedAttempt.publishedResult.pdfId, authCheck.email);
-        if (!loaded) return res.status(404).send('Published PDF file is unavailable.');
-
-        const disposition = req.query.download === '1' ? 'attachment' : 'inline';
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `${disposition}; filename="${loaded.fileName.replace(/"/g, '')}"`);
-        res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-        return res.send(loaded.buffer);
-    } catch (err) {
-        return res.status(500).send('Failed to stream published result PDF.');
-    }
-});
 
 app.get(/.*/, (req, res) => {
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API endpoint not found.' });
