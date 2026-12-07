@@ -1,0 +1,316 @@
+{
+  "title": "Language of Chemistry-Practice set",
+  "type": "administrator",
+  "category": "icse",
+  "classLevel": "ix",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Sound",
+  "topic": "Complete Chapter Assessment (MCQ, Fill-in-Blanks, VSA, Reasoning, Experiments & Numericals)",
+  "duration": 5400,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following pairs of elements and their Latin names is INCORRECTLY matched?",
+      "marks": 1,
+      "options": [
+        "Antimony — Stibium (Sb)",
+        "Tungsten — Wolfram (W)",
+        "Tin — Plumbum (Sn)",
+        "Mercury — Hydrargyrum (Hg)"
+      ],
+      "answer": 2,
+      "explanation": "The Latin name of Tin (Sn) is Stannum. Plumbum is the Latin name of Lead (Pb).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Certain elements like iron (Fe2+, Fe3+) and copper (Cu+, Cu2+) exhibit variable valency primarily because their atoms can lose electrons from:",
+      "marks": 1,
+      "options": [
+        "The innermost K-shell along with the valence shell",
+        "The penultimate (second-last) shell in addition to the valence shell",
+        "Both the nucleus and the outermost shell",
+        "Adjacent non-metallic atoms during covalent bonding"
+      ],
+      "answer": 1,
+      "explanation": "Transition metals like iron and copper can lose one or more electrons from their penultimate (second-last) shell in addition to valence shell electrons, giving rise to variable valency.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "The formula of the phosphate of a metal M is M3(PO4)2. What are the formulae of its chloride and oxide respectively?",
+      "marks": 1,
+      "options": [
+        "MCl and M2O",
+        "MCl2 and MO",
+        "MCl3 and M2O3",
+        "M2Cl and MO2"
+      ],
+      "answer": 1,
+      "explanation": "Since the phosphate radical (PO4)^3- has valency 3, the formula M3(PO4)2 shows that metal M has valency 2 (M^2+). Crossing M^2+ with Cl^- and O^2- gives MCl2 and MO respectively.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the balanced chemical equation aFe + bH2O (steam) ⇌ cFe3O4 + dH2, the stoichiometric coefficients a, b, c, d are respectively:",
+      "marks": 1,
+      "options": [
+        "2, 3, 1, 3",
+        "3, 2, 1, 2",
+        "3, 4, 1, 4",
+        "4, 3, 2, 3"
+      ],
+      "answer": 2,
+      "explanation": "The balanced equation is 3Fe + 4H2O (steam) ⇌ Fe3O4 + 4H2, giving a = 3, b = 4, c = 1, d = 4.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What is the percentage of nitrogen by mass in ammonium nitrate (NH4NO3)? (Given: N = 14, H = 1, O = 16)",
+      "marks": 1,
+      "options": [
+        "17.5%",
+        "28.0%",
+        "35.0%",
+        "46.7%"
+      ],
+      "answer": 2,
+      "explanation": "Relative Molecular Mass (RMM) of NH4NO3 = 14 + 4(1) + 14 + 3(16) = 80. Mass of nitrogen = 2 × 14 = 28. Therefore, %N = (28 / 80) × 100 = 35.0%.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "descriptive",
+      "subtype": "Fill in the Blanks",
+      "input_type": "textbox",
+      "question": "[Write your answers in the text box] Fill in the blanks:\n(1) A positively charged radical obtained from a base is called a __________ radical.\n(2) Balancing a chemical equation is necessary to satisfy the Law of __________.\n(3) In older naming conventions for variable valency, the suffix '-ous' denotes the __________ valency and '-ic' denotes the __________ valency.\n(4) A symbol quantitatively represents one __________ of the element.",
+      "marks": 2,
+      "model_answer": "(1) basic (or electropositive)\n(2) Conservation of Mass\n(3) lower, higher\n(4) atom (or one gram-atomic mass / atomic mass in amu)",
+      "marking_scheme": [
+        "0.5 mark for each correctly filled blank (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Basic radicals carry positive charge (cations), balancing preserves total mass (Law of Conservation of Mass), '-ous'/'-ic' indicate lower/higher valencies, and a chemical symbol quantitatively represents 1 atom and 1 atomic mass of the element.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "descriptive",
+      "subtype": "Compound Radicals & Valency",
+      "input_type": "textbox",
+      "question": "[Write your answers in the text box] Write the chemical formula and valency (with charge sign) of each of the following compound radicals:\n(1) Zincate\n(2) Dichromate\n(3) Aluminate\n(4) Bisulphite",
+      "marks": 2,
+      "model_answer": "(1) Zincate: ZnO2^2- (valency 2-)\n(2) Dichromate: Cr2O7^2- (valency 2-)\n(3) Aluminate: AlO2^- (valency 1-)\n(4) Bisulphite: HSO3^- (valency 1-)",
+      "marking_scheme": [
+        "0.5 mark for each correct formula with accurate charge/valency (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Memorizing polyatomic acid radicals with exact charges is essential for writing ICSE chemical formulae accurately.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "descriptive",
+      "subtype": "Match the Following",
+      "input_type": "textbox",
+      "question": "[Write the matching pairs in the text box] Match the common (trivial) names in Column A with their correct chemical formulae in Column B:\nColumn A: (1) Blue vitriol, (2) Baking soda, (3) Slaked lime, (4) Caustic potash\nColumn B: (a) NaHCO3, (b) Ca(OH)2, (c) CuSO4.5H2O, (d) KOH",
+      "marks": 2,
+      "model_answer": "1 — (c) CuSO4.5H2O (Blue vitriol)\n2 — (a) NaHCO3 (Baking soda)\n3 — (b) Ca(OH)2 (Slaked lime)\n4 — (d) KOH (Caustic potash)",
+      "marking_scheme": [
+        "0.5 mark for each correct match (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Blue vitriol is hydrated copper(II) sulphate (CuSO4.5H2O), baking soda is sodium bicarbonate (NaHCO3), slaked lime is calcium hydroxide (Ca(OH)2), and caustic potash is potassium hydroxide (KOH).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "descriptive",
+      "subtype": "Writing Chemical Formulae",
+      "input_type": "textbox",
+      "question": "[Write your answers in the text box] Write the chemical formulae of the following compounds using the criss-cross method:\n(1) Sodium zincate\n(2) Ammonium dichromate\n(3) Iron(III) sulphate\n(4) Magnesium nitride",
+      "marks": 2,
+      "model_answer": "(1) Sodium zincate: Na2ZnO2\n(2) Ammonium dichromate: (NH4)2Cr2O7\n(3) Iron(III) sulphate: Fe2(SO4)3\n(4) Magnesium nitride: Mg3N2",
+      "marking_scheme": [
+        "0.5 mark for each correct chemical formula (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "Na^+ with ZnO2^2- -> Na2ZnO2; NH4^+ with Cr2O7^2- -> (NH4)2Cr2O7; Fe^3+ with SO4^2- -> Fe2(SO4)3; Mg^2+ with N^3- -> Mg3N2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "descriptive",
+      "subtype": "Chemical Nomenclature",
+      "input_type": "textbox",
+      "question": "[Write your answers in the text box] Write the correct chemical names of the following compounds (using Stock notation where applicable):\n(1) Cu2O\n(2) Fe(OH)3\n(3) NaAlO2\n(4) Ca(ClO)2",
+      "marks": 2,
+      "model_answer": "(1) Copper(I) oxide / Cuprous oxide\n(2) Iron(III) hydroxide / Ferric hydroxide\n(3) Sodium meta-aluminate (Sodium aluminate)\n(4) Calcium hypochlorite",
+      "marking_scheme": [
+        "0.5 mark for each correct chemical name (4 × 0.5 = 2 marks)."
+      ],
+      "explanation": "In Cu2O, copper has valency 1 (Copper(I)); in Fe(OH)3, iron has valency 3 (Iron(III)); AlO2^- is meta-aluminate and ClO^- is hypochlorite.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "descriptive",
+      "subtype": "Valency Deduction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] The formula of the nitride of a metal X is XN.\n(1) State the valency of metal X.\n(2) Write the chemical formulae of its: (i) sulphate, (ii) hydroxide, (iii) carbonate, and (iv) bicarbonate.",
+      "marks": 3,
+      "model_answer": "(1) Nitride radical is N^3-. Since the formula is XN (1:1 ratio), the valency of metal X is 3 (X^3+).\n(2) Formulae:\n(i) Sulphate: X2(SO4)3\n(ii) Hydroxide: X(OH)3\n(iii) Carbonate: X2(CO3)3\n(iv) Bicarbonate: X(HCO3)3",
+      "marking_scheme": [
+        "1 mark for correctly deducing valency of X = 3.",
+        "2 marks for the four formulae (0.5 mark each)."
+      ],
+      "explanation": "Crossing X^3+ with SO4^2-, OH^-, CO3^2-, and HCO3^- gives X2(SO4)3, X(OH)3, X2(CO3)3, and X(HCO3)3.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "descriptive",
+      "subtype": "Short Answer / Concept",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Define a chemical symbol. State one qualitative and two quantitative pieces of information conveyed by the symbol 'S' (Atomic mass of sulphur = 32).",
+      "marks": 3,
+      "model_answer": "Definition: A chemical symbol is the short-hand representation (abbreviation) of the name of an element.\nQualitative information: It represents the specific element sulphur.\nQuantitative information: (i) It represents one atom of sulphur. (ii) It represents the atomic mass of sulphur, i.e., 32 parts by mass (32 amu, or 1 mole = 32 g of sulphur).",
+      "marking_scheme": [
+        "1 mark for defining a chemical symbol.",
+        "1 mark for stating the qualitative significance.",
+        "1 mark for two quantitative pieces of information (one atom and 32 parts by mass)."
+      ],
+      "explanation": "A symbol conveys both identity (qualitative) and atomic quantity/mass (quantitative).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "descriptive",
+      "subtype": "Short Answer / Concept",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] What is variable valency? Using Iron (Fe) or Copper (Cu) as an example, explain why certain elements exhibit variable valency.",
+      "marks": 3,
+      "model_answer": "Definition: Variable valency is the property of certain elements to exhibit more than one valency in different chemical compounds (e.g., Iron exhibits valency 2 in FeCl2 and 3 in FeCl3; Copper exhibits valency 1 in Cu2O and 2 in CuO).\nReason: An atom of a transition element sometimes loses one or more electrons from its penultimate (second-last) shell in addition to the electrons in its outermost (valence) shell, resulting in more than one stable cationic state.",
+      "marking_scheme": [
+        "1 mark for defining variable valency.",
+        "1 mark for giving valid examples with compounds/valencies.",
+        "1 mark for explaining electron loss from the penultimate shell in addition to the valence shell."
+      ],
+      "explanation": "Because the energy gap between the valence shell and penultimate subshell is small in transition metals, electrons from the penultimate shell can also participate in bonding.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "descriptive",
+      "subtype": "Short Answer / Distinction",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] Distinguish between a skeletal chemical equation and a balanced chemical equation with one example. Why is balancing a chemical equation mandatory?",
+      "marks": 3,
+      "model_answer": "Distinction: A skeletal (unbalanced) equation shows the reactants and products using chemical formulae without equalizing the number of atoms of each element on both sides (e.g., Mg + O2 -> MgO). A balanced chemical equation has an equal number of atoms of every element on both the reactant and product sides (e.g., 2Mg + O2 -> 2MgO).\nReason: Balancing is mandatory to obey the Law of Conservation of Mass, which states that matter can neither be created nor destroyed in a chemical reaction, so the total mass of reactants must equal the total mass of products.",
+      "marking_scheme": [
+        "2 marks for distinguishing skeletal vs. balanced equation with a valid example.",
+        "1 mark for citing and stating the Law of Conservation of Mass."
+      ],
+      "explanation": "Every balanced equation ensures identical atom counts for every element on the left-hand side and right-hand side.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "descriptive",
+      "subtype": "Short Answer / Concept",
+      "input_type": "textbox",
+      "question": "[Write your answer in the text box] State three pieces of information conveyed by a balanced chemical equation, and list three limitations of a chemical equation.",
+      "marks": 3,
+      "model_answer": "Information conveyed: (1) The exact reactants taking part and products formed; (2) The relative number of molecules/moles of each reactant and product; (3) The relative masses of reactants and products involved (and volume ratios for gases).\nLimitations: A standard chemical equation does not tell us: (1) the physical states of reactants and products (unless (s), (l), (g), (aq) are added); (2) the rate (speed) of the reaction or time taken for completion; (3) the reaction conditions required (temperature, pressure, catalyst) or heat changes (unless specifically indicated).",
+      "marking_scheme": [
+        "1.5 marks for three valid pieces of information conveyed.",
+        "1.5 marks for three valid limitations."
+      ],
+      "explanation": "Other valid limitations include concentration of reactants, colour changes, odour, or completeness/reversibility unless explicitly marked.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "descriptive",
+      "subtype": "Balancing Chemical Equations",
+      "input_type": "textbox",
+      "question": "[Write the balanced equations in the text box] Balance the following chemical equations:\n(1) Fe2O3 + CO -> Fe + CO2\n(2) NH3 + O2 -> NO + H2O\n(3) Cu + HNO3 (conc.) -> Cu(NO3)2 + H2O + NO2\n(4) Pb3O4 + HCl -> PbCl2 + H2O + Cl2",
+      "marks": 4,
+      "model_answer": "(1) Fe2O3 + 3CO -> 2Fe + 3CO2\n(2) 4NH3 + 5O2 -> 4NO + 6H2O\n(3) Cu + 4HNO3 -> Cu(NO3)2 + 2H2O + 2NO2\n(4) Pb3O4 + 8HCl -> 3PbCl2 + 4H2O + Cl2",
+      "marking_scheme": [
+        "1 mark for each accurately balanced chemical equation (4 × 1 = 4 marks)."
+      ],
+      "explanation": "Always verify atom counts on both sides after balancing; never alter subscripts inside chemical formulae.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "descriptive",
+      "subtype": "Word Equations to Balanced Equations",
+      "input_type": "textbox",
+      "question": "[Write the balanced equations in the text box] Translate the following word equations into balanced chemical equations:\n(1) Aluminium + Sodium hydroxide + Water -> Sodium meta-aluminate + Hydrogen\n(2) Iron(III) chloride + Ammonium hydroxide -> Iron(III) hydroxide + Ammonium chloride\n(3) Potassium dichromate + Hydrochloric acid (conc.) -> Potassium chloride + Chromium(III) chloride + Water + Chlorine",
+      "marks": 3,
+      "model_answer": "(1) 2Al + 2NaOH + 2H2O -> 2NaAlO2 + 3H2\n(2) FeCl3 + 3NH4OH -> Fe(OH)3 + 3NH4Cl\n(3) K2Cr2O7 + 14HCl -> 2KCl + 2CrCl3 + 7H2O + 3Cl2",
+      "marking_scheme": [
+        "1 mark for each correctly written and balanced equation (3 × 1 = 3 marks)."
+      ],
+      "explanation": "Pay special attention to Sodium meta-aluminate (NaAlO2), Iron(III) chloride (FeCl3), and Chromium(III) chloride (CrCl3).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Relative Molecular Mass)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step calculation and final answers in the text box] Calculate the Relative Molecular Mass (RMM) of the following compounds (Atomic masses: N = 14, H = 1, S = 32, O = 16, Cu = 63.5, C = 12):\n(1) Ammonium sulphate, (NH4)2SO4\n(2) Hydrated copper(II) sulphate, CuSO4.5H2O\n(3) Cane sugar (sucrose), C12H22O11",
+      "marks": 3,
+      "model_answer": "(1) RMM of (NH4)2SO4 = 2(14 + 4×1) + 32 + 4(16) = 36 + 32 + 64 = 132\n(2) RMM of CuSO4.5H2O = 63.5 + 32 + 4(16) + 5(2×1 + 16) = 159.5 + 90 = 249.5\n(3) RMM of C12H22O11 = 12(12) + 22(1) + 11(16) = 144 + 22 + 176 = 342",
+      "marking_scheme": [
+        "1 mark for each correct step-by-step RMM calculation (3 × 1 = 3 marks)."
+      ],
+      "explanation": "For hydrated salts like CuSO4.5H2O, remember the dot means addition of the water molecules' mass (5 × 18 = 90), not multiplication.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Percentage Composition)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step calculation and final answers in the text box] Calculate the percentage composition of each element in calcium nitrate, Ca(NO3)2. (Atomic masses: Ca = 40, N = 14, O = 16)",
+      "marks": 3,
+      "model_answer": "RMM of Ca(NO3)2 = 40 + 2[14 + 3(16)] = 40 + 2(62) = 164\n%Ca = (40 / 164) × 100 = 24.39%\n%N = (28 / 164) × 100 = 17.07%\n%O = (96 / 164) × 100 = 58.54%\n(Check: 24.39 + 17.07 + 58.54 = 100.00%)",
+      "marking_scheme": [
+        "1 mark for calculating RMM = 164.",
+        "2 marks for computing %Ca (24.39%), %N (17.07%), and %O (58.54%)."
+      ],
+      "explanation": "Always verify that the individual elemental percentages sum to 100%.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "descriptive",
+      "subtype": "Numerical Problem (Water of Crystallization & Fertilizer %N)",
+      "input_type": "textbox",
+      "question": "[Write step-by-step calculation and final answers in the text box] Calculate the percentage of:\n(1) Water of crystallization in washing soda (Na2CO3.10H2O)\n(2) Nitrogen in urea, CO(NH2)2\n(Atomic masses: Na = 23, C = 12, O = 16, H = 1, N = 14)",
+      "marks": 3,
+      "model_answer": "(1) RMM of Na2CO3.10H2O = 2(23) + 12 + 3(16) + 10(18) = 106 + 180 = 286.\n% of water of crystallization = (180 / 286) × 100 = 62.94%.\n(2) RMM of CO(NH2)2 = 12 + 16 + 2(14 + 2) = 60.\n% of nitrogen = (28 / 60) × 100 = 46.67%.",
+      "marking_scheme": [
+        "1.5 marks for RMM = 286 and %H2O = 62.94%.",
+        "1.5 marks for RMM = 60 and %N = 46.67%."
+      ],
+      "explanation": "Both washing soda water of crystallization and %N in urea are classic recurring Selina ICSE Class IX exam numericals.",
+      "diagram_required": false
+    }
+  ]
+}
