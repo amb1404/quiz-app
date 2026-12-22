@@ -1,0 +1,497 @@
+{
+  "title": "The Circulatory System & The Excretory System - ICSE Board MCQ Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Biology",
+  "unit": "",
+  "chapter": "The Circulatory System & The Excretory System",
+  "topic": "Complete Chapters ICSE Board Exam Assessment (30 MCQs)",
+  "duration": 1800,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Mature mammalian red blood cells (erythrocytes) lack a nucleus, mitochondria, and endoplasmic reticulum. What is the combined physiological significance of these three structural absences?",
+      "marks": 1,
+      "options": [
+        "Increases surface area for packing more haemoglobin, prevents RBCs from consuming the oxygen they transport, and increases flexibility to squeeze through narrow capillaries.",
+        "Enables RBCs to perform diapedesis through capillary walls, engulf bacteria by phagocytosis, and produce antibodies.",
+        "Prevents RBCs from binding carbon dioxide, increases their lifespan indefinitely, and facilitates blood clotting.",
+        "Allows RBCs to divide rapidly in the bloodstream, synthesize digestive enzymes, and store glycogen reserves."
+      ],
+      "answer": 0,
+      "explanation": "According to Selina ICSE Biology, loss of nucleus makes RBCs biconcave to pack more haemoglobin; loss of mitochondria ensures RBCs do not use up the O2 they carry in cellular respiration; loss of ER increases flexibility to move through narrow capillaries.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why does breathing carbon monoxide (CO) inside a closed room with a burning coal furnace lead to severe oxygen starvation (carbon monoxide poisoning)?",
+      "marks": 1,
+      "options": [
+        "CO reacts with fibrinogen in blood plasma to form solid clots inside the pulmonary capillaries.",
+        "CO immediately converts haemoglobin into oxyhaemoglobin and blocks its release in the lungs.",
+        "Haemoglobin has a very strong affinity for CO, forming a stable compound called carboxyhaemoglobin that prevents O2 transport.",
+        "CO destroys white blood cells in the bone marrow, stopping antibody production."
+      ],
+      "answer": 2,
+      "explanation": "Haemoglobin binds carbon monoxide much more tightly than oxygen, forming stable carboxyhaemoglobin (unlike reversible carbaminohaemoglobin formed with CO2), drastically cutting down the blood's oxygen-carrying capacity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which characteristic property allows white blood cells (particularly neutrophils) to squeeze out through the thin walls of blood capillaries into surrounding tissues to engulf invading germs?",
+      "marks": 1,
+      "options": [
+        "Diapedesis followed by phagocytosis",
+        "Agglutination followed by coagulation",
+        "Pinocytosis followed by erythropoiesis",
+        "Ultrafiltration followed by osmoregulation"
+      ],
+      "answer": 0,
+      "explanation": "WBCs exhibit amoeboid movement to squeeze out through capillary walls (diapedesis) and then engulf solid foreign particles and bacteria (phagocytosis).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Identify the correct chronological sequence of key biochemical steps involved in blood clotting at the site of an injury:",
+      "marks": 1,
+      "options": [
+        "Platelets release thrombokinase -> Prothrombin + Ca2+ converts to Thrombin -> Soluble Fibrinogen converts to insoluble Fibrin threads -> Blood cells trapped to form clot",
+        "Thrombin releases platelets -> Fibrin converts to soluble Fibrinogen -> Ca2+ produces thrombokinase -> Blood cells lyse",
+        "Fibrinogen converts to Fibrin -> Platelets release thrombokinase -> Thrombin converts to Prothrombin -> Ca2+ dissolves the clot",
+        "Prothrombin converts to Fibrinogen -> Thrombokinase activates Vitamin K -> Fibrin converts to Thrombin -> Serum forms clot"
+      ],
+      "answer": 0,
+      "explanation": "Injured tissues and disintegrating platelets release thrombokinase (thromboplastin), which in the presence of Ca2+ converts inactive prothrombin into active thrombin. Thrombin converts soluble fibrinogen into insoluble fibrin threads that trap blood cells to form a clot.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does blood serum differ chemically from blood plasma?",
+      "marks": 1,
+      "options": [
+        "Serum is blood plasma from which the clotting protein fibrinogen has been removed.",
+        "Serum is tissue fluid containing haemoglobin but lacking white blood cells.",
+        "Serum is whole blood from which only red blood cells have been removed.",
+        "Serum is plasma enriched with extra platelets, calcium ions, and thrombokinase."
+      ],
+      "answer": 0,
+      "explanation": "After a blood clot contracts, a clear yellowish liquid oozes out called serum. Chemically, Serum = Plasma − Fibrinogen (clotting factors).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A person has blood group 'AB' (Rh-positive). Which combination accurately states the antigens present on their RBCs, the antibodies in their plasma, and their transfusion status?",
+      "marks": 1,
+      "options": [
+        "Only Antigen A on RBCs; anti-B antibody in plasma; can receive only group O blood",
+        "No antigens on RBCs; both anti-A and anti-B antibodies in plasma; Universal donor",
+        "Only Antigen B on RBCs; both anti-A and anti-B antibodies in plasma; Universal recipient",
+        "Antigens A and B present; no antibodies (neither anti-A nor anti-B) in plasma; Universal recipient"
+      ],
+      "answer": 3,
+      "explanation": "Blood group AB has both A and B antigens on RBCs and lacks both anti-A and anti-B antibodies in plasma, allowing safe reception of blood from any ABO group (universal recipient). Group O is the universal donor.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In which parental blood-type combination can Rh-incompatibility (erythroblastosis foetalis) pose a serious risk to the second child?",
+      "marks": 1,
+      "options": [
+        "Rh-positive mother and Rh-negative father (carrying an Rh-negative foetus)",
+        "Rh-positive mother and Rh-positive father",
+        "Rh-negative mother and Rh-positive father (carrying an Rh-positive foetus)",
+        "Rh-negative mother and Rh-negative father"
+      ],
+      "answer": 2,
+      "explanation": "If an Rh-negative mother carries an Rh-positive foetus, foetal Rh-positive blood may sensitize her during the first delivery to produce anti-Rh antibodies. In a subsequent Rh-positive pregnancy, these antibodies can cross the placenta and destroy foetal RBCs.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row correctly matches each heart valve with its exact anatomical location inside the human heart?",
+      "marks": 1,
+      "options": [
+        "Tricuspid valve: Base of aorta | Bicuspid (Mitral) valve: Base of pulmonary artery | Semilunar valves: Between right and left atria",
+        "Tricuspid valve: Right auriculo-ventricular aperture | Bicuspid (Mitral) valve: Left auriculo-ventricular aperture | Semilunar valves: Base of pulmonary artery and aorta",
+        "Tricuspid valve: Opening of coronary sinus | Bicuspid (Mitral) valve: Base of pulmonary veins | Semilunar valves: Right auriculo-ventricular aperture",
+        "Tricuspid valve: Left auriculo-ventricular aperture | Bicuspid (Mitral) valve: Right auriculo-ventricular aperture | Semilunar valves: Base of venae cavae"
+      ],
+      "answer": 1,
+      "explanation": "The right AV aperture is guarded by the tricuspid valve (3 flaps), the left AV aperture by the bicuspid/mitral valve (2 flaps), and the openings of the pulmonary artery and aorta by pocket-shaped semilunar valves. Chordae tendineae hold AV valve flaps in place.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "During a single cardiac cycle (~0.85 s), what specifically causes the two normal heart sounds 'LUBB' and 'DUP'?",
+      "marks": 1,
+      "options": [
+        "LUBB: contraction of papillary muscles during joint diastole; DUP: closure of the mitral valve alone.",
+        "LUBB: closure of semilunar valves during atrial systole; DUP: opening of tricuspid and bicuspid valves during joint diastole.",
+        "LUBB: rushing of blood from venae cavae into right atrium; DUP: contraction of coronary arteries.",
+        "LUBB: sharp closure of atrioventricular (tricuspid and bicuspid) valves at the start of ventricular systole; DUP: closure of semilunar valves at the start of ventricular diastole."
+      ],
+      "answer": 3,
+      "explanation": "The first sound (LUBB) is dull and prolonged, produced by the closure of the tricuspid and bicuspid valves when ventricles begin to contract. The second sound (DUP) is sharper and shorter, caused by the closure of semilunar valves at the beginning of ventricular relaxation.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Where is the natural pacemaker (Sino-atrial node / SAN) located in the human heart, and what is the correct sequence of electrical impulse conduction through the heart?",
+      "marks": 1,
+      "options": [
+        "Located in the apex of the left ventricle; Sequence: AV node -> SA node -> Purkinje fibres -> Bundle of His",
+        "Located in the upper wall of the right atrium near the opening of superior vena cava; Sequence: SA node -> AV node -> Bundle of His -> Purkinje fibres",
+        "Located in the interventricular septum; Sequence: Purkinje fibres -> Bundle of His -> AV node -> SA node",
+        "Located in the wall of the left atrium near the pulmonary veins; Sequence: SA node -> Bundle of His -> AV node -> Chordae tendineae"
+      ],
+      "answer": 1,
+      "explanation": "The SA node (pacemaker) lies in the upper right corner of the right atrium. Its wave of contraction spreads to the AV node (near the interatrial septum), down the Bundle of His, and into the ventricular walls via Purkinje fibres.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A blockage in which blood vessel deprives the cardiac muscle tissue itself of oxygenated blood, causing chest pain (angina pectoris) or a heart attack (myocardial infarction)?",
+      "marks": 1,
+      "options": [
+        "Coronary artery",
+        "Hepatic portal vein",
+        "Pulmonary vein",
+        "Inferior vena cava"
+      ],
+      "answer": 0,
+      "explanation": "Two coronary arteries arise from the base of the aorta to supply oxygenated blood directly to the heart walls. Narrowing causes angina pectoris; complete blockage causes myocardial infarction (heart attack).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which combination of structural features accurately distinguishes a typical artery from a typical vein?",
+      "marks": 1,
+      "options": [
+        "Artery: thick muscular elastic walls, narrow lumen, no internal valves, carries blood away from heart under high pressure in spurts | Vein: thin less-muscular walls, wide lumen, pocket valves present, carries blood towards heart uniformly under low pressure",
+        "Artery: single-cell thick squamous endothelium allowing diffusion | Vein: thick elastic walls without valves",
+        "Artery: thin walls, wide lumen, pocket valves present, always carries deoxygenated blood | Vein: thick walls, narrow lumen, no valves, always carries oxygenated blood",
+        "Artery: carries blood towards the heart under low pressure | Vein: carries blood away from the heart in spurts"
+      ],
+      "answer": 0,
+      "explanation": "Arteries withstand high pumping pressure from ventricles via thick, elastic, muscular walls and a narrow lumen without valves. Veins operate under low pressure, have thin walls, a wider lumen, and pocket valves to prevent backflow. (Note: Pulmonary artery carries deoxygenated blood and pulmonary vein carries oxygenated blood.)",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which blood vessel begins in capillaries of the digestive tract (stomach and intestines) and ends in capillaries inside the liver before blood enters the inferior vena cava?",
+      "marks": 1,
+      "options": [
+        "Hepatic vein",
+        "Renal vein",
+        "Hepatic portal vein",
+        "Hepatic artery"
+      ],
+      "answer": 2,
+      "explanation": "The hepatic portal vein collects blood rich in absorbed glucose, amino acids, and toxins from the gut capillaries and breaks into capillaries inside the liver so excess glucose can be stored as glycogen and poisons detoxified.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which statement correctly describes the lymphatic system, lymph composition, and the spleen in humans?",
+      "marks": 1,
+      "options": [
+        "Lymph flows bidirectionally under high ventricular pressure, and the spleen is solely responsible for filtering urea from blood.",
+        "Lymph contains only fibrinogen and platelets, and the spleen secretes insulin into the hepatic portal vein.",
+        "Lymph has a higher concentration of RBCs and haemoglobin than arterial blood, and the spleen is a digestive gland secreting bile.",
+        "Lymph lacks RBCs and platelets, contains abundant lymphocytes, absorbs digested fats via lacteals in intestinal villi, and the spleen acts as the largest lymphatic organ (blood reservoir and graveyard of worn-out RBCs)."
+      ],
+      "answer": 3,
+      "explanation": "Lymph is filtered tissue fluid entering lymph vessels; it lacks RBCs and platelets, carries lymphocytes for immunity, and transports absorbed fats from intestinal lacteals. The spleen is the largest lymphatic organ: it stores blood, destroys old RBCs, produces lymphocytes, and forms RBCs in the embryo.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): The muscular wall of the left ventricle is significantly thicker than that of the right ventricle and the atria.\nReason (R): The left ventricle must pump oxygenated blood through the aorta under high pressure to all parts of the body, whereas the right ventricle pumps blood only to the nearby lungs and atria pump blood only into the adjacent ventricles.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Atria only push blood into the underlying ventricles, and the right ventricle pushes blood a short distance to the lungs (pulmonary circulation). The left ventricle drives systemic circulation across the entire body, requiring the thickest myocardium (producing normal systolic BP ~120 mm Hg measured by a sphygmomanometer).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the human body, where is the chief nitrogenous waste urea actually synthesized from excess amino acids, and which organ eliminates it from the blood?",
+      "marks": 1,
+      "options": [
+        "Synthesized in the kidneys (by ultrafiltration) and eliminated by the liver",
+        "Synthesized in the spleen and eliminated by the sweat glands",
+        "Synthesized in the urinary bladder and eliminated by the lungs",
+        "Synthesized in the liver (by deamination) and eliminated by the kidneys"
+      ],
+      "answer": 3,
+      "explanation": "Excess amino acids are broken down (deaminated) in the liver to form urea, which is then transported by blood to the kidneys for excretion in urine. (Remember: expulsion of undigested faeces is egestion, not excretion.)",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a longitudinal section (L.S.) of a human kidney is examined, why does the outer cortex appear dotted whereas the inner medulla appears striped (striated)?",
+      "marks": 1,
+      "options": [
+        "The cortex contains collecting ducts exclusively, while the medulla houses all the glomeruli.",
+        "The cortex is filled with urine droplets, while the medulla is composed entirely of skeletal muscle fibres.",
+        "The cortex contains only fat globules and renal pelvis, while the medulla contains only Bowman's capsules.",
+        "The cortex contains Malpighian capsules (Bowman's capsules + glomeruli) and convoluted tubules giving a dotted look, while the medulla contains conical pyramids made of parallel Loops of Henle and collecting ducts giving a striped look."
+      ],
+      "answer": 3,
+      "explanation": "This is a classic ICSE board question: Malpighian capsules, PCT, and DCT lie in the renal cortex (dotted appearance), whereas Henle's loops and collecting ducts run parallel inside the renal pyramids of the medulla (striped appearance).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Identify the correct sequential pathway followed by urine from its site of formation inside the kidney to its expulsion outside the body (micturition):",
+      "marks": 1,
+      "options": [
+        "Renal pelvis -> Nephron -> Collecting duct -> Urethra -> Urinary bladder -> Ureter",
+        "Bowman's capsule -> Ureter -> Renal pelvis -> Collecting duct -> Urethra -> Urinary bladder",
+        "Glomerulus -> Renal vein -> Ureter -> Urinary bladder -> Renal pelvis -> Urethra",
+        "Nephron (PCT -> Loop of Henle -> DCT) -> Collecting duct -> Renal pelvis -> Ureter -> Urinary bladder -> Urethra"
+      ],
+      "answer": 3,
+      "explanation": "Filtrate processed along the nephron drains into the collecting duct, empties into the funnel-shaped renal pelvis, travels down the ureters into the urinary bladder for storage, and exits through the urethra when the sphincter muscle relaxes (micturition).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which two structures together constitute a Malpighian capsule (renal corpuscle) inside the renal cortex?",
+      "marks": 1,
+      "options": [
+        "Loop of Henle and Collecting duct",
+        "Proximal convoluted tubule and Distal convoluted tubule",
+        "Renal pyramid and Renal pelvis",
+        "Bowman's capsule and Glomerulus"
+      ],
+      "answer": 3,
+      "explanation": "A Malpighian capsule (renal corpuscle) consists of the thin-walled cup-shaped Bowman's capsule enclosing the knot-like mass of blood capillaries called the glomerulus.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "During ultrafiltration inside the glomerulus, extremely high hydrostatic pressure is developed mainly because:",
+      "marks": 1,
+      "options": [
+        "The Bowman's capsule actively pumps blood backward into the renal artery.",
+        "The efferent arteriole leaving the glomerulus is narrower than the afferent arteriole entering it.",
+        "Smooth muscles inside the collecting duct compress the renal cortex.",
+        "The afferent arteriole entering the glomerulus is narrower than the efferent arteriole leaving it."
+      ],
+      "answer": 1,
+      "explanation": "Because the outgoing efferent arteriole has a smaller diameter than the incoming afferent arteriole, blood builds up high hydrostatic pressure inside the glomerular capillaries, forcing the liquid part of blood into Bowman's capsule (ultrafiltration).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which pair of blood components is normally ABSENT from the glomerular filtrate in a healthy human kidney because their size prevents passage through the glomerular membrane?",
+      "marks": 1,
+      "options": [
+        "Urea and sodium chloride",
+        "Glucose and water",
+        "Amino acids and potassium ions",
+        "Blood corpuscles (RBCs, WBCs, platelets) and large plasma proteins"
+      ],
+      "answer": 3,
+      "explanation": "Glomerular filtrate contains water, glucose, amino acids, mineral salts, and urea, but completely lacks blood cells and large plasma proteins (like albumin) under normal healthy conditions.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Where in the nephron does selective reabsorption of almost all glucose, amino acids, and the bulk of water and sodium ions take place?",
+      "marks": 1,
+      "options": [
+        "Urethra",
+        "Proximal Convoluted Tubule (PCT)",
+        "Renal pelvis",
+        "Bowman's capsule"
+      ],
+      "answer": 1,
+      "explanation": "As glomerular filtrate passes through the PCT (in the cortex), useful substances—100% of glucose and most water and Na+—are selectively reabsorbed back into the surrounding peritubular capillaries.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which step of urine formation involves the active transport of potassium ions (K+), hydrogen ions (H+), creatinine, and certain foreign drugs (such as penicillin) from the peritubular capillaries directly into the Distal Convoluted Tubule (DCT)?",
+      "marks": 1,
+      "options": [
+        "Tubular secretion",
+        "Deamination",
+        "Ultrafiltration",
+        "Osmoregulation"
+      ],
+      "answer": 0,
+      "explanation": "Tubular secretion takes place primarily in the wall of the DCT, actively transferring unwanted ions (K+, H+), creatinine, and medicinal drugs like penicillin directly into the forming urine.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Normal human urine consists of approximately 95% water and 5% dissolved solids. What imparts the characteristic pale yellow colour to urine, and what are its chief organic and inorganic constituents respectively?",
+      "marks": 1,
+      "options": [
+        "Colour: Melanin | Chief organic constituent: Amino acids | Chief inorganic constituent: Hydrochloric acid",
+        "Colour: Urochrome pigment | Chief organic constituent: Urea | Chief inorganic constituent: Sodium chloride (NaCl)",
+        "Colour: Bilirubin | Chief organic constituent: Albumin | Chief inorganic constituent: Potassium iodide",
+        "Colour: Haemoglobin | Chief organic constituent: Glucose | Chief inorganic constituent: Calcium carbonate"
+      ],
+      "answer": 1,
+      "explanation": "Normal urine (pH ~5–8, ~1–1.5 L/day) gets its pale yellow colour from urochrome (derived from haemoglobin breakdown). Its major organic waste is urea (~2.3 g/L) and chief inorganic salt is NaCl (~9.0 g/L).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A patient's routine urine laboratory report shows the presence of abnormal constituents. Which row correctly matches the medical condition with the abnormal constituent detected in urine?",
+      "marks": 1,
+      "options": [
+        "Haematuria: Blood (RBCs) | Glycosuria: Excess glucose (Diabetes mellitus) | Albuminuria: Plasma proteins (albumin) | Jaundice/Hepatitis: Excess bile pigments",
+        "Haematuria: Uric acid | Glycosuria: Creatinine | Albuminuria: Urochrome | Jaundice: Water",
+        "Haematuria: Excess glucose | Glycosuria: Blood (RBCs) | Albuminuria: Urea crystals | Jaundice: Sodium chloride",
+        "Haematuria: Plasma proteins | Glycosuria: Bile pigments | Albuminuria: Excess glucose | Jaundice: Blood cells"
+      ],
+      "answer": 0,
+      "explanation": "ICSE Selina specifically tests these four abnormal urine conditions: Haematuria (blood due to infection/kidney stone/tumour), Glycosuria (glucose due to diabetes mellitus), Albuminuria (proteins due to high BP or damaged Bowman's capsule), and Bile pigments (anaemia, hepatitis, or liver cirrhosis).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q26",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Hyposecretion (deficiency) of Antidiuretic Hormone (ADH / Vasopressin) from the posterior pituitary gland causes which disorder, and how does its urine differ from that in Diabetes mellitus?",
+      "marks": 1,
+      "options": [
+        "Diabetes insipidus — scanty concentrated urine rich in glucose and albumin.",
+        "Diabetes insipidus — frequent, copious, dilute urine with NO sugar (unlike Diabetes mellitus, which has high sugar/glucose in urine due to insulin deficiency).",
+        "Gout — complete cessation of urine formation due to excess insulin.",
+        "Diabetes mellitus — copious dilute urine with NO sugar due to failure of ultrafiltration."
+      ],
+      "answer": 1,
+      "explanation": "ADH increases water reabsorption in DCT and collecting ducts. Its deficiency causes Diabetes insipidus (tasteless, sugar-free, copious dilute urine), whereas insulin deficiency causes Diabetes mellitus (sweet, glucose-rich urine).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q27",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why is human urine noticeably thicker (more concentrated) and lower in volume during hot summer months compared to cold winter months?",
+      "marks": 1,
+      "options": [
+        "In summer, ultrafiltration stops completely during daytime hours.",
+        "In summer, the liver stops producing urea, causing salts to solidify in the bladder.",
+        "In summer, considerable water is lost as sweat, so kidneys reabsorb more water under ADH action to maintain blood osmotic balance, making urine concentrated.",
+        "In winter, sweat glands absorb extra water directly from the atmosphere into the kidneys."
+      ],
+      "answer": 2,
+      "explanation": "This is a prime example of osmoregulation: heavy perspiration in summer reduces blood water content, prompting higher water reabsorption by renal tubules and yielding smaller volumes of concentrated urine.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q28",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Compare the blood flowing inside the renal artery (entering the kidney) with the blood flowing inside the renal vein (leaving the kidney). Which statement is strictly accurate?",
+      "marks": 1,
+      "options": [
+        "Renal artery carries deoxygenated blood free of urea; Renal vein carries oxygenated blood rich in urea.",
+        "Renal artery carries pure urine into the kidney; Renal vein carries purified glucose to the urinary bladder.",
+        "Renal artery carries oxygenated blood with high concentration of urea and excess salts; Renal vein carries deoxygenated blood with the lowest concentration of urea in the body.",
+        "Both renal artery and renal vein carry identical concentrations of urea and oxygen."
+      ],
+      "answer": 2,
+      "explanation": "The renal artery brings oxygenated blood laden with nitrogenous wastes to the kidneys. After filtration and cellular respiration in kidney tissues, the renal vein leaves with deoxygenated blood containing the least urea in the entire body.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q29",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In an artificial kidney (haemodialysis machine) used for patients with permanent failure of both kidneys, how is the patient's blood purified?",
+      "marks": 1,
+      "options": [
+        "Blood is drawn from the renal vein, boiled to evaporate urea, and injected directly into the urinary bladder.",
+        "Urine is collected from the ureters and pumped back into the aorta after mixing with ADH.",
+        "Blood is pumped through a non-permeable rubber pipe filled with pure distilled water so all glucose and RBCs diffuse out.",
+        "Blood is drawn from a radial artery, passed through semipermeable cellophane tubing immersed in dialysing fluid (same osmotic composition as plasma minus nitrogenous wastes) so urea diffuses out, and purified blood is returned into a vein."
+      ],
+      "answer": 3,
+      "explanation": "In haemodialysis, blood from a radial artery flows through cellophane channels bathed in isotonic dialysing solution lacking urea/wastes. Nitrogenous wastes diffuse out across the semipermeable membrane while essential salts/glucose remain balanced, and cleaned blood returns to a vein.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q30",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Substances such as tea, coffee, and alcohol are classified as diuretics because they increase the volume of urine output.\nReason (R): Diuretics stimulate excess secretion of ADH (vasopressin), which forces the Proximal Convoluted Tubule to secrete additional water into the urine.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is NOT the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true (tea, coffee, and alcohol act as diuretics that increase urine output). Reason R is false because diuretics work by inhibiting (reducing) ADH secretion/action—resulting in LESS water reabsorption in the renal tubules, not by stimulating excess ADH.",
+      "diagram_required": false
+    }
+  ]
+}
