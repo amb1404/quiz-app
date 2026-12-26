@@ -119,8 +119,8 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function handleExpiredSession() {
-    window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
-    ['pp_id_token', 'pp_auth_provider', 'pp_fname', 'pp_lname', 'pp_email'].forEach(k => localStorage.removeItem(k));
+    window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '', studentId: '' };
+    ['pp_id_token', 'pp_auth_provider', 'pp_fname', 'pp_lname', 'pp_email', 'pp_student_id'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('pioneers_prep_state');
     sessionStorage.removeItem('live_student_session');
     sessionStorage.setItem('pp_open_google_auth', 'true');
@@ -1260,9 +1260,11 @@ function renderQuestion(data) {
     });
 }
 
+let _liveScorecardPdfBlobUrl = null;
+
 function renderLiveMockResults(scorecard, breakdown) {
     const percentage = scorecard.total > 0 ? ((scorecard.correct / scorecard.total) * 100).toFixed(1) : '0.0';
-    
+
     // Fallback escaper
     const esc = str => {
         const div = document.createElement('div');
@@ -1271,7 +1273,7 @@ function renderLiveMockResults(scorecard, breakdown) {
     };
 
     let html = `
-        <div style="max-width: 900px; margin: 0 auto; padding: 20px; font-family: sans-serif; background: #fff;">
+        <div id="pp-live-scorecard-report-root" style="max-width: 900px; margin: 0 auto; padding: 20px; font-family: sans-serif; background: #fff;">
             
             <!-- Print Header (Hidden on screen, visible on PDF) -->
             <div class="print-only-header" style="display: none; text-align: center; margin-bottom: 25px;">
@@ -1279,17 +1281,16 @@ function renderLiveMockResults(scorecard, breakdown) {
                 <p style="color: #64748b; margin-top: 5px;">Candidate Performance Breakdown</p>
             </div>
 
-            <!-- Action Bar (Hidden on print) -->
+            <!-- Action Bar (Hidden on PDF) -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;" class="no-print">
                 <button id="btn-exit-dashboard" style="padding: 10px 18px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: #475569;">&larr; Exit Dashboard</button>
-                <button id="btn-print-pdf" style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"></path></svg>
-                    Print / Save as PDF
+                <button id="btn-download-live-pdf" type="button" disabled style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: wait; opacity: 0.75; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    ⏳ Preparing PDF...
                 </button>
             </div>
 
             <!-- Scorecard -->
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 35px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+            <div data-pp-pdf-block="summary" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 35px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
                 <h2 style="margin: 0 0 10px 0; color: #334155;">Final Scorecard</h2>
                 <h1 style="font-size: 54px; margin: 0; color: #2563eb; line-height: 1;">${percentage}%</h1>
                 <p style="font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 8px;">${scorecard.correct} / ${scorecard.total} Correct</p>
@@ -1340,29 +1341,14 @@ function renderLiveMockResults(scorecard, breakdown) {
                 </table>
             </div>
         </div>
-        <style>
-            @media print {
-                body * { visibility: hidden; }
-                #quiz-screen { display: none !important; }
-                #result-screen, #result-screen * { visibility: visible; }
-                #result-screen { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; margin: 0 !important; }
-                .no-print { display: none !important; }
-                .print-only-header { display: block !important; }
-                .app-screen, main { display: block !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
-                table { page-break-inside: auto; }
-                tr { page-break-inside: avoid; page-break-after: auto; }
-                td, th { border: 1px solid #cbd5e1 !important; }
-                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            }
-        </style>
     `;
-    
+
     // Inject and display
     const quizScreen = document.getElementById('quiz-screen');
     const resultScreen = document.createElement('div');
     resultScreen.id = 'result-screen';
     resultScreen.innerHTML = html;
-    
+
     // Replace the quiz screen with the result screen seamlessly
     quizScreen.replaceWith(resultScreen);
 
@@ -1370,10 +1356,80 @@ function renderLiveMockResults(scorecard, breakdown) {
     document.getElementById('btn-exit-dashboard').addEventListener('click', () => {
         window.location.href = '/';
     });
-    
-    document.getElementById('btn-print-pdf').addEventListener('click', () => {
-        window.print();
-    });
+
+    const dlBtn = document.getElementById('btn-download-live-pdf');
+    const reportRoot = document.getElementById('pp-live-scorecard-report-root');
+
+    if (dlBtn && reportRoot) {
+        if (_liveScorecardPdfBlobUrl) {
+            try { URL.revokeObjectURL(_liveScorecardPdfBlobUrl); } catch (e) {}
+            _liveScorecardPdfBlobUrl = null;
+        }
+
+        const rawTitle = String(currentActiveQuizFile || currentQuizId || 'Live_Mock').replace(/\.json$/i, '');
+        let readyFileName = `${rawTitle}_Scorecard.pdf`;
+
+        const triggerDownload = () => {
+            if (!_liveScorecardPdfBlobUrl) return;
+            const a = document.createElement('a');
+            a.href = _liveScorecardPdfBlobUrl;
+            a.download = readyFileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        };
+
+        const prepareLivePdf = (autoDownloadAfter) => {
+            if (typeof window.__ppBuildScorecardPdf !== 'function') {
+                dlBtn.disabled = false;
+                dlBtn.style.cursor = 'pointer';
+                dlBtn.style.opacity = '1';
+                dlBtn.textContent = '⬇️ Download PDF';
+                if (autoDownloadAfter) {
+                    alert('PDF generator is still loading. Please tap Download PDF again in a moment.');
+                }
+                return;
+            }
+
+            dlBtn.disabled = true;
+            dlBtn.style.cursor = 'wait';
+            dlBtn.style.opacity = '0.75';
+            dlBtn.textContent = '⏳ Preparing PDF...';
+
+            window.__ppBuildScorecardPdf(reportRoot, `${rawTitle}_Live_Report`, scorecard && scorecard.studentId)
+                .then(pdfResult => {
+                    _liveScorecardPdfBlobUrl = URL.createObjectURL(pdfResult.blob);
+                    readyFileName = pdfResult.fileName;
+                    dlBtn.disabled = false;
+                    dlBtn.style.cursor = 'pointer';
+                    dlBtn.style.opacity = '1';
+                    dlBtn.style.background = '#059669';
+                    dlBtn.textContent = '⬇️ Download PDF';
+                    if (autoDownloadAfter) triggerDownload();
+                })
+                .catch(() => {
+                    dlBtn.disabled = false;
+                    dlBtn.style.cursor = 'pointer';
+                    dlBtn.style.opacity = '1';
+                    dlBtn.style.background = '#2563eb';
+                    dlBtn.textContent = '⬇️ Download PDF';
+                    if (autoDownloadAfter) {
+                        alert('Could not generate PDF. Please check your connection and tap Download PDF again.');
+                    }
+                });
+        };
+
+        dlBtn.addEventListener('click', () => {
+            if (_liveScorecardPdfBlobUrl) {
+                triggerDownload();
+            } else {
+                prepareLivePdf(true);
+            }
+        });
+
+        // Auto-generate the readymade PDF immediately after Live Mock scorecard renders
+        setTimeout(() => prepareLivePdf(false), 180);
+    }
 }
 
 function triggerCelebration() {
