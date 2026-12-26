@@ -2491,7 +2491,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         closeBtn.id = 'pp-auth-close-btn';
                         closeBtn.type = 'button';
                         closeBtn.setAttribute('aria-label', 'Close');
-                        closeBtn.style.cssText = 'position:absolute;top:12px;right:14px;background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:bold;color:#475569;cursor:pointer;';
+                        closeBtn.style.cssText = 'position:absolute;top:12px;right:14px;background:#f1f5f9;border:none;width:32px;height:32px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:16px;font-weight:bold;color:#475569;cursor:pointer;line-height:1;';
                         closeBtn.textContent = '✕';
 
                         var logoImg = document.createElement('img');
@@ -2583,7 +2583,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         phoneInp.placeholder = '10-digit mobile number';
                         phoneInp.style.cssText = 'flex:1;padding:10px 12px;border:none;outline:none;font-size:14.5px;background:#ffffff;color:#0f172a;letter-spacing:0.5px;';
                         phoneInp.addEventListener('input', function() {
-                            var digits = this.value.replace(/\D/g, '');
+                            var digits = this.value.replace(/\\D/g, '');
                             if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
                             else if (digits.length === 11 && digits.indexOf('0') === 0) digits = digits.slice(1);
                             this.value = digits.slice(0, 10);
@@ -2606,7 +2606,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         codeInp.placeholder = '● ● ● ● ● ●';
                         codeInp.style.cssText = 'width:100%;padding:11px 12px;border:2px solid #2563eb;border-radius:8px;font-size:18px;font-weight:800;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:8px;background:#ffffff;color:#0f172a;';
                         codeInp.addEventListener('input', function() {
-                            this.value = this.value.replace(/\D/g, '').slice(0, 6);
+                            this.value = this.value.replace(/\\D/g, '').slice(0, 6);
                         });
 
                         var otpHelperRow = document.createElement('div');
@@ -2685,15 +2685,15 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         }
 
                         function sendOtpRequest() {
-                            var fullNameVal = (nameInp.value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+                            var fullNameVal = (nameInp.value || '').trim().replace(/\\s+/g, ' ').toUpperCase();
                             var emailVal = (emailInp.value || '').trim().toLowerCase();
-                            var phoneVal = (phoneInp.value || '').replace(/\D/g, '');
+                            var phoneVal = (phoneInp.value || '').replace(/\\D/g, '');
 
                             nameInp.value = fullNameVal;
                             emailInp.value = emailVal;
                             phoneInp.value = phoneVal;
 
-                            if (fullNameVal.length < 2 || !/^[A-Z][A-Z\s.]{1,79}$/.test(fullNameVal)) {
+                            if (fullNameVal.length < 2 || !/^[A-Z][A-Z\\s.]{1,79}$/.test(fullNameVal)) {
                                 setStatus('Please enter your full name (letters only).', '#dc2626');
                                 nameInp.focus();
                                 return;
@@ -2703,7 +2703,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 emailInp.focus();
                                 return;
                             }
-                            if (!/^[6-9]\d{9}$/.test(phoneVal)) {
+                            if (!/^[6-9]\\d{9}$/.test(phoneVal)) {
                                 setStatus('Please enter a valid 10-digit Indian mobile number.', '#dc2626');
                                 phoneInp.focus();
                                 return;
@@ -2760,8 +2760,8 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
 
                         function verifyOtpRequest() {
                             var emailVal = (emailInp.value || '').trim().toLowerCase();
-                            var phoneVal = (phoneInp.value || '').replace(/\D/g, '');
-                            var codeVal = (codeInp.value || '').replace(/\D/g, '');
+                            var phoneVal = (phoneInp.value || '').replace(/\\D/g, '');
+                            var codeVal = (codeInp.value || '').replace(/\\D/g, '');
 
                             if (codeVal.length !== 6) {
                                 setStatus('Please enter the 6-digit OTP sent to your email.', '#dc2626');
