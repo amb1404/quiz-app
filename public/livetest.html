@@ -869,5 +869,372 @@
     });
     handleEl.addEventListener('pointerup', (e) => { isDragging = false; handleEl.releasePointerCapture(e.pointerId); });
 </script>
+<style id="pp-pip-minimize-styles">
+    #pp-pip-close-hide-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin-left: 4px;
+        padding: 0;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 6px;
+        background: rgba(30, 41, 59, 0.9);
+        color: #e2e8f0;
+        cursor: pointer;
+        flex-shrink: 0;
+        line-height: 1;
+        transition: background 0.15s ease, transform 0.1s ease;
+    }
+    #pp-pip-close-hide-btn:hover,
+    #pp-pip-close-hide-btn:active {
+        background: #334155;
+        transform: scale(0.95);
+    }
+
+    /* Visually hides the PiP box while keeping LiveKit WebRTC audio/video alive */
+    .pp-pip-minimized-box {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        width: 1px !important;
+        height: 1px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 1px !important;
+        max-height: 1px !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        clip-path: inset(50%) !important;
+    }
+
+    /* Compact top-right pill shown when PiP box is hidden */
+    #pp-pip-mini-dock {
+        position: fixed;
+        top: 8px;
+        right: 10px;
+        z-index: 2147483000;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1.5px solid #2563eb;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    #pp-pip-mini-dock.pp-dock-visible {
+        display: inline-flex;
+    }
+
+    #pp-pip-mic-dot-btn,
+    #pp-pip-video-expand-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        margin: 0;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.15s ease, transform 0.1s ease;
+    }
+    #pp-pip-mic-dot-btn:active,
+    #pp-pip-video-expand-btn:active {
+        transform: scale(0.9);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .pp-mini-dot-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28), 0 0 8px rgba(34, 197, 94, 0.7);
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #pp-pip-mic-dot-btn.pp-mic-live .pp-mini-dot-indicator {
+        background: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35), 0 0 10px rgba(239, 68, 68, 0.85);
+        animation: ppMicDotPulse 1.2s infinite;
+    }
+    #pp-pip-mic-dot-btn.pp-mic-locked .pp-mini-dot-indicator {
+        background: #64748b;
+        box-shadow: none;
+        opacity: 0.7;
+    }
+
+    #pp-pip-video-expand-btn {
+        color: #e2e8f0;
+        border-left: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 0 999px 999px 0;
+        padding-left: 4px;
+    }
+
+    @keyframes ppMicDotPulse {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+        70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+</style>
+
+<script>
+(function initStudentPipHideToggle() {
+    var isMinimized = false;
+    var pipBox = null;
+    var pipHeader = null;
+    var speakBtn = null;
+    var miniDock = null;
+    var micDotBtn = null;
+    var expandBtn = null;
+    var boxObserver = null;
+    var btnObserver = null;
+
+    function createSvgIcon(paths, size) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', String(size || 15));
+        svg.setAttribute('height', String(size || 15));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.4');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        paths.forEach(function (d) {
+            var p = document.createElementNS(ns, 'path');
+            p.setAttribute('d', d);
+            svg.appendChild(p);
+        });
+        return svg;
+    }
+
+    function stopDragPropagation(el) {
+        ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evName) {
+            el.addEventListener(evName, function (e) {
+                e.stopPropagation();
+            }, { passive: true });
+        });
+    }
+
+    function locatePipElements() {
+        var candidates = document.querySelectorAll('div');
+        var matchedHeader = null;
+        for (var i = 0; i < candidates.length; i++) {
+            var el = candidates[i];
+            if (el.id === 'pp-pip-mini-dock') continue;
+            var txt = (el.textContent || '').trim();
+            if (txt.indexOf('Drag Video') !== -1 && txt.length < 60 && el.children.length <= 4) {
+                matchedHeader = el;
+            }
+        }
+        if (!matchedHeader || !matchedHeader.parentElement) return false;
+
+        var container = matchedHeader.parentElement;
+        var btn = container.querySelector('button:not(#pp-pip-close-hide-btn)');
+        pipHeader = matchedHeader;
+        pipBox = container;
+        speakBtn = btn || null;
+        return true;
+    }
+
+    function isBroadcastContainerActive() {
+        if (!pipBox) return false;
+        if (pipBox.classList.contains('hidden')) return false;
+        var st = window.getComputedStyle(pipBox);
+        return st.display !== 'none' && st.visibility !== 'hidden';
+    }
+
+    function readMicState() {
+        if (!speakBtn) return 'idle';
+        if (speakBtn.disabled || speakBtn.getAttribute('aria-disabled') === 'true') return 'locked';
+        var txt = (speakBtn.textContent || '').trim().toLowerCase();
+        var cls = (speakBtn.className || '').toLowerCase();
+        var bg = (window.getComputedStyle(speakBtn).backgroundColor || '').toLowerCase();
+        var isRedBg = /^rgb\(\s*(1[89]\d|2[0-5]\d)\s*,\s*[0-8]\d?\s*,/.test(bg);
+        var isActiveText = /\b(mute|stop|speaking|mic\s*on|end\s*call|talking|on\s*air)\b/.test(txt) && !/\bunmute\b/.test(txt);
+        var isActiveClass = /\b(active|speaking|mic-on|live-mic|unmuted|btn-danger)\b/.test(cls);
+        return (isActiveText || isActiveClass || isRedBg) ? 'live' : 'idle';
+    }
+
+    function syncMiniMicIndicator() {
+        if (!micDotBtn) return;
+        if (pipBox && (!speakBtn || !pipBox.contains(speakBtn))) {
+            speakBtn = pipBox.querySelector('button:not(#pp-pip-close-hide-btn)');
+        }
+        var state = readMicState();
+        micDotBtn.classList.toggle('pp-mic-live', state === 'live');
+        micDotBtn.classList.toggle('pp-mic-locked', state === 'locked');
+        if (state === 'live') {
+            micDotBtn.title = 'Mic ON — Tap to mute';
+            micDotBtn.setAttribute('aria-label', 'Mic ON — Tap to mute');
+        } else if (state === 'locked') {
+            micDotBtn.title = 'Mic muted by teacher';
+            micDotBtn.setAttribute('aria-label', 'Mic muted by teacher');
+        } else {
+            micDotBtn.title = 'Mic muted — Tap to unmute';
+            micDotBtn.setAttribute('aria-label', 'Mic muted — Tap to unmute');
+        }
+    }
+
+    function applyMinimizedState(minimized) {
+        if (!pipBox || !miniDock) return;
+        isMinimized = Boolean(minimized);
+        if (!isBroadcastContainerActive()) {
+            if (pipBox.classList.contains('pp-pip-minimized-box')) {
+                pipBox.classList.remove('pp-pip-minimized-box');
+            }
+            miniDock.classList.remove('pp-dock-visible');
+            return;
+        }
+        if (isMinimized) {
+            if (!pipBox.classList.contains('pp-pip-minimized-box')) {
+                pipBox.classList.add('pp-pip-minimized-box');
+            }
+            miniDock.classList.add('pp-dock-visible');
+            syncMiniMicIndicator();
+        } else {
+            if (pipBox.classList.contains('pp-pip-minimized-box')) {
+                pipBox.classList.remove('pp-pip-minimized-box');
+            }
+            miniDock.classList.remove('pp-dock-visible');
+        }
+    }
+
+    function buildMiniDock() {
+        if (document.getElementById('pp-pip-mini-dock')) {
+            miniDock = document.getElementById('pp-pip-mini-dock');
+            micDotBtn = document.getElementById('pp-pip-mic-dot-btn');
+            expandBtn = document.getElementById('pp-pip-video-expand-btn');
+            return;
+        }
+
+        miniDock = document.createElement('div');
+        miniDock.id = 'pp-pip-mini-dock';
+
+        micDotBtn = document.createElement('button');
+        micDotBtn.id = 'pp-pip-mic-dot-btn';
+        micDotBtn.type = 'button';
+        var dot = document.createElement('span');
+        dot.className = 'pp-mini-dot-indicator';
+        micDotBtn.appendChild(dot);
+
+        micDotBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (pipBox && (!speakBtn || !pipBox.contains(speakBtn))) {
+                speakBtn = pipBox.querySelector('button:not(#pp-pip-close-hide-btn)');
+            }
+            if (!speakBtn || speakBtn.disabled) return;
+            speakBtn.click();
+            setTimeout(syncMiniMicIndicator, 120);
+            setTimeout(syncMiniMicIndicator, 450);
+        });
+
+        expandBtn = document.createElement('button');
+        expandBtn.id = 'pp-pip-video-expand-btn';
+        expandBtn.type = 'button';
+        expandBtn.title = 'Show live video & audio box';
+        expandBtn.setAttribute('aria-label', 'Show live video & audio box');
+        expandBtn.appendChild(createSvgIcon(['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'], 15));
+
+        expandBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyMinimizedState(false);
+        });
+
+        miniDock.appendChild(micDotBtn);
+        miniDock.appendChild(expandBtn);
+        document.body.appendChild(miniDock);
+    }
+
+    function attachHideButton() {
+        if (!pipHeader || document.getElementById('pp-pip-close-hide-btn')) return;
+
+        var hideBtn = document.createElement('button');
+        hideBtn.id = 'pp-pip-close-hide-btn';
+        hideBtn.type = 'button';
+        hideBtn.title = 'Hide video box';
+        hideBtn.setAttribute('aria-label', 'Hide video box');
+        hideBtn.appendChild(createSvgIcon(['M5 12h14'], 13));
+
+        stopDragPropagation(hideBtn);
+        hideBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyMinimizedState(true);
+        });
+
+        pipHeader.appendChild(hideBtn);
+    }
+
+    function startObservers() {
+        if (boxObserver) boxObserver.disconnect();
+        boxObserver = new MutationObserver(function () {
+            if (!isBroadcastContainerActive()) {
+                miniDock.classList.remove('pp-dock-visible');
+                if (pipBox.classList.contains('pp-pip-minimized-box')) {
+                    pipBox.classList.remove('pp-pip-minimized-box');
+                }
+            } else if (isMinimized) {
+                if (!pipBox.classList.contains('pp-pip-minimized-box')) {
+                    pipBox.classList.add('pp-pip-minimized-box');
+                }
+                miniDock.classList.add('pp-dock-visible');
+                syncMiniMicIndicator();
+            }
+        });
+        boxObserver.observe(pipBox, { attributes: true, attributeFilter: ['style', 'class'] });
+
+        if (speakBtn) {
+            if (btnObserver) btnObserver.disconnect();
+            btnObserver = new MutationObserver(syncMiniMicIndicator);
+            btnObserver.observe(speakBtn, {
+                attributes: true,
+                characterData: true,
+                childList: true,
+                subtree: true
+            });
+        }
+    }
+
+    function mountPipHideControls() {
+        if (!locatePipElements()) return false;
+        buildMiniDock();
+        attachHideButton();
+        startObservers();
+        syncMiniMicIndicator();
+        return true;
+    }
+
+    function boot() {
+        if (mountPipHideControls()) return;
+        var tries = 0;
+        var timer = setInterval(function () {
+            tries++;
+            if (mountPipHideControls() || tries > 30) {
+                clearInterval(timer);
+            }
+        }, 300);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+})();
+</script>
 </body>
 </html>
