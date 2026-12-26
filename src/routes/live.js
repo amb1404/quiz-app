@@ -1575,6 +1575,80 @@ function registerLiveRoutes(app, liveSocket) {
         }
     });
 
+    // Admin: Fetch currently broadcasted JSON question, answer key & coded explanation (Screen 1 & Screen 2)
+    app.post('/api/live/admin/current-question', async (req, res) => {
+        try {
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ success: false, error: 'Invalid room ID.' });
+
+            const stateStr = await stateStore.get(`live:state:${cleanId}`);
+            const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+            if (!state || state.status !== 'active') {
+                return res.json({ success: true, active: false, screen1: { active: false }, screen2: { active: false } });
+            }
+
+            const buildAdminSlotQuestion = (slot, screenNum) => {
+                if (!slot || !slot.activeQuizFile) {
+                    return { active: false, screen: screenNum, isPdf: false };
+                }
+                const isPdf = Boolean(
+                    slot.activeQuizType === 'pdf' ||
+                    String(slot.activeQuizFile).toLowerCase().endsWith('.pdf')
+                );
+                if (isPdf) {
+                    return { active: true, screen: screenNum, isPdf: true, quizFile: slot.activeQuizFile };
+                }
+
+                const content = getLiveMockContent(slot.activeQuizFile);
+                const questions = Array.isArray(content?.questions) ? content.questions : [];
+                const idx = Number(slot.currentIndex) || 0;
+                const q = questions[idx];
+                if (!q) return { active: false, screen: screenNum, isPdf: false };
+
+                const nonMcq = isLiveQuestionNonMcq(q);
+                const options = Array.isArray(q.options) ? q.options.map(o => String(o ?? '')) : [];
+                const ansIdx = (!nonMcq && q.answer !== undefined && q.answer !== null && Number.isFinite(Number(q.answer)))
+                    ? Number(q.answer)
+                    : null;
+                const correctText = nonMcq
+                    ? String(q.answer_text || q.model_answer || q.correct_answer || '').trim()
+                    : (ansIdx !== null && options[ansIdx] !== undefined ? options[ansIdx] : '');
+
+                let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
+                if (!rawExp && q && typeof q === 'object') {
+                    const expKey = Object.keys(q).find(k => /^(exp|sol|rat|reas|desc|note)/i.test(k.trim()));
+                    if (expKey) rawExp = q[expKey];
+                }
+
+                return {
+                    active: true,
+                    screen: screenNum,
+                    isPdf: false,
+                    quizFile: slot.activeQuizFile,
+                    quizTitle: content?.title || slot.activeQuizFile,
+                    index: idx,
+                    total: questions.length,
+                    type: nonMcq ? String(q.type || 'subjective').trim().toLowerCase() : 'mcq',
+                    question: String(q.question || ''),
+                    options,
+                    answerIndex: ansIdx,
+                    correctText,
+                    explanation: String(rawExp || '').trim()
+                };
+            };
+
+            res.setHeader('Cache-Control', 'no-store');
+            return res.json({
+                success: true,
+                active: true,
+                screen1: buildAdminSlotQuestion(state, 1),
+                screen2: buildAdminSlotQuestion(state.screen2 || {}, 2)
+            });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to load current question.' });
+        }
+    });
+
     // Student Live Room Scorecard & Breakdown Generator
     app.get('/api/live/student/scorecard', async (req, res) => {
         try {

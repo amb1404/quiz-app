@@ -292,6 +292,12 @@ const EXACT_ROUTE_VALIDATORS = {
         return null;
     },
 
+    'POST /api/live/admin/current-question': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid current-question payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+
     // --- Live Room (Student & LiveKit) ---
     'POST /api/live/student/verify': (req) => {
         if (!isPlainObject(req.body)) return ['body', 'Invalid join-room payload.'];

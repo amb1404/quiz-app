@@ -57,7 +57,7 @@ window.populateAdminQuizDropdown = populateAdminQuizDropdown;
     });
 });
 
-function updateQuestionControlsUI() {
+function updateQuestionControlsUI(changedScreen = null) {
     const qCounter = document.getElementById('q-counter');
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
@@ -92,6 +92,19 @@ function updateQuestionControlsUI() {
         if (prevBtn2) prevBtn2.disabled = (currentIndex2 <= 0);
         if (nextBtn2) nextBtn2.disabled = (currentIndex2 + 1 >= totalQuestions2);
         if (clearBtn2) clearBtn2.disabled = false;
+    }
+
+    if (typeof window.onAdminLiveQuestionStateChanged === 'function') {
+        window.onAdminLiveQuestionStateChanged({
+            quizId,
+            activeQuizFile,
+            currentIndex,
+            totalQuestions,
+            activeQuizFile2,
+            currentIndex2,
+            totalQuestions2,
+            changedScreen
+        });
     }
 }
 
@@ -338,7 +351,7 @@ async function handleScreenQuizSelect(selectedFile, screenNum) {
                 saved.activeQuizFile = activeQuizFile;
             }
             sessionStorage.setItem('live_admin_session', JSON.stringify(saved));
-            updateQuestionControlsUI();
+            updateQuestionControlsUI(screenNum);
         } else {
             alert(data.error || "Failed to load question set.");
         }
@@ -589,7 +602,7 @@ async function setQuestionIndex(newIndex, screenNum = 1) {
 
     if (isS2) currentIndex2 = newIndex;
     else currentIndex = newIndex;
-    updateQuestionControlsUI();
+    updateQuestionControlsUI(screenNum);
     fetchAndRenderDashboard();
 }
 

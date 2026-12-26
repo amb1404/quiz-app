@@ -338,8 +338,40 @@
             font-weight: 700;
             color: #e2e8f0;
         }
+        .control-panel-grid.s2-hidden {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .control-panel-grid.s2-hidden #screen-2-card {
+            display: none !important;
+        }
+        #admin-live-question-preview {
+            display: none;
+            padding: 12px 14px;
+            border-color: #3b4c66;
+        }
+        .live-q-preview-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 12px;
+            align-items: start;
+        }
+        .live-q-box, .live-exp-box {
+            background: #0f172a;
+            border: 1px solid #243044;
+            border-radius: 8px;
+            padding: 10px 12px;
+            min-width: 0;
+        }
+        .live-exp-box {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, #0f172a 100%);
+        }
+        @media (max-width: 980px) {
+            .live-q-preview-grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 1120px) {
-            .control-panel-grid { grid-template-columns: 1fr; }
+            .control-panel-grid,
+            .control-panel-grid.s2-hidden { grid-template-columns: 1fr; }
             .control-right-actions {
                 flex-direction: row;
                 border-left: none;
@@ -718,9 +750,10 @@
                         </div>
 
                         <!-- SCREEN 2 -->
-                        <div class="screen-control-card">
+                        <div class="screen-control-card" id="screen-2-card">
                             <div class="screen-card-tag screen-2-tag">
                                 <span>🖥️ SCREEN 2</span>
+                                <button id="btn-hide-screen-2" type="button" title="Hide Screen 2 when not in use" style="background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 2px 8px; font-size: 11px; border-radius: 5px;">− Hide</button>
                             </div>
                             <div class="control-quiz-select-row">
                                 <select id="admin-quiz-select-2" aria-label="Screen 2 Question Set">
@@ -737,7 +770,30 @@
 
                         <!-- Room Action -->
                         <div class="control-right-actions">
+                            <button id="btn-show-screen-2" type="button" style="display: none; background: #334155; color: #c4b5fd; border: 1px solid #475569;">➕ Show Screen 2</button>
                             <button id="end-test-btn" type="button" style="background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.35);">🛑 Close Room Now</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin-Only Live Broadcasted Question & JSON Explanation -->
+                <div class="panel" id="admin-live-question-preview">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 12px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.45px;">📋 Broadcasted Question</span>
+                            <div id="live-q-screen-tabs" style="display: inline-flex; gap: 5px;"></div>
+                            <span id="live-q-meta-badge" style="font-size: 11.5px; font-weight: 700; color: #cbd5e1; background: #0f172a; border: 1px solid #334155; padding: 2px 9px; border-radius: 14px;"></span>
+                        </div>
+                    </div>
+                    <div class="live-q-preview-grid">
+                        <div class="live-q-box">
+                            <div id="live-q-text" style="font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.5; margin-bottom: 9px; white-space: pre-line;"></div>
+                            <div id="live-q-options" style="display: flex; flex-direction: column; gap: 5px;"></div>
+                        </div>
+                        <div class="live-exp-box">
+                            <div style="font-size: 11.5px; font-weight: 800; color: #34d399; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #243044;">📘 Answer &amp; Explanation</div>
+                            <div id="live-q-answer-box" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: #ecfdf5;"></div>
+                            <div id="live-q-exp-text" style="color: #e2e8f0; font-size: 12.5px; line-height: 1.55; white-space: pre-line;"></div>
                         </div>
                     </div>
                 </div>
@@ -3717,6 +3773,216 @@ if (adminKeyInputEl) {
         document.getElementById('security-severity-filter')?.addEventListener('change', loadSecurityAuditEvents);
         document.getElementById('security-limit-select')?.addEventListener('change', loadSecurityAuditEvents);
         document.getElementById('security-events-search')?.addEventListener('input', renderSecurityAuditTable);
+    })();
+
+    // --- 5. Screen 2 Hide/Show Toggle + Live Broadcasted Question & JSON Explanation ---
+    (function initScreen2HideAndLiveQuestionViewer() {
+        const HIDE_S2_KEY = 'pp_admin_hide_screen_2';
+        const gridEl = document.querySelector('#control-panel .control-panel-grid');
+        const hideS2Btn = document.getElementById('btn-hide-screen-2');
+        const showS2Btn = document.getElementById('btn-show-screen-2');
+        const s2Select = document.getElementById('admin-quiz-select-2');
+
+        const panelEl = document.getElementById('admin-live-question-preview');
+        const screenTabsEl = document.getElementById('live-q-screen-tabs');
+        const badgeEl = document.getElementById('live-q-meta-badge');
+        const qTextEl = document.getElementById('live-q-text');
+        const optsWrapEl = document.getElementById('live-q-options');
+        const ansBoxEl = document.getElementById('live-q-answer-box');
+        const expTextEl = document.getElementById('live-q-exp-text');
+
+        let latestSlots = { screen1: null, screen2: null };
+        let previewScreen = 1;
+        let lastQuestionSig = '';
+        let syncTimer = null;
+        let s2Hidden = false;
+        try { s2Hidden = sessionStorage.getItem(HIDE_S2_KEY) === '1'; } catch (e) {}
+
+        function updateShowS2ButtonLabel(explicitS2File) {
+            if (!showS2Btn) return;
+            const s2Active = Boolean(
+                (typeof explicitS2File === 'string' ? explicitS2File : '') ||
+                (s2Select && s2Select.value) ||
+                (latestSlots.screen2 && latestSlots.screen2.active)
+            );
+            showS2Btn.textContent = s2Active ? '➕ Show S2 (Active)' : '➕ Show Screen 2';
+            showS2Btn.style.borderColor = s2Active ? '#a78bfa' : '#475569';
+            showS2Btn.style.background = s2Active ? '#4c1d95' : '#334155';
+        }
+
+        function applyScreen2Visibility(hidden) {
+            s2Hidden = Boolean(hidden);
+            if (gridEl) gridEl.classList.toggle('s2-hidden', s2Hidden);
+            if (showS2Btn) showS2Btn.style.display = s2Hidden ? 'inline-flex' : 'none';
+            updateShowS2ButtonLabel();
+            try { sessionStorage.setItem(HIDE_S2_KEY, s2Hidden ? '1' : '0'); } catch (e) {}
+        }
+
+        hideS2Btn?.addEventListener('click', () => applyScreen2Visibility(true));
+        showS2Btn?.addEventListener('click', () => applyScreen2Visibility(false));
+        s2Select?.addEventListener('change', () => updateShowS2ButtonLabel());
+        applyScreen2Visibility(s2Hidden);
+
+        function isRoomPanelVisible() {
+            const cp = document.getElementById('control-panel');
+            return Boolean(cp && cp.style.display !== 'none' && window.isAdminAuthenticated);
+        }
+
+        function isActiveJsonSlot(slot) {
+            return Boolean(slot && slot.active && !slot.isPdf && slot.quizFile);
+        }
+
+        function renderPreviewPanel() {
+            if (!panelEl) return;
+            const s1 = isActiveJsonSlot(latestSlots.screen1) ? latestSlots.screen1 : null;
+            const s2 = isActiveJsonSlot(latestSlots.screen2) ? latestSlots.screen2 : null;
+            updateShowS2ButtonLabel();
+
+            if (!isRoomPanelVisible() || (!s1 && !s2)) {
+                panelEl.style.display = 'none';
+                lastQuestionSig = '';
+                return;
+            }
+
+            if (previewScreen === 2 && !s2) previewScreen = 1;
+            if (previewScreen === 1 && !s1 && s2) previewScreen = 2;
+            const activeSlot = previewScreen === 2 ? s2 : s1;
+            if (!activeSlot) {
+                panelEl.style.display = 'none';
+                return;
+            }
+
+            panelEl.style.display = 'block';
+
+            if (screenTabsEl) {
+                while (screenTabsEl.firstChild) screenTabsEl.removeChild(screenTabsEl.firstChild);
+                if (s1 && s2) {
+                    [1, 2].forEach((num) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = `Screen ${num}`;
+                        b.style.cssText = num === previewScreen
+                            ? 'padding:3px 9px; font-size:11px; background:#2563eb; color:#fff; border:1px solid #60a5fa; border-radius:5px;'
+                            : 'padding:3px 9px; font-size:11px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:5px;';
+                        b.addEventListener('click', () => {
+                            previewScreen = num;
+                            lastQuestionSig = '';
+                            renderPreviewPanel();
+                        });
+                        screenTabsEl.appendChild(b);
+                    });
+                }
+            }
+
+            const sig = `${activeSlot.screen}:${activeSlot.quizFile}:${activeSlot.index}`;
+            if (sig === lastQuestionSig) return;
+            lastQuestionSig = sig;
+
+            if (badgeEl) {
+                badgeEl.textContent = `S${activeSlot.screen} • Q${activeSlot.index + 1}/${activeSlot.total} • ${activeSlot.quizTitle}`;
+            }
+            if (qTextEl) {
+                qTextEl.textContent = `Q${activeSlot.index + 1}. ${activeSlot.question}`;
+            }
+
+            if (optsWrapEl) {
+                while (optsWrapEl.firstChild) optsWrapEl.removeChild(optsWrapEl.firstChild);
+                if (Array.isArray(activeSlot.options) && activeSlot.options.length > 0) {
+                    activeSlot.options.forEach((optText, i) => {
+                        const isKey = activeSlot.answerIndex !== null && activeSlot.answerIndex === i;
+                        const item = document.createElement('div');
+                        item.style.cssText = isKey
+                            ? 'padding:6px 9px; border-radius:6px; font-size:12px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.5); color:#d1fae5; font-weight:700;'
+                            : 'padding:6px 9px; border-radius:6px; font-size:12px; background:#0f172a; border:1px solid #243044; color:#cbd5e1;';
+                        item.textContent = `${String.fromCharCode(65 + i)}. ${optText}${isKey ? '  ✓' : ''}`;
+                        optsWrapEl.appendChild(item);
+                    });
+                } else {
+                    const note = document.createElement('div');
+                    note.style.cssText = 'padding:6px 9px; border-radius:6px; font-size:12px; background:#0f172a; border:1px dashed #334155; color:#93c5fd;';
+                    note.textContent = 'Oral / Subjective Question (No MCQ options)';
+                    optsWrapEl.appendChild(note);
+                }
+            }
+
+            if (ansBoxEl) {
+                let ansLabel = '';
+                if (activeSlot.answerIndex !== null && Array.isArray(activeSlot.options) && activeSlot.options[activeSlot.answerIndex] !== undefined) {
+                    ansLabel = `Correct Answer: ${String.fromCharCode(65 + activeSlot.answerIndex)}. ${activeSlot.options[activeSlot.answerIndex]}`;
+                } else if (activeSlot.correctText) {
+                    ansLabel = `Model Answer: ${activeSlot.correctText}`;
+                }
+                if (ansLabel) {
+                    ansBoxEl.style.display = 'block';
+                    ansBoxEl.textContent = ansLabel;
+                } else {
+                    ansBoxEl.style.display = 'none';
+                    ansBoxEl.textContent = '';
+                }
+            }
+
+            if (expTextEl) {
+                if (activeSlot.explanation) {
+                    expTextEl.style.color = '#e2e8f0';
+                    expTextEl.textContent = activeSlot.explanation;
+                } else {
+                    expTextEl.style.color = '#94a3b8';
+                    expTextEl.textContent = 'No explanation coded in JSON for this question.';
+                }
+            }
+        }
+
+        async function fetchCurrentQuestionPreview() {
+            if (!isRoomPanelVisible()) {
+                if (panelEl) panelEl.style.display = 'none';
+                return;
+            }
+            const { quizId } = getAdminCreds();
+            if (!quizId) return;
+
+            try {
+                const res = await fetch('/api/live/admin/current-question', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quizId })
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.success) {
+                    latestSlots.screen1 = data.screen1 || null;
+                    latestSlots.screen2 = data.screen2 || null;
+                    renderPreviewPanel();
+                }
+            } catch (e) {}
+        }
+
+        function schedulePreviewSync(delayMs = 60) {
+            if (syncTimer) clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => {
+                syncTimer = null;
+                fetchCurrentQuestionPreview();
+            }, delayMs);
+        }
+
+        window.onAdminLiveQuestionStateChanged = function(state) {
+            updateShowS2ButtonLabel(state && state.activeQuizFile2);
+            if (!state || !state.quizId || (!state.activeQuizFile && !state.activeQuizFile2)) {
+                if (panelEl) panelEl.style.display = 'none';
+                lastQuestionSig = '';
+                return;
+            }
+            if (state.changedScreen === 2 && state.activeQuizFile2) {
+                previewScreen = 2;
+            } else if (state.changedScreen === 1 && state.activeQuizFile) {
+                previewScreen = 1;
+            }
+            schedulePreviewSync(60);
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(fetchCurrentQuestionPreview, 1000);
+        });
     })();
 </script>
 </body>
