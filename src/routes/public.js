@@ -176,16 +176,18 @@ function registerPublicRoutes(app) {
 
     app.get('/ping', (req, res) => res.status(200).send('Awake'));
 
-    // Digital Asset Links for Android TWA (Explicit route bypasses express.static dotfile ignore, zero redirects)
-    app.get('/.well-known/assetlinks.json', (req, res) => {
-        const assetLinksPath = path.join(ROOT_DIR, 'public', '.well-known', 'assetlinks.json');
-        if (!fs.existsSync(assetLinksPath)) {
-            return res.status(404).type('application/json').send('[]');
-        }
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'public, max-age=3600');
-        return res.sendFile(assetLinksPath);
-    });
+    // Digital Asset Links for Android TWA (Reads directly so Express res.sendFile's dotfile filter cannot return 404)
+ app.get('/.well-known/assetlinks.json', async (req, res) => {
+     const assetLinksPath = path.join(ROOT_DIR, 'public', '.well-known', 'assetlinks.json');
+     try {
+         const rawJson = await fs.promises.readFile(assetLinksPath, 'utf8');
+         res.setHeader('Content-Type', 'application/json; charset=utf-8');
+         res.setHeader('Cache-Control', 'public, max-age=3600');
+         return res.status(200).send(rawJson);
+     } catch (err) {
+         return res.status(404).type('application/json').send('[]');
+     }
+ });
 
     // Direct Standalone Android App (.apk) Download Route (Works from Edge, Firefox, Opera, WhatsApp, etc.)
     const resolveAndroidApkSource = () => {
