@@ -1,0 +1,417 @@
+{
+  "title": "Refraction of Light (Plane Surfaces & Lenses) - ICSE Board MCQ Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Refraction at Plane Surfaces & Refraction through a Lens",
+  "topic": "Complete Chapters ICSE Board Exam MCQs & Numericals (25 Questions)",
+  "duration": 1800,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a ray of monochromatic light passes obliquely from air into an optically denser glass block, how do its speed, wavelength, and frequency change?",
+      "marks": 1,
+      "options": [
+        "Speed, wavelength, and frequency all decrease by the same factor.",
+        "Speed decreases, wavelength decreases, and frequency remains unchanged.",
+        "Speed increases, wavelength decreases, and frequency increases.",
+        "Speed decreases, frequency decreases, and wavelength remains unchanged."
+      ],
+      "answer": 1,
+      "explanation": "Frequency depends exclusively on the source of light and does not change on refraction. Since v = fλ and speed v decreases in an optically denser medium (glass), the wavelength λ decreases proportionally.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A ray of light of wavelength 6000 Å travelling in air (speed = 3 × 10^8 m s^-1) enters a glass block of refractive index 1.5. What are the speed and wavelength of light inside the glass?",
+      "marks": 1,
+      "options": [
+        "Speed = 2.0 × 10^8 m s^-1; Wavelength = 4000 Å",
+        "Speed = 2.0 × 10^8 m s^-1; Wavelength = 6000 Å",
+        "Speed = 4.5 × 10^8 m s^-1; Wavelength = 9000 Å",
+        "Speed = 1.5 × 10^8 m s^-1; Wavelength = 3000 Å"
+      ],
+      "answer": 0,
+      "explanation": "Speed in glass v = c / μ = (3 × 10^8) / 1.5 = 2.0 × 10^8 m s^-1. Wavelength in glass λ' = λ / μ = 6000 / 1.5 = 4000 Å.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "The refractive index of glass with respect to air is 3/2 (1.5) and the refractive index of water with respect to air is 4/3. What is the refractive index of glass with respect to water (wμg)?",
+      "marks": 1,
+      "options": [
+        "8/9 (0.89)",
+        "2.0",
+        "1/2 (0.5)",
+        "9/8 (1.125)"
+      ],
+      "answer": 3,
+      "explanation": "Using the relation wμg = (aμg) / (aμw) = (3/2) / (4/3) = (3/2) × (3/4) = 9/8 = 1.125.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A ray of light passes through a rectangular parallel-sided glass block and emerges parallel to its original path with a lateral displacement. Which change will INCREASE the lateral displacement?",
+      "marks": 1,
+      "options": [
+        "Decreasing the thickness of the glass block and using red light instead of violet light.",
+        "Increasing the thickness of the glass block, increasing the angle of incidence, or using violet light instead of red light.",
+        "Making the ray strike the glass block normally (angle of incidence = 0°).",
+        "Replacing the glass block with a medium of lower refractive index."
+      ],
+      "answer": 1,
+      "explanation": "Lateral displacement increases with: (1) greater thickness of the glass block, (2) larger angle of incidence, and (3) higher refractive index (since μ_violet > μ_red, violet undergoes greater lateral displacement than red).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A ray of monochromatic light is incident on an equilateral glass prism (angle of prism A = 60°) at an angle of incidence of 48° and suffers minimum deviation. What is the angle of minimum deviation (δ_min)?",
+      "marks": 1,
+      "options": [
+        "36°",
+        "60°",
+        "48°",
+        "24°"
+      ],
+      "answer": 0,
+      "explanation": "At minimum deviation, i1 = i2 = i, and δ_min = 2i - A = 2(48°) - 60° = 96° - 60° = 36°.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the position of minimum deviation for an equilateral prism, how does the refracted ray travel inside the prism, and which colour of visible light suffers the MAXIMUM angle of deviation?",
+      "marks": 1,
+      "options": [
+        "The refracted ray travels along the refracting edge; green light suffers maximum deviation.",
+        "The refracted ray retraces its path back into air; yellow light suffers maximum deviation.",
+        "The refracted ray travels perpendicular to the base of the prism; red light suffers maximum deviation.",
+        "The refracted ray travels parallel to the base of the prism; violet light suffers maximum deviation."
+      ],
+      "answer": 3,
+      "explanation": "At minimum deviation (i1 = i2), the refracted ray inside an equilateral prism is parallel to its base (r1 = r2 = A/2 = 30°). Because μ_violet > μ_red, violet light deviates the most and red light deviates the least.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A coin rests at the bottom of a tank filled with water (refractive index = 4/3) to a real depth of 20 cm. When viewed almost vertically from above, what are the apparent depth and the apparent shift (raise) of the coin?",
+      "marks": 1,
+      "options": [
+        "Apparent depth = 5 cm; Apparent shift = 15 cm",
+        "Apparent depth = 26.7 cm; Apparent shift = 6.7 cm",
+        "Apparent depth = 16 cm; Apparent shift = 4 cm",
+        "Apparent depth = 15 cm; Apparent shift = 5 cm"
+      ],
+      "answer": 3,
+      "explanation": "Apparent depth = Real depth / μ = 20 / (4/3) = 20 × 3 / 4 = 15 cm. Apparent shift = Real depth - Apparent depth = 20 - 15 = 5 cm.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A postage stamp placed beneath a rectangular glass slab of refractive index 1.5 appears to be raised by 2.0 cm when viewed normally from above. What is the actual thickness of the glass slab?",
+      "marks": 1,
+      "options": [
+        "4.5 cm",
+        "9.0 cm",
+        "3.0 cm",
+        "6.0 cm"
+      ],
+      "answer": 3,
+      "explanation": "Using the shift formula: Shift = Real thickness × (1 - 1/μ) => 2.0 = t × (1 - 1/1.5) = t × (1 - 2/3) = t / 3 => t = 6.0 cm.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which combination accurately states BOTH essential conditions required for Total Internal Reflection (TIR) of light to take place?",
+      "marks": 1,
+      "options": [
+        "Light must travel from a denser to a rarer medium, AND the angle of incidence must be strictly equal to 0°.",
+        "Light must travel from an optically denser to a rarer medium, AND the angle of incidence in the denser medium must be greater than the critical angle.",
+        "Light must strike the boundary normally (i = 0°), AND the two media must have identical refractive indices.",
+        "Light must travel from a rarer to a denser medium, AND the angle of incidence must be less than the critical angle."
+      ],
+      "answer": 1,
+      "explanation": "TIR occurs only when: (1) light travels from a denser medium toward a rarer medium, and (2) the angle of incidence exceeds the critical angle (i > ic), where sin(ic) = 1/μ.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "The critical angle for a ray of light passing from a transparent medium into air is 30°. Calculate the refractive index of the medium and the speed of light in it (c = 3 × 10^8 m s^-1).",
+      "marks": 1,
+      "options": [
+        "Refractive index = 2.4; Speed = 1.25 × 10^8 m s^-1",
+        "Refractive index = 0.5; Speed = 6.0 × 10^8 m s^-1",
+        "Refractive index = 2.0; Speed = 1.5 × 10^8 m s^-1",
+        "Refractive index = 1.5; Speed = 2.0 × 10^8 m s^-1"
+      ],
+      "answer": 2,
+      "explanation": "Since μ = 1 / sin(ic) = 1 / sin(30°) = 1 / 0.5 = 2.0. Speed of light in the medium v = c / μ = (3 × 10^8) / 2.0 = 1.5 × 10^8 m s^-1.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why is a total reflecting right-angled isosceles glass prism (45°–90°–45°) preferred over a silvered plane mirror in periscopes and binoculars?",
+      "marks": 1,
+      "options": [
+        "It increases the frequency of light and doubles the magnification of the image.",
+        "It works by normal refraction without requiring the angle of incidence to exceed the critical angle.",
+        "It reflects 100% of incident light with no loss of brightness, produces no multiple ghost images, and has no silver coating to wear off.",
+        "It absorbs violet light completely to prevent chromatic aberration."
+      ],
+      "answer": 2,
+      "explanation": "In a total reflecting prism, TIR reflects 100% of the light, yielding a sharp, bright, single image free from multiple reflections and tarnishing of silvered surfaces.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A ray of light enters normally through the shorter face BC of a right-angled glass prism ABC (∠A = 30°, ∠B = 90°, ∠C = 60°; critical angle for glass = 42°) and strikes the hypotenuse AC. What is the angle of incidence at AC, and what happens to the ray?",
+      "marks": 1,
+      "options": [
+        "Angle of incidence = 30°; the ray refracts out into air away from the normal because 30° < 42°.",
+        "Angle of incidence = 45°; the ray grazes along the hypotenuse AC.",
+        "Angle of incidence = 0°; the ray passes straight out of AC undeviated.",
+        "Angle of incidence = 60°; the ray undergoes Total Internal Reflection at AC because 60° > 42°."
+      ],
+      "answer": 3,
+      "explanation": "Entering BC normally, the ray travels straight to AC forming a right triangle with ∠B = 90° and ∠C = 60°, so it meets face AC at 30°. Hence, the angle with the normal (angle of incidence) is 90° - 30° = 60°. Since 60° > ic (42°), it undergoes total internal reflection.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does the critical angle (ic) for a glass–air interface change when: (i) red light is replaced by violet light, and (ii) the temperature of the glass is increased?",
+      "marks": 1,
+      "options": [
+        "(i) Remains unchanged for all colours; (ii) Remains independent of temperature.",
+        "(i) Decreases for violet light; (ii) Increases with rise in temperature.",
+        "(i) Decreases for violet light; (ii) Decreases with rise in temperature.",
+        "(i) Increases for violet light; (ii) Decreases with rise in temperature."
+      ],
+      "answer": 1,
+      "explanation": "Because sin(ic) = 1/μ, critical angle varies inversely with refractive index. Violet light has a higher μ than red light, so ic decreases. Raising temperature lowers optical density (decreases μ), so ic increases.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A convex glass lens (μ_glass = 1.5) is completely immersed in water (μ_water = 1.33). How does its focal length change, and how does its focal length for red light compare with that for violet light?",
+      "marks": 1,
+      "options": [
+        "The lens turns into a diverging lens in water; red light bends more than violet light.",
+        "Focal length remains unchanged in water; both red and violet light focus at the exact same point.",
+        "Focal length decreases in water; focal length is greater for violet light than for red light.",
+        "Focal length increases in water; focal length is greater for red light than for violet light."
+      ],
+      "answer": 3,
+      "explanation": "In water, the relative refractive index of glass drops from 1.5 to 1.5/1.33 ≈ 1.125, so light bends less and focal length increases (about 4 times). Since red light bends less than violet light (μ_red < μ_violet), f_red > f_violet.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which statement accurately defines the optical centre of a thin lens and the second principal focus (F2) of a convex lens?",
+      "marks": 1,
+      "options": [
+        "A ray through the optical centre reflects back along its path; F2 lies at distance 2f from the lens.",
+        "A ray directed toward the optical centre passes undeviated; F2 is the point on the principal axis where rays incident parallel to the principal axis converge after refraction.",
+        "The optical centre always lies outside a convex lens; F2 is the point where the object is placed to get a virtual image.",
+        "A ray through the optical centre deviates by 90°; F2 is the point from which parallel rays appear to diverge."
+      ],
+      "answer": 1,
+      "explanation": "For a thin lens, a ray passing through the optical centre O emerges undeviated. Rays parallel to the principal axis of a convex lens converge to a real point on the axis on the other side, called the second focal point (F2).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In a slide projector, a convex lens is used to project a real, inverted, and magnified image of a slide onto a distant screen. Where must the slide (object) be placed relative to the lens?",
+      "marks": 1,
+      "options": [
+        "Beyond 2F1 (forming the image between F2 and 2F2)",
+        "At 2F1 (forming the image at 2F2)",
+        "Between F1 and 2F1 (forming the image beyond 2F2)",
+        "Between optical centre O and F1 (forming the image on the same side)"
+      ],
+      "answer": 2,
+      "explanation": "Placing an object between F1 and 2F1 of a convex lens produces a real, inverted, and magnified image beyond 2F2—the exact optical setup used in slide and cinema projectors.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A student uses a convex lens of focal length 15 cm as a magnifying glass (simple microscope) to read fine print in a textbook. At what distance from the lens should the text be held, and what is the nature of the image?",
+      "marks": 1,
+      "options": [
+        "At a distance less than 15 cm (between O and F1); virtual, upright, and magnified on the same side as the object.",
+        "At 30 cm (at 2F1); real, inverted, and same size.",
+        "At 20 cm (between F1 and 2F1); real, inverted, and magnified.",
+        "At 15 cm (at F1); virtual and diminished."
+      ],
+      "answer": 0,
+      "explanation": "A convex lens acts as a magnifying glass only when the object is placed within its focal length (u < f, i.e., between O and F1), producing an erect, virtual, magnified image on the same side.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Regardless of where a real object is placed in front of a concave (diverging) lens, the image formed is ALWAYS:",
+      "marks": 1,
+      "options": [
+        "Virtual, upright (erect), diminished, and formed between the optical centre O and focus F2 on the same side as the object.",
+        "Real, upright, and of the exact same size as the object.",
+        "Real, inverted, diminished, and formed on the opposite side of the lens.",
+        "Virtual, upright, and magnified, formed beyond 2F1 on the same side."
+      ],
+      "answer": 0,
+      "explanation": "A concave lens diverges incident rays and always forms a virtual, erect, and diminished image located between O and F2 on the same side as the object (used in spectacles for myopia and Galilean telescopes).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A convex lens forms a sharp, bright real image of a lit candle on a screen. If the lower half of the lens is then covered with opaque black paper, what change is observed on the screen?",
+      "marks": 1,
+      "options": [
+        "The upper half of the candle image disappears completely from the screen.",
+        "No image is formed at all because the focal length becomes zero.",
+        "The complete image of the candle is still formed at the same position, but its brightness (intensity) decreases.",
+        "The lower half of the candle image disappears completely from the screen."
+      ],
+      "answer": 2,
+      "explanation": "Rays from every point of the object still pass through the uncovered upper half of the lens and converge to form the full image at the same location, but because half the light is blocked, the image becomes dimmer.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "An object of height 4 cm is placed at a distance of 30 cm in front of a convex lens of focal length 20 cm. Using the lens formula and New Cartesian Sign Convention, find the position and height of the image.",
+      "marks": 1,
+      "options": [
+        "60 cm on the same side as the object (v = -60 cm); height = 8 cm (virtual and erect)",
+        "30 cm on the other side of the lens (v = +30 cm); height = 4 cm (real and inverted)",
+        "12 cm on the other side of the lens (v = +12 cm); height = 1.6 cm (real and inverted)",
+        "60 cm on the other side of the lens (v = +60 cm); height = 8 cm (real and inverted)"
+      ],
+      "answer": 3,
+      "explanation": "Given u = -30 cm, f = +20 cm, O = +4 cm. From 1/v - 1/u = 1/f => 1/v = 1/20 + 1/(-30) = (3 - 2)/60 = +1/60 => v = +60 cm. Magnification m = v/u = 60/(-30) = -2. Image height I = m × O = -8 cm (real, inverted, 8 cm tall).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "An object is placed at a distance of 10 cm in front of a convex lens of focal length 15 cm. Calculate the image position (v) and linear magnification (m).",
+      "marks": 1,
+      "options": [
+        "v = +6 cm (other side of lens, real); m = -0.6",
+        "v = -30 cm (same side as object, virtual); m = +3",
+        "v = +30 cm (other side of lens, real); m = -3",
+        "v = -6 cm (same side as object, virtual); m = +0.6"
+      ],
+      "answer": 1,
+      "explanation": "Given u = -10 cm, f = +15 cm. Using 1/v = 1/f + 1/u = 1/15 + 1/(-10) = (2 - 3)/30 = -1/30 => v = -30 cm (virtual, on the same side as object). Magnification m = v/u = (-30)/(-10) = +3 (erect, magnified 3 times).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "An object is kept at a distance of 30 cm in front of a concave lens of focal length 15 cm. What are the position of the image and its linear magnification?",
+      "marks": 1,
+      "options": [
+        "v = -30 cm (on the same side as the object); m = +1 (virtual, erect, same size)",
+        "v = -15 cm (at the focus); m = +1/2 (virtual, erect, diminished)",
+        "v = -10 cm (on the same side as the object); m = +1/3 (virtual, erect, diminished)",
+        "v = +10 cm (on the other side of the lens); m = -1/3 (real, inverted, diminished)"
+      ],
+      "answer": 2,
+      "explanation": "Given u = -30 cm, f = -15 cm (concave lens). From 1/v = 1/f + 1/u = 1/(-15) + 1/(-30) = (-2 - 1)/30 = -3/30 = -1/10 => v = -10 cm. Magnification m = v/u = (-10)/(-30) = +1/3.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A convex lens forms a real and inverted image of the exact same size as the object when the object is placed 40 cm from the lens. What are the focal length and power of this lens?",
+      "marks": 1,
+      "options": [
+        "Focal length = +40 cm; Power = +2.5 D",
+        "Focal length = +20 cm; Power = +5.0 D",
+        "Focal length = -20 cm; Power = -5.0 D",
+        "Focal length = +80 cm; Power = +1.25 D"
+      ],
+      "answer": 1,
+      "explanation": "A convex lens forms a real, inverted, same-size image only when the object is at 2F1, so 2f = 40 cm => f = +20 cm = +0.20 m. Power P = 1 / f(in m) = 1 / (+0.20) = +5.0 D.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "An optician prescribes a corrective lens of power -2.5 D. Identify the type of lens, its focal length, and the defect of vision it corrects.",
+      "marks": 1,
+      "options": [
+        "Convex (converging) lens; focal length = +40 cm; corrects hypermetropia (long-sightedness)",
+        "Concave (diverging) lens; focal length = -25 cm; corrects hypermetropia (long-sightedness)",
+        "Concave (diverging) lens; focal length = -40 cm; corrects myopia (short-sightedness)",
+        "Convex (converging) lens; focal length = +25 cm; corrects myopia (short-sightedness)"
+      ],
+      "answer": 2,
+      "explanation": "Negative power indicates a concave (diverging) lens used to correct myopia (short-sightedness). Focal length f = 1 / P = 1 / (-2.5) = -0.4 m = -40 cm.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A convex lens of focal length 5 cm is used as a magnifying glass (simple microscope) by an observer whose least distance of distinct vision is D = 25 cm. What is the magnifying power of the lens?",
+      "marks": 1,
+      "options": [
+        "20",
+        "5",
+        "6",
+        "4"
+      ],
+      "answer": 2,
+      "explanation": "For a simple microscope (magnifying glass) forming a virtual image at the least distance of distinct vision D, magnifying power M = 1 + (D / f) = 1 + (25 / 5) = 1 + 5 = 6.",
+      "diagram_required": false
+    }
+  ]
+}
