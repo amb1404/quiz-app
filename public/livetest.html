@@ -876,7 +876,7 @@
         justify-content: center;
         width: 22px;
         height: 22px;
-        margin-left: 4px;
+        margin-left: 6px;
         padding: 0;
         border: 1px solid rgba(148, 163, 184, 0.35);
         border-radius: 6px;
@@ -893,8 +893,8 @@
         transform: scale(0.95);
     }
 
-    /* Visually hides the PiP box while keeping LiveKit WebRTC audio/video alive */
-    .pp-pip-minimized-box {
+    /* Visually hides #student-pip-box while keeping LiveKit WebRTC audio/video alive */
+    #student-pip-box.pp-pip-minimized-box {
         opacity: 0 !important;
         pointer-events: none !important;
         width: 1px !important;
@@ -998,11 +998,10 @@
     var isMinimized = false;
     var pipBox = null;
     var pipHeader = null;
-    var speakBtn = null;
+    var callBtn = null;
     var miniDock = null;
     var micDotBtn = null;
     var expandBtn = null;
-    var boxObserver = null;
     var syncTimer = null;
 
     function createSvgIcon(paths, size) {
@@ -1032,153 +1031,23 @@
         });
     }
 
-    function scoreSpeakCandidate(el, index) {
-        if (!el || el.id === 'pp-pip-close-hide-btn' || el.id === 'pp-pip-mic-dot-btn' || el.id === 'pp-pip-video-expand-btn') {
-            return -999;
-        }
-        var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
-        var txt = (el.textContent || '').trim().toLowerCase();
-        var titleAttr = ((el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '')).toLowerCase();
-        var all = idCls + ' ' + txt + ' ' + titleAttr;
-
-        if (/(fullscreen|zoom|expand|minimize|close|hide|hear|speaker|rejoin|leave|exit|submit|next|prev)/i.test(all) &&
-            !/(speak|mic|talk|muted\s*by)/i.test(all)) {
-            return -500;
-        }
-
-        var score = 0;
-        if (/(speak|mic|talk|call|voice|hand)/i.test(idCls)) score += 20;
-        if (/(speak|mute|unmute|mic|talk|speaking|muted\s*by|sir|admin|end\s*call|stop\s*speaking)/i.test(txt)) score += 15;
-        if (/(speak|mute|mic|talk)/i.test(titleAttr)) score += 10;
-        if (el.tagName === 'BUTTON') score += 5;
-        score += index * 0.1; // Prefer the Speak bar at the bottom of the PiP card
-        return score;
-    }
-
-    function findSpeakButton() {
-        var scopes = [];
-        if (pipBox) scopes.push(pipBox);
-        scopes.push(document);
-
-        for (var s = 0; s < scopes.length; s++) {
-            var root = scopes[s];
-            var nodes = root.querySelectorAll('button, [role="button"]');
-            var best = null;
-            var bestScore = s === 0 ? 0 : 15;
-            for (var i = 0; i < nodes.length; i++) {
-                var sc = scoreSpeakCandidate(nodes[i], i);
-                if (sc > bestScore) {
-                    bestScore = sc;
-                    best = nodes[i];
-                }
-            }
-            if (best) return best;
-        }
-
-        if (pipBox) {
-            var fallbackBtns = pipBox.querySelectorAll('button:not(#pp-pip-close-hide-btn)');
-            if (fallbackBtns.length > 0) return fallbackBtns[fallbackBtns.length - 1];
-        }
-        return null;
-    }
-
-    function locatePipElements() {
-        var candidates = document.querySelectorAll('div, header, span');
-        var matchedEl = null;
-        for (var i = 0; i < candidates.length; i++) {
-            var el = candidates[i];
-            if (el.id === 'pp-pip-mini-dock' || el.closest('#pp-pip-mini-dock')) continue;
-            var txt = (el.textContent || '').trim();
-            if (txt.indexOf('Drag Video') !== -1 && txt.length < 70) {
-                matchedEl = el;
-            }
-        }
-        if (!matchedEl) return false;
-
-        var cur = matchedEl;
-        var container = null;
-        var header = matchedEl;
-        while (cur && cur !== document.body && cur !== document.documentElement) {
-            var pos = window.getComputedStyle(cur).position;
-            if ((pos === 'fixed' || pos === 'absolute') && cur.querySelector('video, button:not(#pp-pip-close-hide-btn)')) {
-                container = cur;
-                break;
-            }
-            header = cur;
-            cur = cur.parentElement;
-        }
-        if (!container) {
-            container = matchedEl.parentElement;
-            header = matchedEl;
-        }
-        if (!container || container === document.body) return false;
-
-        if (header === container) {
-            header = matchedEl;
-        } else {
-            while (header.parentElement && header.parentElement !== container) {
-                header = header.parentElement;
-            }
-        }
-
-        pipBox = container;
-        pipHeader = header;
-        speakBtn = findSpeakButton();
-        return true;
-    }
-
     function isBroadcastContainerActive() {
-        if (!pipBox) return false;
-        if (pipBox.classList.contains('hidden')) return false;
+        if (!pipBox || pipBox.classList.contains('hidden')) return false;
         var st = window.getComputedStyle(pipBox);
         return st.display !== 'none' && st.visibility !== 'hidden';
     }
 
-    function parseRgb(colorStr) {
-        var m = String(colorStr || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-        if (!m) return null;
-        return { r: parseInt(m[1], 10), g: parseInt(m[2], 10), b: parseInt(m[3], 10) };
-    }
-
     function readMicState() {
-        speakBtn = findSpeakButton();
-        if (!speakBtn) return 'idle';
+        if (!callBtn) callBtn = document.getElementById('btn-student-call');
+        if (!callBtn) return 'idle';
 
-        var st = window.getComputedStyle(speakBtn);
-        var txt = (speakBtn.textContent || '').trim().toLowerCase();
-        var cls = (speakBtn.className || '').toLowerCase();
-        var rgb = parseRgb(st.backgroundColor);
-
-        var isGreyBg = Boolean(
-            rgb &&
-            Math.abs(rgb.r - rgb.g) <= 30 &&
-            Math.abs(rgb.b - rgb.g) <= 35 &&
-            rgb.r >= 50 && rgb.r <= 185 && rgb.b <= 200
-        );
-        var isRedBg = Boolean(rgb && (rgb.r - rgb.g) > 45 && rgb.r > 150);
-
-        var isAdminMutedText = /(muted\s*by|admin\s*muted|sir\s*muted|teacher\s*muted|mic\s*disabled|mic\s*locked|restricted|blocked|cannot\s*speak)/i.test(txt);
-        var isLockedClass = /(admin-muted|muted-by-admin|mic-locked|is-disabled|\blocked\b|\bdisabled\b)/i.test(cls);
-        var isHiddenOrDisabled = Boolean(
-            speakBtn.disabled ||
-            speakBtn.hasAttribute('disabled') ||
-            speakBtn.getAttribute('aria-disabled') === 'true' ||
-            st.display === 'none' ||
-            st.visibility === 'hidden' ||
-            st.pointerEvents === 'none' ||
-            parseFloat(st.opacity || '1') < 0.65
-        );
-
-        if (isHiddenOrDisabled || isAdminMutedText || isLockedClass || isGreyBg) {
+        // Authoritative direct checks (never affected by minimized parent CSS)
+        if (window.studentMutedByAdmin === true || callBtn.disabled || callBtn.hasAttribute('disabled')) {
             return 'locked';
         }
-
-        var isActiveText = /\b(mute|stop|speaking|mic\s*on|end\s*call|hang\s*up|talking|on\s*air|disconnect)\b/i.test(txt) && !/\bunmute\b/i.test(txt);
-        var isActiveClass = /(active-mic|mic-on|speaking|live-mic|unmuted|btn-danger|is-live|\bactive\b)/i.test(cls);
-        if (isActiveText || isActiveClass || isRedBg) {
+        if (callBtn.classList.contains('on-call')) {
             return 'live';
         }
-
         return 'idle';
     }
 
@@ -1187,19 +1056,17 @@
         var state = readMicState();
         micDotBtn.classList.toggle('pp-mic-live', state === 'live');
         micDotBtn.classList.toggle('pp-mic-locked', state === 'locked');
-        if (miniDock && speakBtn) {
-            miniDock.setAttribute('data-bound-speak', speakBtn.id || (speakBtn.textContent || '').trim().slice(0, 24));
-        }
+        micDotBtn.disabled = (state === 'locked');
 
         if (state === 'live') {
             micDotBtn.title = 'Mic ON — Tap to mute';
             micDotBtn.setAttribute('aria-label', 'Mic ON — Tap to mute');
         } else if (state === 'locked') {
-            micDotBtn.title = 'Mic muted by teacher';
-            micDotBtn.setAttribute('aria-label', 'Mic muted by teacher');
+            micDotBtn.title = 'Mic muted by Sir';
+            micDotBtn.setAttribute('aria-label', 'Mic muted by Sir');
         } else {
-            micDotBtn.title = 'Mic muted — Tap to unmute';
-            micDotBtn.setAttribute('aria-label', 'Mic muted — Tap to unmute');
+            micDotBtn.title = 'Mic muted — Tap to speak';
+            micDotBtn.setAttribute('aria-label', 'Mic muted — Tap to speak');
         }
     }
 
@@ -1211,7 +1078,7 @@
                 return;
             }
             syncMiniMicIndicator();
-        }, 500);
+        }, 400);
     }
 
     function stopSyncPolling() {
@@ -1263,18 +1130,17 @@
             e.preventDefault();
             e.stopPropagation();
 
-            var state = readMicState();
-            if (state === 'locked') {
+            if (!callBtn) callBtn = document.getElementById('btn-student-call');
+            if (!callBtn || readMicState() === 'locked') {
                 syncMiniMicIndicator();
                 return;
             }
-            if (!speakBtn) return;
 
-            // Trigger the real Speak button synchronously inside the user gesture
-            speakBtn.click();
-            setTimeout(syncMiniMicIndicator, 150);
-            setTimeout(syncMiniMicIndicator, 500);
-            setTimeout(syncMiniMicIndicator, 1000);
+            // Trigger #btn-student-call directly inside the user tap gesture
+            callBtn.click();
+            setTimeout(syncMiniMicIndicator, 120);
+            setTimeout(syncMiniMicIndicator, 450);
+            setTimeout(syncMiniMicIndicator, 900);
         });
 
         expandBtn = document.createElement('button');
@@ -1315,55 +1181,54 @@
         pipHeader.appendChild(hideBtn);
     }
 
-    function startObservers() {
-        if (boxObserver) boxObserver.disconnect();
-        boxObserver = new MutationObserver(function () {
+    function hookAdminMuteFunction() {
+        if (typeof window.setStudentAdminMute === 'function' && !window.setStudentAdminMute._ppHooked) {
+            var origFn = window.setStudentAdminMute;
+            var wrapped = function () {
+                var ret = origFn.apply(this, arguments);
+                setTimeout(syncMiniMicIndicator, 50);
+                return ret;
+            };
+            wrapped._ppHooked = true;
+            window.setStudentAdminMute = wrapped;
+        }
+    }
+
+    function init() {
+        pipBox = document.getElementById('student-pip-box');
+        pipHeader = document.getElementById('student-pip-header');
+        callBtn = document.getElementById('btn-student-call');
+        if (!pipBox || !pipHeader || !callBtn) return;
+
+        buildMiniDock();
+        attachHideButton();
+        hookAdminMuteFunction();
+        syncMiniMicIndicator();
+
+        new MutationObserver(function () {
             if (!isBroadcastContainerActive()) {
                 miniDock.classList.remove('pp-dock-visible');
-                if (pipBox.classList.contains('pp-pip-minimized-box')) {
-                    pipBox.classList.remove('pp-pip-minimized-box');
-                }
+                pipBox.classList.remove('pp-pip-minimized-box');
                 stopSyncPolling();
             } else if (isMinimized) {
-                if (!pipBox.classList.contains('pp-pip-minimized-box')) {
-                    pipBox.classList.add('pp-pip-minimized-box');
-                }
+                pipBox.classList.add('pp-pip-minimized-box');
                 miniDock.classList.add('pp-dock-visible');
                 syncMiniMicIndicator();
             }
-        });
-        boxObserver.observe(pipBox, {
+        }).observe(pipBox, { attributes: true, attributeFilter: ['style', 'class'] });
+
+        new MutationObserver(syncMiniMicIndicator).observe(callBtn, {
             attributes: true,
+            attributeFilter: ['class', 'disabled', 'style'],
             childList: true,
-            subtree: true,
             characterData: true
         });
     }
 
-    function mountPipHideControls() {
-        if (!locatePipElements()) return false;
-        buildMiniDock();
-        attachHideButton();
-        startObservers();
-        syncMiniMicIndicator();
-        return true;
-    }
-
-    function boot() {
-        if (mountPipHideControls()) return;
-        var tries = 0;
-        var timer = setInterval(function () {
-            tries++;
-            if (mountPipHideControls() || tries > 30) {
-                clearInterval(timer);
-            }
-        }, 300);
-    }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
+        document.addEventListener('DOMContentLoaded', init);
     } else {
-        boot();
+        init();
     }
 })();
 </script>
