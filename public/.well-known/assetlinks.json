@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "in.pioneersprep.twa",
+        "sha256_cert_fingerprints": ["7E:B5:89:5D:8D:0B:60:42:42:E1:13:6D:C7:2D:B5:1C:AA:B9:F5:DD:63:F1:B8:26:F7:38:0F:94:9F:81:A5:39"]
+      }
+    }]
