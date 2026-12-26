@@ -1,0 +1,782 @@
+{
+  "title": "Plant Physiology (Absorption by Roots, Transpiration & Photosynthesis) - ICSE Board Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Biology",
+  "unit": "Plant Physiology",
+  "chapter": "Absorption by Roots, Transpiration & Photosynthesis",
+  "topic": "Chapters 4, 5 & 6 Complete ICSE Board Exam MCQs (45 Questions)",
+  "duration": 2700,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which structural and physiological combination best enables a root hair cell to absorb soil water efficiently by endosmosis?",
+      "marks": 1,
+      "options": [
+        "Impermeable cell wall, freely permeable plasma membrane, and isotonic cell sap.",
+        "Lignified wall, impermeable membrane, and hypotonic sap.",
+        "Cuticular cell wall, selectively permeable tonoplast, and hypotonic vacuolar sap.",
+        "Permeable cell wall, semi-permeable membrane, and hypertonic sap."
+      ],
+      "answer": 3,
+      "explanation": "A root hair has a freely permeable cell wall, a semi-permeable cell membrane, and concentrated (hypertonic) cell sap that draws soil water inward by endosmosis.",
+      "adminExplanation": "Root hairs are unicellular extensions of epidermal cells specifically adapted for absorption: (1) They provide an enormous surface area; (2) Their cell wall is thin and freely permeable to allow water and dissolved salts through; (3) Their plasma membrane is semi-permeable (selectively permeable), enabling osmosis; (4) Their vacuolar cell sap has a higher solute concentration (hypertonic) than surrounding soil water (hypotonic), establishing the osmotic gradient for endosmosis. Distractor analysis: lignified/cuticular walls would block absorption, while hypotonic or isotonic cell sap would prevent inward osmotic flow. Common ICSE trap: students often confuse which layer is freely permeable (cell wall) vs. semi-permeable (cell membrane).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Wooden doors swell and jam during the rainy season, and dry seeds burst their seed coats when soaked in water. Which physical process is primarily responsible for these phenomena?",
+      "marks": 1,
+      "options": [
+        "Exosmosis of fluids outward through pores in dry plant tissues.",
+        "Imbibition of water by hydrophilic cellulose and proteins without forming a solution.",
+        "Hydrostatic root pressure generated inside cortical cells by rapid mitotic cell divisions.",
+        "Active transport of water molecules using ATP energy."
+      ],
+      "answer": 1,
+      "explanation": "Imbibition is the surface absorption of water by living or dead hydrophilic substances like cellulose and proteins, causing them to swell.",
+      "adminExplanation": "Imbibition is a passive phenomenon in which living or dead plant cells absorb water by surface attraction because of the strong affinity of hydrophilic colloids (cellulose in wood/cell walls, proteins and starch in dry seeds) for water. It generates enormous imbibitional pressure—enough to rupture seed coats during germination or jam wooden doors in humid monsoon air. Why others are wrong: Active transport requires living cells and ATP (wooden doors are dead); exosmosis causes shrinkage, not swelling; root pressure occurs only in living roots. ICSE exam tip: Always emphasize 'surface attraction' and 'living or dead cells' when defining imbibition.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the classic thistle funnel experiment demonstrating osmosis, the inverted funnel mouth is sealed with cellophane paper, filled with concentrated sucrose solution, and immersed in a beaker of pure water. What happens if the cellophane paper is replaced by a sheet of rubber?",
+      "marks": 1,
+      "options": [
+        "No change occurs in the sucrose level because rubber is completely impermeable to water.",
+        "Sucrose level rises rapidly as rubber speeds up water entry.",
+        "Sucrose level falls rapidly as sugar leaks into the beaker.",
+        "Water and sucrose mix immediately across the rubber sheet until both compartments reach an equal sugar concentration."
+      ],
+      "answer": 0,
+      "explanation": "A rubber sheet is completely impermeable, so neither water nor sugar can cross it and the liquid level inside the thistle funnel remains unchanged.",
+      "adminExplanation": "The thistle funnel experiment tests osmosis across a semi-permeable membrane (cellophane paper, parchment paper, Visking bag, or goat's bladder), which permits water molecules to enter the funnel by endosmosis so the sugar column rises. Replacing it with: (1) Rubber sheet (impermeable) -> zero movement, level stays constant; (2) Muslin cloth (freely permeable) -> free diffusion of both sugar and water occurs until concentrations equalize (option 4). Common ICSE trap: Students confuse the outcomes of impermeable (rubber) vs. freely permeable (muslin) membranes in experimental twist questions.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a living plant cell and a human red blood cell (RBC) are both immersed separately in pure distilled water (hypotonic medium) for 30 minutes, what are their respective final states?",
+      "marks": 1,
+      "options": [
+        "The plant cell bursts due to excess water, while the RBC becomes turgid.",
+        "Both the living plant cell and the red blood cell remain completely unchanged in volume and internal osmotic pressure.",
+        "Both cells undergo rapid plasmolysis and shrink completely away from their walls.",
+        "The plant cell becomes fully turgid without bursting, while the RBC swells and bursts."
+      ],
+      "answer": 3,
+      "explanation": "Both absorb water by endosmosis; the rigid cell wall prevents the plant cell from bursting (making it turgid), whereas the wall-less RBC bursts.",
+      "adminExplanation": "In pure water (hypotonic to both cells), water enters both cells via endosmosis. In the plant cell, rising turgor pressure (TP) pushes the plasma membrane against the rigid cellulose cell wall, which exerts an equal and opposite wall pressure (WP) until TP = WP and net water entry stops—the cell is fully turgid and protected from bursting. Animal cells (RBCs) lack a cell wall, so continuous endosmosis causes them to swell and rupture (haemolysis). Common ICSE trap: Saying a plant cell bursts in hypotonic water or that an RBC has a cell wall.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A fresh Rheo leaf peel is mounted in a 10% concentrated salt solution and observed under a microscope. What occupies the clear space created between the cell wall and the shrunken plasma membrane?",
+      "marks": 1,
+      "options": [
+        "The external 10% hypertonic salt solution passing freely through the permeable cell wall.",
+        "Air bubbles drawn inward through cellulose cell wall pores.",
+        "Pure water expelled from the vacuole during osmosis.",
+        "Cell sap leaked directly across a ruptured vacuolar tonoplast."
+      ],
+      "answer": 0,
+      "explanation": "Because the cell wall is freely permeable, the external hypertonic salt solution passes right through it to fill the space around the shrunken protoplast.",
+      "adminExplanation": "In a hypertonic 10% NaCl solution, water leaves the vacuole and cytoplasm by exosmosis, causing the protoplast (plasma membrane + cytoplasm + vacuole) to shrink away from the rigid cell wall—a state called plasmolysis. Since the cellulose cell wall is freely permeable to both water and dissolved salt ions, the surrounding 10% salt solution effortlessly enters and occupies the gap between the cell wall and the retracted semi-permeable plasma membrane. Common ICSE trap: Many students wrongly guess 'air' or 'pure water' fills this gap—this is a classic high-level CISCE conceptual question.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why does sprinkling excess chemical fertilizer around the roots of a potted herbaceous plant without adequate watering cause the plant to wilt and eventually die?",
+      "marks": 1,
+      "options": [
+        "Dissolved fertilizer salts physically seal all leaf stomatal pores, completely blocking carbon dioxide.",
+        "Chemical fertilizer neutralizes green chlorophyll inside root tissues, stopping underground photosynthesis.",
+        "Excess chemical fertilizer makes soil water hypotonic, causing root hair cells to swell and rupture.",
+        "Concentrated fertilizer makes soil hypertonic, causing exosmosis and root plasmolysis."
+      ],
+      "answer": 3,
+      "explanation": "Excess fertilizer makes the soil solution hypertonic to root cell sap, drawing water out of the roots by exosmosis and causing plasmolysis and wilting.",
+      "adminExplanation": "Normally, root hair cell sap is hypertonic compared to dilute soil water, allowing endosmosis. Adding excessive chemical fertilizers without sufficient water creates a strongly hypertonic soil solution around the roots. Consequently, water moves OUT of the root hair cells into the soil by exosmosis, causing plasmolysis and flaccidity of root tissues. Unable to absorb water (and actively losing it), the shoot loses turgidity, wilts, and dies. The exact same principle explains why weeds are killed by sprinkling common salt on garden paths and why meat/pickles are preserved in brine.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a plant cell reaches a state of full turgidity after absorbing the maximum possible amount of water, which mathematical relationship holds true between Turgor Pressure (TP) and Wall Pressure (WP)?",
+      "marks": 1,
+      "options": [
+        "Turgor pressure drops to zero while wall pressure peaks.",
+        "Turgor pressure exceeds wall pressure by double, forcing the plasma membrane to detach inward.",
+        "Turgor pressure equals wall pressure in opposite directions, stopping net water entry.",
+        "Wall pressure drops to zero while osmotic pressure turns completely negative inside the central vacuole."
+      ],
+      "answer": 2,
+      "explanation": "At full turgidity, the outward turgor pressure of cell contents is exactly balanced by the equal and opposite inward wall pressure of the cell wall (TP = WP).",
+      "adminExplanation": "Definitions frequently asked in ICSE: (1) Turgor Pressure (TP) is the outward pressure exerted by the swollen cell contents on the cell wall; (2) Wall Pressure (WP) is the equal and opposite inward pressure exerted by the rigid elastic cell wall on the cell contents. As water enters a flaccid cell by endosmosis, TP rises and WP builds up symmetrically until TP = WP (full turgidity). At this equilibrium point, no more net water can enter even if the cell remains in pure water. Common trap: Reversing the directions of TP (outward) and WP (inward).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which process enables root hairs to absorb essential mineral ions such as nitrates (NO3-) and potassium (K+) even when their concentration is higher inside the root cell sap than in the soil water?",
+      "marks": 1,
+      "options": [
+        "Active transport across the cell membrane against a concentration gradient using cellular ATP.",
+        "Surface imbibition driven by attraction between dry cellulose walls and salts.",
+        "Passive diffusion down a concentration gradient without ATP.",
+        "Passive endosmosis of dissolved mineral ions alongside pure solvent water."
+      ],
+      "answer": 0,
+      "explanation": "Active transport moves mineral ions from a lower concentration (soil) to a higher concentration (root cell sap) using metabolic energy (ATP).",
+      "adminExplanation": "Mineral nutrients in soil water are usually present in very dilute concentrations—much lower than their concentration inside root hair cell sap. Moving ions from lower to higher concentration (against the concentration gradient) cannot happen by diffusion or osmosis; it requires active transport mediated by carrier proteins in the cell membrane using ATP generated by root respiration. By contrast, water itself is absorbed passively by osmosis. ICSE exam trap: Students often write 'osmosis' for mineral absorption—osmosis applies strictly to solvent (water) molecules.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which sequence traces the exact anatomical pathway followed by water from the soil into the conducting xylem vessels of a dicot root?",
+      "marks": 1,
+      "options": [
+        "Soil water -> Root hair -> Epidermis -> Cortex -> Endodermis -> Pericycle -> Xylem",
+        "Soil water -> Root hair -> Epidermis -> Endodermis -> Cortex -> Pericycle -> Xylem",
+        "Soil water -> Root hair -> Cortex -> Epidermis -> Pericycle -> Endodermis -> Xylem",
+        "Soil water -> Root hair -> Pericycle -> Endodermis -> Cortex -> Epidermis -> Xylem"
+      ],
+      "answer": 0,
+      "explanation": "Water moves radially inward in the order: Soil water -> Root hair -> Epidermis -> Cortex -> Endodermis -> Pericycle -> Xylem.",
+      "adminExplanation": "In a transverse section of a root, tissues from outermost to innermost are: Piliferous layer (Epidermis bearing root hairs) -> multi-layered Cortex -> single-layered Endodermis -> Pericycle -> Vascular bundle (Xylem). Water enters the root hair by endosmosis, making it more turgid (and its sap more dilute) than the adjacent cortical cell, creating a cell-to-cell osmotic gradient all the way across the cortex, endodermis, and pericycle into the xylem. ICSE frequently tests this exact 5-step ordering in 'Arrange in logical sequence' questions.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In a girdling (ringing) experiment on a healthy woody twig, a narrow ring of bark including the phloem is carefully removed while leaving the central xylem intact. What is observed after a few weeks?",
+      "marks": 1,
+      "options": [
+        "The entire shoot dries up immediately as water cannot ascend through xylem.",
+        "Upper leaves wilt quickly while the stem swells below the ring.",
+        "The stem swells just above the cut ring due to accumulated food, while upper leaves stay turgid.",
+        "The stem swells uniformly below the cut ring because water accumulates from the active root system below."
+      ],
+      "answer": 2,
+      "explanation": "With phloem removed, downward transport of food stops and accumulates above the ring causing swelling, while intact xylem keeps supplying water so leaves stay turgid.",
+      "adminExplanation": "The girdling (ringing) experiment proves two core ICSE principles simultaneously: (1) Xylem (inner wood) conducts water upward—because it remains intact, leaves above the ring stay fresh and turgid; (2) Phloem (in the outer bark) conducts manufactured food downward from leaves toward roots—because phloem is severed, organic food accumulates just ABOVE the cut ring, causing the tissue there to swell and eventually form adventitious roots if kept moist. Compare with the reverse experiment (balsam twig in eosin dye), which stains only xylem red.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A student prepares two identical potato osmoscopes—one carved from a raw potato and the other from a boiled potato—fills both cavities with 20% sugar solution, and places them in dishes of pure water. What is observed after 3 hours?",
+      "marks": 1,
+      "options": [
+        "Sugar level rises in both potatoes because boiling widens intercellular spaces for faster osmosis.",
+        "Sugar level rises only in the boiled potato because heat activates its carrier transport proteins.",
+        "Sugar level drops completely in the raw potato while doubling inside the boiled potato cavity.",
+        "Sugar level rises in the raw potato via endosmosis, with no osmotic rise in the boiled potato."
+      ],
+      "answer": 3,
+      "explanation": "Living membranes in the raw potato permit endosmosis, whereas boiling kills the cells and destroys the semi-permeable nature of their plasma membranes.",
+      "adminExplanation": "Osmosis strictly requires a living semi-permeable membrane (in biological setups). In the raw potato, living plasma membranes remain selectively permeable, so pure water enters the 20% sugar cavity via endosmosis and the liquid level rises. Boiling denatures membrane proteins and disrupts the lipid bilayer, killing the cells and making the tissue freely permeable—so osmosis cannot occur (only slow free diffusion happens, with no osmotic level rise). This is a recurring ICSE experimental control question.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When the sensitive leaves of Mimosa pudica (touch-me-not plant) are touched, the leaflets fold and droop almost instantaneously. What directly brings about this rapid turgor movement?",
+      "marks": 1,
+      "options": [
+        "Immediate blockage of conducting xylem vessels by air bubbles halting upward capillary water flow.",
+        "Rapid synthesis of abscisic acid causing permanent plasmolysis across all palisade mesophyll cells.",
+        "Sudden loss of turgor in cells at the leaf base (pulvinus) into intercellular spaces.",
+        "Contraction of striated muscle fibres running along the leaf midrib."
+      ],
+      "answer": 2,
+      "explanation": "Touching Mimosa triggers a stimulus that causes cells in the lower half of the pulvinus (leaf base) to lose water and turgidity, making the leaflets droop.",
+      "adminExplanation": "Selina Chapter 4 highlights turgor movements as a prime significance of turgidity in plants. At the base of the petiole and leaflets of Mimosa pudica lies a swollen pad of parenchyma cells called the pulvinus. Upon mechanical touch, an electrical/chemical stimulus causes cells on the lower side of the pulvinus to rapidly lose water into surrounding intercellular spaces and become flaccid, while upper cells stay turgid—causing the petiole and leaflets to droop instantly. Recovery occurs within 15–20 minutes as cells regain turgidity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which combination of four physical forces collectively explains the continuous upward ascent of sap from the roots to the topmost leaves of tall trees?",
+      "marks": 1,
+      "options": [
+        "Transpirational pull, vessel respiration, and negative wall pressure.",
+        "Root pressure, active phloem pumping, and soil gravitational pull.",
+        "Root pressure, capillarity of narrow xylem vessels, transpirational pull, and cohesion-adhesion of water.",
+        "Bark imbibition, stomatal closure, and downward sucrose diffusion."
+      ],
+      "answer": 2,
+      "explanation": "Ascent of sap is driven by root pressure, capillarity in narrow xylem tubes, cohesion-adhesion forces between water molecules and xylem walls, and transpirational pull.",
+      "adminExplanation": "In Selina ICSE Class X, four forces contribute to ascent of sap: (1) Root pressure—builds hydrostatic pressure in root xylem pushing water up short heights; (2) Capillarity—narrow diameter of xylem vessels pulls water upward via surface tension; (3) Transpirational pull—major suction force in tall trees created by water evaporating from leaf mesophyll cells; (4) Adhesion (water sticking to hydrophilic xylem walls) and Cohesion (hydrogen bonding keeping water molecules in an unbroken continuous column). Note: Xylem vessels are dead cells, so active respiration inside vessels (option 4) is impossible.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): A plasmolysed plant cell can regain its original turgid state if transferred promptly into pure water.\nReason (R): In pure water, water enters the shrunken cell by endosmosis until the protoplasm presses firmly against the cell wall again.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Placing a recently plasmolysed cell in pure water (hypotonic) triggers endosmosis, restoring turgidity—a reversible process called deplasmolysis.",
+      "adminExplanation": "Deplasmolysis is the recovery of a plasmolysed cell when placed back in water or a hypotonic solution before irreversible damage (death of protoplasm) occurs. Because the cell sap inside the shrunken vacuole is hypertonic relative to pure water, water flows inward by endosmosis, expanding the vacuole and pushing the plasma membrane back against the cell wall. Both A and R are true and R directly explains A.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each physiological term in Column I with its exact definition in Column II:\nP. Flaccidity — (i) Pressure developed in root xylem pushing sap upward\nQ. Osmotic pressure — (ii) Condition where cell content is shrunken and cell is no longer tight\nR. Root pressure — (iii) Minimum pressure needed to stop passage of pure solvent into solution\nS. Bleeding — (iv) Exudation of cell sap from a cut or injured part of a plant",
+      "marks": 1,
+      "options": [
+        "P-(iii), Q-(ii), R-(i), S-(iv)",
+        "P-(ii), Q-(iii), R-(i), S-(iv)",
+        "P-(iv), Q-(iii), R-(ii), S-(i)",
+        "P-(ii), Q-(i), R-(iii), S-(iv)"
+      ],
+      "answer": 1,
+      "explanation": "Flaccidity is the limp state of a cell (ii), osmotic pressure stops osmosis (iii), root pressure pushes xylem sap up (i), and bleeding is sap loss from cuts (iv).",
+      "adminExplanation": "Step-by-step verification of Selina definitions: (P) Flaccidity is the reverse of turgidity—the condition in which the cell content is shrunken and the cell is no more 'tight' (ii); (Q) Osmotic pressure is the minimum pressure that must be exerted on a solution to prevent the inward passage of pure solvent across a semi-permeable membrane (iii); (R) Root pressure is the hydrostatic pressure developed in roots due to continued inward movement of water by cell-to-cell osmosis (i); (S) Bleeding is the loss of cell sap directly from a cut or injured plant stem (iv). Exam trap: Never confuse bleeding (injured surface) with guttation (natural hydathodes on intact leaf margins).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Among the three types of transpiration occurring in terrestrial plants, which type accounts for the majority of water loss, and which type takes place through pores that NEVER close?",
+      "marks": 1,
+      "options": [
+        "Lenticular transpiration is highest; cuticular pores never close.",
+        "Stomatal transpiration accounts for the vast majority; cuticular transpiration occurs through permanently open leaf pores.",
+        "Stomatal transpiration accounts for the majority; lenticular transpiration occurs through permanently open pores.",
+        "Cuticular transpiration is highest; stomatal pores never close."
+      ],
+      "answer": 2,
+      "explanation": "Stomatal transpiration accounts for about 85–90% of water loss, while lenticels on woody stems remain permanently open day and night.",
+      "adminExplanation": "Plants lose water vapour through three routes: (1) Stomatal transpiration (through leaf stomata, regulated by guard cells)—accounts for ~85–90% of total transpiration; (2) Cuticular transpiration (directly through the waxy cuticle)—small fraction, inversely proportional to cuticle thickness; (3) Lenticular transpiration (through lenticels, special minute openings on the bark of old woody stems)—unlike stomata, lenticels have no guard cells and remain permanently open for continuous gaseous exchange and transpiration. Common ICSE trap: Thinking lenticels open and close like stomata.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Strips of dry cobalt chloride (CoCl2) paper are clipped onto both the upper and lower surfaces of a healthy dorsiventral (dicot) leaf attached to a potted plant. What colour change is observed, and on which surface does it happen faster?",
+      "marks": 1,
+      "options": [
+        "Paper changes from blue to pink; both upper and lower surfaces change colour at the exact same speed.",
+        "Paper changes from pink to completely colourless; colour change happens exclusively on the upper surface.",
+        "Paper turns pink to blue; faster on the upper dorsal surface.",
+        "Paper changes from blue to pink; faster on the lower ventral surface."
+      ],
+      "answer": 3,
+      "explanation": "Dry cobalt chloride paper is blue and turns pink in moisture; it turns pink faster on the lower surface of a dicot leaf because more stomata are located there.",
+      "adminExplanation": "Cobalt chloride paper is a classic ICSE indicator for moisture: anhydrous (dry) CoCl2 is BLUE and hydrated (moist) CoCl2 turns PINK. In a dorsiventral (dicot) leaf, the lower (ventral/abaxial) epidermis has far more stomata than the upper (dorsal/adaxial) epidermis (an adaptation to minimize direct sunlight heating and excessive water loss). Therefore, more water vapour transpires from the lower surface, turning its CoCl2 strip pink much sooner. Note: In isobilateral (monocot) leaves like maize/grass, stomata are nearly equal on both surfaces.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the bell jar experiment demonstrating transpiration from a potted plant, why is the entire pot and soil surface tightly enclosed inside a polythene bag tied around the base of the stem?",
+      "marks": 1,
+      "options": [
+        "To prevent direct evaporation of water from the moist soil and porous pot walls.",
+        "To trap and absorb carbon dioxide released by soil microbes so leaves cannot carry out photosynthesis.",
+        "To stop atmospheric oxygen from reaching the living roots so that active mineral absorption ceases.",
+        "To raise internal soil temperature inside the clay pot so roots pump extra sap into the bell jar."
+      ],
+      "answer": 0,
+      "explanation": "Wrapping the pot and soil in polythene prevents water evaporation from the soil or pot, ensuring all moisture droplets on the jar come strictly from the plant.",
+      "adminExplanation": "In any biological experiment, isolating the variable being tested is essential. If the pot and soil were left uncovered, water evaporating directly from the damp soil and porous clay pot would also condense as droplets inside the bell jar, invalidating the proof that water vapour came from the aerial parts of the plant. For the same reason, a control bell jar containing a similar polythene-wrapped pot WITHOUT a plant (or an empty dry bell jar) is set up alongside—no droplets form inside the control jar.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Strictly speaking, what physical quantity does Ganong's potometer actually measure, and why is this measurement NOT 100% identical to the total water lost by transpiration?",
+      "marks": 1,
+      "options": [
+        "Rate of water uptake by the cut shoot; a small fraction is used in photosynthesis and cell growth.",
+        "Rate of root pressure buildup; some sap escapes the reservoir.",
+        "Rate of direct cuticular evaporation; a measurable fraction is absorbed directly into the wooden base stand.",
+        "Rate of oxygen release; a fraction dissolves in the tube."
+      ],
+      "answer": 0,
+      "explanation": "Ganong's potometer measures the rate of water uptake by a leafy shoot, which is slightly higher than transpiration because a small portion is used by cells and photosynthesis.",
+      "adminExplanation": "This is one of the highest-frequency ICSE board questions on Transpiration! Ganong's potometer tracks the movement of an air bubble along a graduated capillary tube to measure the rate of WATER UPTAKE (absorption) by a cut leafy twig—not exact water loss. Although ~98–99% of absorbed water is transpired, a tiny fraction (~1–2%) is retained and consumed by the shoot for photosynthesis, maintaining cell turgidity, and metabolic processes. Key secondary exam points: (1) Reservoir resets the air bubble back to zero; (2) Twig is cut obliquely under water to increase absorbing surface area and prevent air bubbles from blocking xylem.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following is a recognized practical limitation of using Ganong's potometer in a school laboratory?",
+      "marks": 1,
+      "options": [
+        "It operates only in darkness because sunlight expands the tube.",
+        "Introducing the air bubble is hard, the cut twig dies soon, and temperature shifts move the bubble.",
+        "It uses toxic mercury inside the reservoir to track water uptake.",
+        "It works only with leafless cacti lacking transpirational pull."
+      ],
+      "answer": 1,
+      "explanation": "Three key limitations of Ganong's potometer are difficulty in introducing the air bubble, limited survival of the cut twig, and error from ambient temperature changes.",
+      "adminExplanation": "Selina explicitly lists three limitations of potometers that ICSE examiners ask word-for-word: (1) Introducing the air bubble into the horizontal capillary tube is not very easy; (2) The cut twig may not remain fully alive for a long time; (3) Any changes in the outside air temperature may affect the position of the air bubble inside the capillary tube (via thermal expansion/contraction of air and water). Note: Potometers do NOT use mercury—they use coloured water (eosin) for visibility.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the test-tube experiment showing loss of water by a leafy shoot dipped in water, why is a thin layer of oil poured over the surface of water inside the test tube?",
+      "marks": 1,
+      "options": [
+        "To supply fatty acids needed to synthesize waxy leaf cuticle.",
+        "To lower the freezing point of the water column so capillary rise inside xylem vessels speeds up.",
+        "To trap oxygen gas bubbles released by the submerged cut stem so they cannot escape upward.",
+        "To stop direct water evaporation from the open liquid surface into the surrounding air."
+      ],
+      "answer": 3,
+      "explanation": "A layer of oil seals the water surface, ensuring no water is lost by direct evaporation so any drop in water level is solely due to transpiration by the shoot.",
+      "adminExplanation": "In both the test-tube water-level drop experiment and the weighing-balance transpiration experiment, oil (being lighter than water and immiscible with it) floats as an airtight film over the water surface. This completely prevents surface evaporation from the tube/flask, ensuring that the fall in water level (or loss in total weight on the weighing machine) represents water absorbed and transpired strictly by the leafy shoot.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does a simultaneous increase in atmospheric humidity and a decrease in wind velocity affect the rate of transpiration from a well-watered plant?",
+      "marks": 1,
+      "options": [
+        "Transpiration stays constant because guard cells ignore humidity.",
+        "Transpiration decreases sharply because air around the leaf becomes saturated with water vapour.",
+        "Transpiration doubles initially and then switches permanently into liquid guttation through the upper cuticle.",
+        "Transpiration increases because moist still air pulls water out."
+      ],
+      "answer": 1,
+      "explanation": "High atmospheric humidity and still air keep the air around stomata saturated with water vapour, drastically reducing the diffusion gradient and slowing transpiration.",
+      "adminExplanation": "Rate of transpiration depends on the water-vapour diffusion gradient between the leaf's intercellular spaces (near 100% humidity) and the outside air. High atmospheric humidity narrows this gradient, slowing outward diffusion. Normally, wind blows away the humid boundary layer clinging to the leaf surface to speed up transpiration; when wind velocity drops, that moist shell lingers around the stomata, further depressing transpiration. Quick ICSE summary of external factors: Increase in Sunlight, Temperature, Wind, or LOW Atmospheric Pressure -> Increases transpiration; Increase in Humidity or high CO2 (>0.03% causing stomatal closure) -> Decreases transpiration.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does a fall in external atmospheric pressure (such as at high altitudes) influence the rate of transpiration, assuming light and temperature remain constant?",
+      "marks": 1,
+      "options": [
+        "Transpiration turns into lenticular bleeding along the intact toothed margins of young green leaves.",
+        "Transpiration halts completely because liquid water cannot evaporate whenever external air pressure drops.",
+        "Transpiration increases because water vapour diffuses out faster at lower air pressure.",
+        "Transpiration decreases sharply because lower external pressure forces every stomatal pore to close tightly."
+      ],
+      "answer": 2,
+      "explanation": "Lower atmospheric pressure offers less resistance to escaping water vapour molecules, allowing faster diffusion out of stomata and increasing transpiration.",
+      "adminExplanation": "This is a favourite tricky ICSE Board MCQ! Reduction in atmospheric pressure decreases the density of air molecules outside the leaf, which permits water vapour molecules inside the sub-stomatal spaces to diffuse out much more freely and rapidly—thus INCREASING the rate of transpiration. Conversely, higher atmospheric pressure slows down the diffusion of water vapour.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Xerophytic plants like Nerium (oleander) and cacti survive in hot, dry habitats through structural adaptations that curb water loss. Which set lists genuine anti-transpirant leaf adaptations?",
+      "marks": 1,
+      "options": [
+        "Broad thin leaves, raised stomata, and absent waxy cuticle.",
+        "Numerous permanently open lenticels across leaf blades, thin epidermis, and swollen water-storing hydathodes.",
+        "Sunken hairy stomata, thick waxy cuticle, narrow or spine leaves, and rolled laminae.",
+        "Abundant stomata strictly on the upper dorsal epidermis, thin cell walls, and elongated green petioles."
+      ],
+      "answer": 2,
+      "explanation": "Xerophytes minimize transpiration using sunken stomata with epidermal hairs (e.g., Nerium), thick waxy cuticles (e.g., Banyan), rolled leaves, or leaves reduced to spines (e.g., cactus).",
+      "adminExplanation": "Selina details seven classic xerophytic leaf adaptations tested frequently in ICSE boards: (1) Sunken stomata recessed in pits covered by hairs (Nerium) to trap humid air; (2) Fewer stomata; (3) Narrower leaves to reduce exposed area; (4) Rolled or folded leaves; (5) Loss/shedding of leaves during dry seasons; (6) Leaves modified into spines (cacti, where green stems photosynthesize); (7) Thick waxy cuticle (Banyan, evergreens). Broad thin leaves with exposed stomata (option 2) are hydrophytic/mesophytic traits that accelerate water loss.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row accurately distinguishes Transpiration from Guttation in flowering plants?",
+      "marks": 1,
+      "options": [
+        "Transpiration: pure vapour via stomata/cuticle/lenticels by day | Guttation: liquid with salts via hydathodes by night.",
+        "Transpiration: occurs exclusively from freshly injured woody stem cuts | Guttation: occurs exclusively through corky bark lenticels during hot dry afternoons.",
+        "Transpiration: driven strictly by positive hydrostatic root pressure | Guttation: driven strictly by strong midday transpirational pull in tall coniferous trees.",
+        "Transpiration: liquid droplets with dissolved minerals via hydathodes by night | Guttation: pure water vapour via stomata during bright midday sunlight."
+      ],
+      "answer": 0,
+      "explanation": "Transpiration releases pure water vapour mostly through stomata during the day, whereas guttation exudes liquid droplets containing dissolved salts via hydathodes at night or early morning.",
+      "adminExplanation": "High-yield ICSE comparison table: Transpiration vs. Guttation — (1) Form of water: Vapour (pure water) vs. Liquid droplets (water + dissolved mineral salts); (2) Structures involved: Stomata, cuticle, lenticels vs. Hydathodes along leaf margins/tips (e.g., banana, nasturtium, strawberry); (3) Time: Mainly daytime vs. Night or early morning; (4) Driving force & conditions: Dry/warm/sunny conditions (creates cooling effect and suction force) vs. Warm humid conditions with high root pressure and low transpiration; (5) Effect on turgidity: Excessive transpiration causes wilting, whereas guttation has no effect on turgidity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q26",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which statement correctly distinguishes Transpiration from simple physical Evaporation?",
+      "marks": 1,
+      "options": [
+        "Transpiration is a regulated physiological process in living plants; evaporation is physical from any wet surface.",
+        "Transpiration occurs strictly when atmospheric temperature rises above 40°C, whereas evaporation occurs exclusively inside living green chloroplast membranes.",
+        "Transpiration converts liquid xylem sap directly into solid ice crystals, whereas evaporation converts atmospheric water vapour into liquid surface droplets.",
+        "Transpiration is an unregulated fast physical process independent of living cells, whereas evaporation is strictly regulated by stomatal guard cells and osmotic pressure."
+      ],
+      "answer": 0,
+      "explanation": "Transpiration is a slow, partly regulated physiological process from living aerial plant parts, whereas evaporation is a faster, purely physical process from any wet surface.",
+      "adminExplanation": "ICSE Selina highlights four distinctions between Transpiration and Evaporation: (1) Transpiration is loss of water vapour from aerial parts of LIVING plants, whereas evaporation occurs from any free surface (living or non-living); (2) Transpiration is a vital physiological process partly regulated by guard cells, osmotic pressure, and turgor pressure, whereas evaporation is purely physical; (3) Transpiration is comparatively slower than free evaporation; (4) Both are influenced by temperature, humidity, and wind, and both produce a cooling effect.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q27",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "On a humid, warm early morning, tiny glistening droplets of water appear along the toothed margins of nasturtium and strawberry leaves. Through which specialized structures are these droplets exuded, and what force drives them out?",
+      "marks": 1,
+      "options": [
+        "Through ruptured hairs driven by active phloem translocation.",
+        "Through stomata driven by strong midday transpirational pull.",
+        "Through specialized pores called hydathodes driven primarily by high hydrostatic root pressure.",
+        "Through bark lenticels driven by rapid cuticular evaporation."
+      ],
+      "answer": 2,
+      "explanation": "Water droplets exuded along intact leaf margins (guttation) exit through specialized pores called hydathodes under the push of hydrostatic root pressure.",
+      "adminExplanation": "When soil is warm and moist while the night/early-morning air is humid (suppressing transpiration), roots continue absorbing water by osmosis and build up high hydrostatic root pressure. This forces liquid water along with dissolved mineral salts out through permanently open specialized structures called hydathodes at the ends of leaf veins along leaf margins (common in banana, nasturtium, grass, and strawberry). Do not confuse these droplets with dew (which condenses from outside atmospheric moisture anywhere on the leaf).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q28",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "A thin, uniform coat of petroleum jelly (Vaseline) is smeared strictly on the LOWER surface of leaf X and strictly on the UPPER surface of an identical leaf Y from a dicot plant, and both leaves are hung in a warm room. What happens after 24 hours?",
+      "marks": 1,
+      "options": [
+        "Both leaves stay fresh because Vaseline supplies extra water.",
+        "Leaf X wilts faster because the upper surface has more stomata.",
+        "Leaf Y wilts much faster than leaf X because its exposed lower surface has more stomata.",
+        "Both leaf X and leaf Y shrivel at the exact same rate because dicot leaves lack lower surface stomata."
+      ],
+      "answer": 2,
+      "explanation": "In a dicot leaf, most stomata are on the lower surface. Blocking the lower surface (leaf X) preserves water, while leaving it exposed (leaf Y) causes rapid wilting.",
+      "adminExplanation": "This classic ICSE application experiment tests stomatal distribution on dorsiventral (dicot) leaves. Leaf X has Vaseline blocking its stomata-rich lower surface, so transpiration drops drastically and it stays relatively turgid. Leaf Y has Vaseline only on its upper surface (which has very few stomata), leaving the stomata-packed lower surface fully open to lose water rapidly—so leaf Y wilts and shrivels much faster.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q29",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Despite costing a plant over 98% of the water it absorbs from soil, transpiration is often called a 'necessary evil'. Which set lists its genuine physiological benefits to the plant?",
+      "marks": 1,
+      "options": [
+        "Makes glucose in guard cells, blocks oxygen, and halts root growth.",
+        "Produces cooling, creates suction for ascent of sap, and distributes water and minerals.",
+        "Stores excess insoluble starch inside woody bark, removes carbon dioxide from xylem, and causes wilting.",
+        "Prevents osmotic water uptake in root hairs, thickens the leaf cuticle daily, and halts cell division."
+      ],
+      "answer": 1,
+      "explanation": "Transpiration cools the plant in hot sunlight, creates the transpirational pull needed for ascent of sap, and distributes water and minerals throughout the plant body.",
+      "adminExplanation": "ICSE boards frequently ask for three significances of transpiration: (1) Cooling effect—evaporation absorbs latent heat of vaporization, protecting leaf enzymes from scorching in bright sunlight; (2) Suction force (transpirational pull)—creates negative tension in xylem that draws water and dissolved minerals from roots to the top of tall trees; (3) Distribution of water and mineral salts—ensures uniform supply across all leaves and growing shoots. Ecologically, heavy transpiration from forests also increases atmospheric moisture and promotes local rainfall.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q30",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Leaves of herbaceous plants such as balsam often wilt during a hot sunny midday and recover their turgidity automatically by evening.\nReason (R): During midday, high root pressure forces excess water into leaf cells until their cell walls rupture, which are then repaired in the evening.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is false: midday wilting happens because rapid transpiration exceeds root water absorption, making leaf cells temporarily flaccid.",
+      "adminExplanation": "Midday wilting in soft herbaceous plants (e.g., balsam) is a staple ICSE exam concept. Assertion A is true. Reason R is completely false because plant cells do NOT burst from root pressure (rigid cell walls prevent bursting); rather, under intense midday heat and sunlight, the rate of transpiration exceeds the rate of water absorption by roots, causing leaf parenchyma cells to lose turgor and turn temporarily flaccid. By evening, cooler dimmer conditions slow transpiration below root absorption, restoring turgidity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q31",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which balanced chemical equation is strictly preferred in ICSE Biology to represent photosynthesis, and why are 12 molecules of H2O written on the reactant side instead of 6?",
+      "marks": 1,
+      "options": [
+        "6CO2 + 6H2O -> C6H12O6 + 6O2; CO2 splits directly to release O2.",
+        "6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2; all 6 O2 evolved come from splitting 12 H2O.",
+        "6CO2 + 12H2O -> 2C6H12O6 + 3H2O + 3O2; half of the absorbed water molecules turn directly into chlorophyll.",
+        "12CO2 + 6H2O -> C6H12O6 + 6H2O + 6O2; each glucose molecule requires twelve carbon atoms during photolysis."
+      ],
+      "answer": 1,
+      "explanation": "The preferred balanced equation is 6CO2 + 12H2O -> C6H12O6 + 6H2O + 6O2 because all oxygen gas released originates from photolysis of water, not from CO2.",
+      "adminExplanation": "In ICSE Board exams, writing 6CO2 + 12H2O --(Light/Chlorophyll)--> C6H12O6 + 6H2O + 6O2 earns full credit (and writing the simplified 6H2O version often loses a mark when asked for the 'exact/complete' equation). Why 12 H2O? Photolysis of 12 H2O supplies 12 oxygen atoms (forming 6 O2 gas molecules released into air) plus 24 H+ ions; 12 H+ join glucose (C6H12O6) and the remaining 12 H+ combine with 6 oxygen atoms from 6 CO2 to form 6 new H2O molecules on the product side. Common ICSE trap: Cancelling out 6H2O from both sides obscures the proven water-origin of O2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q32",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Inside a plant chloroplast, where do the Light-dependent (Photochemical) phase and the Light-independent (Biosynthetic) phase of photosynthesis respectively take place?",
+      "marks": 1,
+      "options": [
+        "Light-dependent phase inside the central cell vacuole; Light-independent phase inside the guard cell nucleus.",
+        "Both light-dependent and light-independent phases take place strictly across the double outer envelope.",
+        "Light-dependent phase inside the colourless stroma; Light-independent phase inside chlorophyll-rich grana.",
+        "Light-dependent phase in grana (thylakoids); Light-independent phase in the fluid stroma."
+      ],
+      "answer": 3,
+      "explanation": "Chlorophyll is embedded in the thylakoid walls of grana (site of light reaction), while carbon-fixing enzymes reside in the fluid stroma (site of dark/biosynthetic reaction).",
+      "adminExplanation": "Chloroplast compartmentalization is tested almost every year in ICSE: (1) Grana are stacks of flattened sac-like thylakoids whose walls hold chlorophyll molecules—making thylakoids/grana the exact site of the Light-dependent (Photochemical / Hill) reaction; (2) Stroma is the colourless, enzyme-rich ground substance surrounding the grana—the site of the Light-independent (Biosynthetic / Calvin) cycle. Exam trap: Never confuse 'stroma' (chloroplast matrix) with 'stoma' (leaf pore)!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q33",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "According to the modern Potassium Ion (K+) Concentration Theory, what sequence of events causes a stoma to OPEN during daytime?",
+      "marks": 1,
+      "options": [
+        "K+ leaks out -> hypotonic sap -> exosmosis -> flaccid -> stoma opens.",
+        "K+ enters guard cells -> hypotonic sap -> exosmosis -> stoma opens.",
+        "K+ pumped into guard cells -> hypertonic sap -> endosmosis -> guard cells turgid -> stoma opens.",
+        "Guard cells lose ATP in bright sunlight -> K+ ions precipitate as starch -> wall pressure drops to zero -> stoma opens."
+      ],
+      "answer": 2,
+      "explanation": "In sunlight, ATP generated by guard cell chloroplasts pumps K+ ions inward, making guard cells hypertonic so water enters by endosmosis, making them turgid and opening the pore.",
+      "adminExplanation": "ICSE Selina teaches two theories of stomatal movement, with the K+ Ion Concentration Theory being the modern accepted one: During daytime, photosynthesis in guard cells produces ATP, which actively pumps K+ ions from adjacent epidermal cells into the guard cells. High K+ makes guard cell sap hypertonic -> water enters from surrounding cells by endosmosis -> guard cells become turgid -> their thin elastic outer walls bulge outward, pulling the thicker, less elastic inner concave walls apart -> stoma opens. At night, K+ ions leak out, guard cells lose water (exosmosis), become flaccid, and the stoma closes.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q34",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "During the light-dependent phase of photosynthesis, what is the exact chemical process called when solar energy trapped by chlorophyll splits water molecules, and what are the three immediate products?",
+      "marks": 1,
+      "options": [
+        "Polymerization of water; makes starch and sucrose in guard cells.",
+        "Photophosphorylation; makes glucose and CO2 in the stroma.",
+        "Photolysis of water; produces hydrogen ions (H+), electrons (e-), and molecular oxygen (O2).",
+        "Hydrolysis of chlorophyll; yields magnesium and free phosphate."
+      ],
+      "answer": 2,
+      "explanation": "Photolysis (Hill reaction) uses absorbed light energy to split water (2H2O -> 4H+ + 4e- + O2) into hydrogen ions, electrons, and oxygen gas.",
+      "adminExplanation": "Step-by-step breakdown of the Light-dependent phase (Selina Ch. 6): Step 1: Activation of chlorophyll by photons. Step 2: Photolysis of water (splitting of H2O into 4H+ + 4e- + O2). Fate of end-products of photolysis (a classic 3-mark ICSE question!): (a) Hydrogen ions (H+) are picked up by NADP to form NADPH; (b) Electrons (e-) convert ADP + Pi into ATP via photophosphorylation (and replace excited electrons of chlorophyll); (c) Oxygen (O2) is given out as molecular oxygen gas into the atmosphere.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q35",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In photosynthesis, the specific term 'Photophosphorylation' refers to which exact biochemical event?",
+      "marks": 1,
+      "options": [
+        "Splitting of atmospheric carbon dioxide into free carbon atoms and oxygen gas inside the grana.",
+        "Conversion of glucose into insoluble starch inside mesophyll cells.",
+        "Conversion of ADP and inorganic phosphate into ATP using light-energized electrons.",
+        "Enzymatic breakdown of stored sucrose into carbon dioxide and water during nighttime respiration."
+      ],
+      "answer": 2,
+      "explanation": "Photophosphorylation is the synthesis of ATP from ADP and inorganic phosphate (Pi) using energy derived from sunlight during the light-dependent phase.",
+      "adminExplanation": "Definition word-for-word from Selina: Photophosphorylation is the process of adding an inorganic phosphate group (Pi) to adenosine diphosphate (ADP) to form adenosine triphosphate (ATP) using light energy (photo = light, phosphorylation = addition of phosphate). Contrast with Polymerization (converting many glucose molecules into one starch molecule, which occurs after the biosynthetic phase).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q36",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why is the term 'Light-independent (Biosynthetic) phase' preferred over the older name 'Dark reaction' for the Calvin cycle occurring in the chloroplast stroma?",
+      "marks": 1,
+      "options": [
+        "It takes place exclusively inside underground root plastids that never receive direct solar radiation.",
+        "It runs simultaneously with the light phase by day and merely needs no direct light.",
+        "It generates radiant light energy while breaking down stored glucose back into carbon dioxide gas.",
+        "It requires total midnight darkness and is immediately poisoned by exposure to any visible sunlight."
+      ],
+      "answer": 1,
+      "explanation": "The light-independent phase does not mean it occurs only in the dark; it runs simultaneously during the day using ATP and NADPH continuously supplied by the light phase.",
+      "adminExplanation": "A major ICSE misconception trap! 'Dark reaction' does NOT mean the reaction happens at night or requires darkness. It simply means the enzymatic steps reducing CO2 into glucose (Calvin cycle) do not directly require light photons. However, because it depends completely on ATP and NADPH generated during the light-dependent phase, the biosynthetic phase occurs simultaneously during the day and stops almost immediately once darkness cuts off ATP/NADPH supply.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q37",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What happens to the glucose freshly synthesized in leaf mesophyll cells during bright daylight, and in what chemical form is it translocated through phloem to storage organs at night?",
+      "marks": 1,
+      "options": [
+        "Converted immediately into fatty waxy oils in the cuticle; transported downward as amino acids through guard cells.",
+        "Stored as free glucose in stomata; moved as fructose via lenticels.",
+        "Stored as cellulose; transported as solid starch via xylem.",
+        "Stored temporarily in leaves as insoluble starch; translocated at night via phloem as soluble sucrose."
+      ],
+      "answer": 3,
+      "explanation": "Glucose is rapidly polymerized into insoluble starch for temporary daytime storage (avoiding osmotic imbalance), then converted into soluble sucrose at night for phloem translocation.",
+      "adminExplanation": "Why convert glucose to starch during the day? Free glucose is osmotically active and soluble; accumulating large amounts would make mesophyll cell sap excessively hypertonic and disrupt water balance. Polymerizing glucose into osmotically inactive, insoluble STARCH stores it safely until nightfall, when enzymes reconvert starch into soluble SUCROSE (cane sugar) for smooth translocation via phloem sieve tubes to roots, tubers, fruits, and seeds (where it may be re-stored as starch).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q38",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why are chloroplasts concentrated densely in the upper palisade mesophyll layer just beneath the transparent upper epidermis of a dorsiventral leaf?",
+      "marks": 1,
+      "options": [
+        "To maximize capture of incoming sunlight before light is scattered or weakened in deeper leaf layers.",
+        "To keep oxygen evolved during photolysis trapped inside the leaf.",
+        "To stop root pressure from pushing water into the upper cuticle.",
+        "To shield lower mesophyll cells from absorbing carbon dioxide."
+      ],
+      "answer": 0,
+      "explanation": "Concentrating chloroplasts in the upper palisade layer just under the transparent epidermis maximizes light absorption for photosynthesis.",
+      "adminExplanation": "Selina lists seven key structural adaptations of leaves for photosynthesis: (1) Large surface area for maximum light absorption; (2) Leaf arrangement at right angles to light; (3) Transparent cuticle and upper epidermis letting light pass straight through; (4) Numerous stomata for rapid CO2 intake; (5) Thinness of leaf reducing diffusion distance for gases; (6) Chloroplasts densely packed in upper palisade layers to trap maximum light; (7) Extensive vein network for rapid water delivery (xylem) and sugar export (phloem).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q39",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Before conducting any experiment on photosynthesis (such as testing the necessity of light, CO2, or chlorophyll), a potted plant is kept in complete darkness for 24 to 48 hours. What is this step called and what is its exact purpose?",
+      "marks": 1,
+      "options": [
+        "Sterilization; kills all fungal spores on the leaf epidermis so they cannot consume newly made glucose.",
+        "Destarching; clears old leaf starch so any starch found later is freshly synthesized.",
+        "Plasmolysis; removes excess cell water from leaf mesophyll so iodine penetrates much faster.",
+        "Decolourisation; removes green chlorophyll from living leaves before placing them in bright sunlight."
+      ],
+      "answer": 1,
+      "explanation": "Destarching (keeping the plant in darkness for 24–48 hours) clears existing starch from the leaves so any positive iodine test afterward proves new photosynthesis occurred.",
+      "adminExplanation": "During 24–48 hours in total darkness, photosynthesis stops while stored leaf starch is converted to soluble sugar and translocated out to storage organs (or used in respiration). Thus, at the start of the experiment, the leaves are guaranteed starch-free. If a student skipped destarching, even covered/CO2-deprived leaves would still test blue-black with iodine because of old starch, ruining the experiment.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q40",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Arrange the four laboratory steps of the standard Iodine Test for Starch in a leaf in their exact chronological sequence:\n(1) Dip leaf in warm water to soften it\n(2) Boil leaf in methylated spirit over a water bath\n(3) Boil leaf in water for a minute to kill cells\n(4) Pour iodine solution over the spread leaf",
+      "marks": 1,
+      "options": [
+        "(3) -> (1) -> (2) -> (4)",
+        "(2) -> (3) -> (1) -> (4)",
+        "(1) -> (2) -> (3) -> (4)",
+        "(3) -> (2) -> (1) -> (4)"
+      ],
+      "answer": 3,
+      "explanation": "Correct order: Boil in water (kill cells) -> Boil in methylated spirit over a water bath (remove chlorophyll) -> Wash in warm water (soften brittle leaf) -> Add iodine.",
+      "adminExplanation": "Every single step and its exact 'Give Reason' is a staple ICSE board question: (3) Boil in water -> kills living cells, stops enzyme activity, and softens cell membranes; (2) Boil in methylated spirit/alcohol over a WATER BATH (never over a direct flame because alcohol is highly inflammable!) -> dissolves and removes green chlorophyll so the iodine colour change is clearly visible; (1) Rinse in warm water -> removes alcohol and softens the hard, brittle leaf; (4) Add iodine solution -> starch-containing regions turn BLUE-BLACK, while starch-free regions turn BROWN.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q41",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "To prove experimentally that chlorophyll is essential for photosynthesis, why does a teacher choose a variegated leaf (such as Coleus, Geranium, or Croton) instead of an ordinary green leaf?",
+      "marks": 1,
+      "options": [
+        "It lacks xylem in green areas and doubles stomata in white areas.",
+        "It makes food only in white patches and stores starch in petioles.",
+        "It naturally possesses both green (chlorophyll-rich) and non-green (chlorophyll-free) patches on the same leaf.",
+        "Its purple cuticle blocks CO2 from entering lower stomata."
+      ],
+      "answer": 2,
+      "explanation": "A variegated leaf has both green (with chlorophyll) and non-green (without chlorophyll) regions exposed to identical light and CO2, making it an ideal built-in control.",
+      "adminExplanation": "When a destarched variegated leaf (Coleus, Croton, or Geranium) is exposed to sunlight for a few hours and tested with iodine, ONLY the originally green patches turn blue-black (starch present), whereas the non-green (white/yellow) patches turn brown (no starch). Because both areas received identical light, water, and CO2, the experiment proves conclusively that chlorophyll is necessary for photosynthesis.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q42",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In Moll's half-leaf experiment proving that CO2 is essential for photosynthesis, half of a destarched leaf is inserted through a split cork into a conical flask containing potassium hydroxide (KOH) solution. What is the function of KOH, and what colour does the enclosed half show with iodine?",
+      "marks": 1,
+      "options": [
+        "KOH dissolves green chlorophyll from the enclosed half; the exposed outer half tests completely brown with iodine.",
+        "KOH absorbs atmospheric oxygen inside the conical flask; the enclosed half turns blue-black (positive for starch).",
+        "KOH releases CO2; the enclosed half turns blue-black.",
+        "KOH absorbs CO2 inside the flask; the enclosed half tests brown (negative for starch)."
+      ],
+      "answer": 3,
+      "explanation": "KOH absorbs CO2 inside the flask; deprived of CO2, the enclosed half cannot make starch and turns brown with iodine, while the exposed outer half turns blue-black.",
+      "adminExplanation": "In Moll's half-leaf experiment: (1) KOH (potassium hydroxide) chemically absorbs CO2 (2KOH + CO2 -> K2CO3 + H2O) inside the airtight flask (greased around the split cork to prevent outside air entry); (2) Both halves receive sunlight and water through the petiole, but only the outside half gets atmospheric CO2; (3) On testing with iodine, the outside half turns BLUE-BLACK (starch formed) and the inside half turns BROWN (no starch). Common ICSE follow-up: Sometimes lime water or soda lime is asked—KOH is standard for CO2 absorption.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q43",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the Hydrilla twig and inverted funnel experiment demonstrating oxygen evolution during photosynthesis, how will adding a pinch of sodium bicarbonate (NaHCO3) to the beaker water affect the rate of gas bubbles?",
+      "marks": 1,
+      "options": [
+        "Bubble rate increases because sodium bicarbonate dissolves to supply extra carbon dioxide for photosynthesis.",
+        "Bubble rate stays identical because submerged aquatic plants obtain carbon dioxide exclusively from atmospheric air.",
+        "Bubble rate stops because NaHCO3 absorbs dissolved oxygen.",
+        "Bubble rate falls because NaHCO3 precipitates chlorophyll out."
+      ],
+      "answer": 0,
+      "explanation": "Sodium bicarbonate (NaHCO3) releases dissolved CO2 in water, boosting the rate of photosynthesis and increasing the rate of oxygen bubble evolution.",
+      "adminExplanation": "In the submerged aquatic plant (Hydrilla or Elodea) setup: (1) Gas bubbles collecting in the inverted test tube are confirmed as OXYGEN because they rekindle a glowing wooden splinter; (2) Adding a pinch of NaHCO3 increases dissolved CO2 concentration (a key limiting factor in water), noticeably speeding up the rate of O2 bubbles; (3) Placing the setup in darkness or using boiled cooled water (lacking dissolved CO2) halts bubble evolution.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q44",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does temperature generally affect the rate of photosynthesis in terrestrial plants when light intensity and carbon dioxide concentration are not limiting?",
+      "marks": 1,
+      "options": [
+        "Rate is unaffected by heat because no enzymes are involved.",
+        "Rate roughly doubles for every 10°C rise up to ~35°C, then drops sharply above 40°C as enzymes denature.",
+        "Rate drops per 10°C rise as chlorophyll freezes above 25°C.",
+        "Rate rises linearly without any limit even above 60°C."
+      ],
+      "answer": 1,
+      "explanation": "Up to an optimum around 35°C, photosynthesis roughly doubles per 10°C rise; beyond ~40°C, heat destroys (denatures) photosynthetic enzymes and the rate falls rapidly.",
+      "adminExplanation": "Selina Ch. 6 specifically emphasizes the temperature curve for photosynthesis: Because the biosynthetic (Calvin) phase is enzyme-catalyzed, raising temperature increases kinetic collisions and doubles the rate for every 10°C rise up to ~35°C (optimum). Beyond 40°C, high heat denatures the protein enzymes, causing photosynthesis to plunge sharply and eventually stop. Also remember: Photosynthesis stabilizes at ~0.02%–0.05% CO2 if light is limited, and increases with CO2 up to ~0.05% under bright light.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q45",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): The light-independent (biosynthetic) phase of photosynthesis continues unabated for several hours after a green plant is moved into complete darkness.\nReason (R): The enzymatic reactions of the biosynthetic phase do not directly require light photons, but they depend continuously on ATP and NADPH produced during the light-dependent phase.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 3,
+      "explanation": "Assertion A is false because once darkness stops the light reaction, ATP and NADPH are rapidly exhausted and the biosynthetic phase halts within seconds/minutes; Reason R is true.",
+      "adminExplanation": "Classic high-level ICSE Assertion-Reason trap! Students who memorize 'Dark reaction happens in the dark' wrongly mark A as true. In reality, while Reason R is completely true (the Calvin cycle enzymes do not directly use photons, yet strictly require ATP and NADPH from the light phase), Assertion A is FALSE: the pools of ATP and NADPH in the chloroplast stroma deplete almost instantly once light is cut off, so carbon fixation cannot continue for hours in darkness.",
+      "diagram_required": false
+    }
+  ]
+}
