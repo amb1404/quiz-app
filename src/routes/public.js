@@ -176,6 +176,52 @@ function registerPublicRoutes(app) {
 
     app.get('/ping', (req, res) => res.status(200).send('Awake'));
 
+    // Digital Asset Links for Android TWA (Explicit route bypasses express.static dotfile ignore, zero redirects)
+    app.get('/.well-known/assetlinks.json', (req, res) => {
+        const assetLinksPath = path.join(ROOT_DIR, 'public', '.well-known', 'assetlinks.json');
+        if (!fs.existsSync(assetLinksPath)) {
+            return res.status(404).type('application/json').send('[]');
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        return res.sendFile(assetLinksPath);
+    });
+
+    // Direct Standalone Android App (.apk) Download Route (Works from Edge, Firefox, Opera, WhatsApp, etc.)
+    const resolveAndroidApkSource = () => {
+        const externalUrl = (process.env.ANDROID_APK_URL || '').trim();
+        if (externalUrl && /^https:\/\//i.test(externalUrl)) {
+            return { type: 'redirect', target: externalUrl };
+        }
+        const localApkPath = path.join(ROOT_DIR, 'public', 'downloads', 'PioneersPrep.apk');
+        if (fs.existsSync(localApkPath)) {
+            return { type: 'file', target: localApkPath };
+        }
+        return null;
+    };
+
+    app.head('/download/pioneers-prep.apk', (req, res) => {
+        const src = resolveAndroidApkSource();
+        if (!src) return res.status(404).end();
+        res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.status(200).end();
+    });
+
+    app.get('/download/pioneers-prep.apk', (req, res) => {
+        const src = resolveAndroidApkSource();
+        if (!src) {
+            return res.status(404).send('Android APK package is not uploaded yet.');
+        }
+        res.setHeader('Cache-Control', 'no-cache');
+        if (src.type === 'redirect') {
+            return res.redirect(302, src.target);
+        }
+        res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('Content-Disposition', 'attachment; filename="PioneersPrep.apk"');
+        return res.sendFile(src.target);
+    });
+
     // Global Favicon Handler (Serves custom public/favicon.png if present, or crisp 'PP' SVG badge)
     app.get(['/favicon.ico', '/favicon.svg'], (req, res) => {
         const customPng = path.join(ROOT_DIR, 'public', 'favicon.png');

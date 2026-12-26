@@ -118,7 +118,7 @@ async function getCompiledHtmlTemplate(fileName) {
         )
         .replace(
             /<meta name="viewport"[^>]*>/i,
-            `<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">\n    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=${APP_VERSION}">\n<link rel="manifest" href="/manifest.json?v=${APP_VERSION}">\n<meta name="theme-color" content="#2563eb">\n<script nonce="${NONCE_PLACEHOLDER}" src="/js/pwa-register.js?v=${APP_VERSION}"></script>\n<link rel="apple-touch-icon" sizes="180x180" href="/favicon.png?v=${APP_VERSION}">\n    <link rel="alternate icon" href="/favicon.ico?v=${APP_VERSION}">`
+            `<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">\n    <meta name="apple-mobile-web-app-capable" content="yes">\n    <meta name="mobile-web-app-capable" content="yes">\n    <meta name="apple-mobile-web-app-title" content="Pioneers">\n    <meta name="apple-mobile-web-app-status-bar-style" content="default">\n    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=${APP_VERSION}">\n    <link rel="manifest" href="/manifest.json?v=${APP_VERSION}">\n    <meta name="theme-color" content="#2563eb">\n    <script nonce="${NONCE_PLACEHOLDER}" src="/js/pwa-register.js?v=${APP_VERSION}"></script>\n    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=${APP_VERSION}">\n    <link rel="alternate icon" href="/favicon.ico?v=${APP_VERSION}">`
         )
         .replace(/<footer id="site-footer"[^>]*>.*?<\/footer>/is, () => `<footer id="site-footer" class="site-footer">${FOOTER_HTML}</footer>`);
 
@@ -2056,14 +2056,47 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                 });
 
                 // ============================================================
-                // INSTANT PWA DOWNLOAD BUTTON & FALLBACK INSTALL MODAL
+                // UNIVERSAL STANDALONE APP INSTALLER (APK + WEBAPK + CHROME INTENT)
                 // ============================================================
                 (function initPwaDownloadButton() {
                     var deferredPrompt = null;
+                    var apkAvailable = null;
 
                     function isRunningStandalone() {
                         return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-                               window.navigator.standalone === true;
+                               window.navigator.standalone === true ||
+                               (document.referrer && document.referrer.indexOf('android-app://') === 0);
+                    }
+
+                    function isAndroid() {
+                        return /Android/i.test(navigator.userAgent || '');
+                    }
+
+                    function isAndroidNonChrome() {
+                        var ua = navigator.userAgent || '';
+                        if (!/Android/i.test(ua)) return false;
+                        var altTokens = ['EdgA', 'Firefox', 'OPR', 'Opera', 'MiuiBrowser', 'HeyTapBrowser', 'VivoBrowser', 'UCBrowser', 'Brave', 'wv', 'FBAN', 'FBAV', 'Instagram', 'WhatsApp', 'SamsungBrowser'];
+                        for (var i = 0; i < altTokens.length; i++) {
+                            if (ua.indexOf(altTokens[i]) !== -1) return true;
+                        }
+                        return ua.indexOf('Chrome/') === -1;
+                    }
+
+                    async function checkApkAvailability() {
+                        if (apkAvailable !== null) return apkAvailable;
+                        try {
+                            var res = await fetch('/download/pioneers-prep.apk', { method: 'HEAD', cache: 'no-store' });
+                            apkAvailable = res.ok;
+                        } catch (e) {
+                            apkAvailable = false;
+                        }
+                        return apkAvailable;
+                    }
+
+                    function openInAndroidChromeForInstall() {
+                        var hostAndPath = window.location.host + '/?install_app=1';
+                        var fallback = encodeURIComponent(window.location.origin + '/?install_app=1');
+                        window.location.href = 'intent://' + hostAndPath + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + fallback + ';end';
                     }
 
                     function updateInstallButtonVisibility() {
@@ -2086,6 +2119,15 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         e.preventDefault();
                         deferredPrompt = e;
                         updateInstallButtonVisibility();
+                        try {
+                            var sp = new URLSearchParams(window.location.search);
+                            if (sp.get('install_app') === '1') {
+                                sp.delete('install_app');
+                                var q = sp.toString();
+                                history.replaceState(null, document.title, window.location.pathname + (q ? '?' + q : ''));
+                                showAndroidUniversalModal(false, true);
+                            }
+                        } catch (err) {}
                     });
 
                     window.addEventListener('appinstalled', function() {
@@ -2096,22 +2138,123 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         if (modal) modal.remove();
                     });
 
+                    function showAndroidUniversalModal(hasApk, hasNativePrompt) {
+                        var existing = document.getElementById('pwa-install-helper-modal');
+                        if (existing) existing.remove();
+
+                        var overlay = document.createElement('div');
+                        overlay.id = 'pwa-install-helper-modal';
+                        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
+
+                        var card = document.createElement('div');
+                        card.style.cssText = 'background:#ffffff;max-width:400px;width:100%;border-radius:14px;padding:22px;box-shadow:0 20px 35px rgba(0,0,0,0.28);text-align:center;';
+
+                        var img = document.createElement('img');
+                        img.src = '/favicon.png?v=${APP_VERSION}';
+                        img.alt = 'Pioneers Prep';
+                        img.style.cssText = 'width:56px;height:56px;border-radius:12px;margin-bottom:10px;object-fit:contain;';
+
+                        var title = document.createElement('h3');
+                        title.style.cssText = 'margin:0 0 6px 0;color:#0f172a;font-size:18px;font-weight:800;';
+                        title.textContent = 'Install Pioneers Prep App';
+
+                        var desc = document.createElement('p');
+                        desc.style.cssText = 'margin:0 0 14px 0;color:#475569;font-size:13.5px;line-height:1.5;';
+                        desc.textContent = hasApk
+                            ? 'Download the standalone Android app (.apk) directly from this browser — installs to your main App Drawer with no browser badge.'
+                            : 'This browser only creates a shortcut. Open in Google Chrome to install the standalone Pioneers Prep app into your App Drawer.';
+
+                        card.appendChild(img);
+                        card.appendChild(title);
+                        card.appendChild(desc);
+
+                        if (hasNativePrompt && deferredPrompt) {
+                            var nativeBtn = document.createElement('button');
+                            nativeBtn.type = 'button';
+                            nativeBtn.style.cssText = 'width:100%;padding:12px;margin-bottom:8px;background:#059669;color:#ffffff;border:none;border-radius:9px;font-weight:700;font-size:14.5px;cursor:pointer;';
+                            nativeBtn.textContent = '📲 Install Standalone App Now';
+                            nativeBtn.addEventListener('click', async function() {
+                                if (!deferredPrompt) return;
+                                try {
+                                    deferredPrompt.prompt();
+                                    var choice = await deferredPrompt.userChoice;
+                                    if (choice && choice.outcome === 'accepted') overlay.remove();
+                                } catch (e) {}
+                                deferredPrompt = null;
+                            });
+                            card.appendChild(nativeBtn);
+                        }
+
+                        if (hasApk) {
+                            var apkLink = document.createElement('a');
+                            apkLink.href = '/download/pioneers-prep.apk';
+                            apkLink.setAttribute('download', 'PioneersPrep.apk');
+                            apkLink.style.cssText = 'display:block;width:100%;box-sizing:border-box;padding:12px;margin-bottom:8px;background:#059669;color:#ffffff;text-decoration:none;border-radius:9px;font-weight:700;font-size:14.5px;box-shadow:0 4px 10px rgba(5,150,105,0.25);';
+                            apkLink.textContent = '⬇️ Download Android App (.apk)';
+
+                            var note = document.createElement('p');
+                            note.style.cssText = 'margin:4px 0 10px 0;color:#64748b;font-size:12px;line-height:1.45;';
+                            note.textContent = 'After download finishes, tap the file and choose Install (allow "Install unknown apps" for this browser if prompted).';
+
+                            card.appendChild(apkLink);
+                            card.appendChild(note);
+                        }
+
+                        if (isAndroidNonChrome()) {
+                            var chromeBtn = document.createElement('button');
+                            chromeBtn.type = 'button';
+                            chromeBtn.style.cssText = 'width:100%;padding:11px;margin-bottom:8px;background:#2563eb;color:#ffffff;border:none;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;';
+                            chromeBtn.textContent = hasApk ? 'Or Open in Chrome (No Sideloading)' : '🚀 Open in Chrome to Install App';
+                            chromeBtn.addEventListener('click', openInAndroidChromeForInstall);
+                            card.appendChild(chromeBtn);
+                        }
+
+                        var closeBtn = document.createElement('button');
+                        closeBtn.id = 'pwa-modal-close-btn';
+                        closeBtn.type = 'button';
+                        closeBtn.style.cssText = 'width:100%;padding:9px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;';
+                        closeBtn.textContent = 'Close';
+                        card.appendChild(closeBtn);
+
+                        overlay.appendChild(card);
+                        document.body.appendChild(overlay);
+                        overlay.addEventListener('click', function(ev) {
+                            if (ev.target === overlay || ev.target.id === 'pwa-modal-close-btn') {
+                                overlay.remove();
+                            }
+                        });
+                    }
+
                     function showInstantInstallGuide() {
                         var existing = document.getElementById('pwa-install-helper-modal');
                         if (existing) existing.remove();
 
                         var ua = navigator.userAgent || '';
-                        var isIos = /iphone|ipad|ipod/i.test(ua);
+                        var isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                        var isIosInApp = isIos && /WhatsApp|FBAN|FBAV|Instagram|Line\/|Telegram/i.test(ua);
+                        var isIosThirdParty = isIos && /CriOS|EdgiOS|FxiOS/i.test(ua);
                         var stepsHtml = isIos
-                            ? '<ol style="text-align:left;color:#334155;font-size:14px;line-height:1.7;margin:12px 0;padding-left:20px;">' +
-                                '<li>Tap the <strong>Share</strong> button (<strong>⬆️</strong>) at the bottom of Safari.</li>' +
-                                '<li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>' +
-                                '<li>Tap <strong>Add</strong> in the top-right corner.</li>' +
-                              '</ol>'
+                            ? (isIosInApp
+                                ? '<ol style="text-align:left;color:#334155;font-size:14px;line-height:1.7;margin:12px 0;padding-left:20px;">' +
+                                    '<li>Tap the <strong>Safari (🧭)</strong> or <strong>⋯</strong> button to open this page in Safari first.</li>' +
+                                    '<li>In Safari, tap <strong>Share (⬆️)</strong> (or <strong>⋯ → Share</strong>).</li>' +
+                                    '<li>Scroll down, tap <strong>"Add to Home Screen"</strong>, keep <strong>Open as Web App</strong> ON, and tap <strong>Add</strong>.</li>' +
+                                  '</ol>'
+                                : (isIosThirdParty
+                                    ? '<ol style="text-align:left;color:#334155;font-size:14px;line-height:1.7;margin:12px 0;padding-left:20px;">' +
+                                        '<li>Tap the <strong>Share (⬆️)</strong> button next to the address bar (or in the bottom bar).</li>' +
+                                        '<li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>' +
+                                        '<li>Leave <strong>Open as Web App</strong> turned ON and tap <strong>Add</strong>.</li>' +
+                                      '</ol>'
+                                    : '<ol style="text-align:left;color:#334155;font-size:14px;line-height:1.7;margin:12px 0;padding-left:20px;">' +
+                                        '<li>Tap the <strong>Share (⬆️)</strong> button (on newer iOS, tap <strong>⋯ / Page Menu</strong> next to the address bar, then <strong>Share</strong>).</li>' +
+                                        '<li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>' +
+                                        '<li>Leave <strong>Open as Web App</strong> turned ON and tap <strong>Add</strong>.</li>' +
+                                      '</ol>'))
                             : '<ol style="text-align:left;color:#334155;font-size:14px;line-height:1.7;margin:12px 0;padding-left:20px;">' +
                                 '<li>Tap the browser menu icon (<strong>⋮</strong> or <strong>⋯</strong>) in the corner of your screen (or the install icon in the address bar).</li>' +
-                                '<li>Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</li>' +
-                                '<li>Tap <strong>Install</strong> to place Pioneers Prep on your home screen.</li>' +
+                                '<li>Select <strong>"Install app"</strong> (not "Create shortcut").</li>' +
+                                '<li>Tap <strong>Install</strong> to add Pioneers Prep to your App Drawer.</li>' +
                               '</ol>';
 
                         var overlay = document.createElement('div');
@@ -2139,6 +2282,13 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         if (!btn) return;
                         e.preventDefault();
 
+                        // On Android non-Chrome browsers (Edge, Firefox, WhatsApp, etc.), never rely on shortcut prompt
+                        if (isAndroidNonChrome()) {
+                            var hasApk = await checkApkAvailability();
+                            showAndroidUniversalModal(hasApk, false);
+                            return;
+                        }
+
                         if (deferredPrompt) {
                             try {
                                 deferredPrompt.prompt();
@@ -2148,9 +2298,18 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 }
                             } catch (err) {}
                             deferredPrompt = null;
-                        } else {
-                            showInstantInstallGuide();
+                            return;
                         }
+
+                        if (isAndroid()) {
+                            var androidHasApk = await checkApkAvailability();
+                            if (androidHasApk) {
+                                showAndroidUniversalModal(true, false);
+                                return;
+                            }
+                        }
+
+                        showInstantInstallGuide();
                     });
 
                     document.addEventListener('DOMContentLoaded', updateInstallButtonVisibility);
