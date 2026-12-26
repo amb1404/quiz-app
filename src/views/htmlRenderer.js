@@ -1595,6 +1595,204 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                 } catch (e) {}
             }
 
+            var ppScorecardPdfBlobUrl = null;
+            var ppPdfLibsPromise = null;
+
+            function ensureScorecardPdfLibsLoaded() {
+                if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
+                    return Promise.resolve(true);
+                }
+                if (ppPdfLibsPromise) return ppPdfLibsPromise;
+                function loadLib(src) {
+                    return new Promise(function(resolve, reject) {
+                        var existing = document.querySelector('script[src="' + src + '"]');
+                        if (existing && existing.getAttribute('data-loaded') === '1') return resolve();
+                        var s = document.createElement('script');
+                        s.src = src;
+                        s.setAttribute('nonce', '${nonce}');
+                        s.crossOrigin = 'anonymous';
+                        s.referrerPolicy = 'no-referrer';
+                        s.onload = function() {
+                            s.setAttribute('data-loaded', '1');
+                            resolve();
+                        };
+                        s.onerror = reject;
+                        document.head.appendChild(s);
+                    });
+                }
+                ppPdfLibsPromise = Promise.all([
+                    loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'),
+                    loadLib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')
+                ]).then(function() {
+                    return Boolean(window.html2canvas && window.jspdf && window.jspdf.jsPDF);
+                }).catch(function() {
+                    ppPdfLibsPromise = null;
+                    return false;
+                });
+                return ppPdfLibsPromise;
+            }
+
+            function getActiveStudentId(overrideId) {
+                return String(
+                    overrideId ||
+                    (window.__PP_USER && window.__PP_USER.studentId) ||
+                    localStorage.getItem('pp_student_id') ||
+                    ''
+                ).trim();
+            }
+
+            async function buildAutoScorecardPdf(sourceRootEl, fileBaseName, studentIdOverride) {
+                var libsOk = await ensureScorecardPdfLibsLoaded();
+                if (!libsOk || !sourceRootEl) {
+                    throw new Error('PDF generator library could not load.');
+                }
+
+                var studentId = getActiveStudentId(studentIdOverride);
+                var cloneHost = document.createElement('div');
+                cloneHost.style.cssText = 'position:fixed;left:-100000px;top:0;width:820px;background:#ffffff;padding:12px 16px;box-sizing:border-box;z-index:-1;pointer-events:none;';
+
+                var clone = sourceRootEl.cloneNode(true);
+                clone.style.maxWidth = 'none';
+                clone.style.width = '100%';
+                clone.style.margin = '0';
+                clone.style.padding = '0';
+                clone.style.boxShadow = 'none';
+                clone.style.borderRadius = '0';
+                clone.style.background = '#ffffff';
+
+                clone.querySelectorAll('.no-print').forEach(function(el) { el.remove(); });
+                clone.querySelectorAll('.print-only-header').forEach(function(el) {
+                    el.style.display = 'block';
+                });
+                clone.querySelectorAll('div').forEach(function(d) {
+                    if (d.style && (d.style.overflowX === 'auto' || d.style.overflowX === 'scroll')) {
+                        d.style.overflowX = 'visible';
+                    }
+                });
+
+                cloneHost.appendChild(clone);
+                document.body.appendChild(cloneHost);
+
+                try {
+                    await new Promise(function(r) { setTimeout(r, 60); });
+
+                    var hostRect = cloneHost.getBoundingClientRect();
+                    var totalCssW = Math.max(cloneHost.scrollWidth || 820, 820);
+                    var totalCssH = Math.max(cloneHost.scrollHeight || hostRect.height || 100, 100);
+
+                    // Row-safe vertical break points (never slices a table row or orphans a table header)
+                    var breakSet = new Set([0, totalCssH]);
+                    var summaryCard = clone.querySelector('[data-pp-pdf-block="summary"]');
+                    if (summaryCard) {
+                        var sRect = summaryCard.getBoundingClientRect();
+                        var sBot = Math.round(sRect.bottom - hostRect.top);
+                        if (sBot > 20 && sBot < totalCssH) breakSet.add(sBot);
+                    }
+                    clone.querySelectorAll('table').forEach(function(tbl) {
+                        var rows = tbl.querySelectorAll('tr');
+                        for (var r = 1; r < rows.length; r++) {
+                            var rRect = rows[r].getBoundingClientRect();
+                            var rBot = Math.round(rRect.bottom - hostRect.top);
+                            if (rBot > 20 && rBot < totalCssH) breakSet.add(rBot);
+                        }
+                    });
+                    var breakPoints = Array.from(breakSet).sort(function(a, b) { return a - b; });
+
+                    // Stay safely under mobile/iOS Safari 16M pixel canvas ceiling
+                    var maxPixels = 12000000;
+                    var captureScale = Math.min(2, Math.sqrt(maxPixels / Math.max(1, totalCssW * totalCssH)), 10000 / Math.max(1, totalCssH));
+                    captureScale = Math.max(1, Math.round(captureScale * 100) / 100);
+
+                    var fullCanvas = await window.html2canvas(cloneHost, {
+                        scale: captureScale,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        width: totalCssW,
+                        height: totalCssH,
+                        windowWidth: totalCssW
+                    });
+
+                    var jsPDFCtor = window.jspdf.jsPDF;
+                    var pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+                    var pageW = 210;
+                    var pageH = 297;
+                    var marginLeft = 10;
+                    var marginRight = 10;
+                    var marginTop = 14;
+                    var marginBottom = 12;
+                    var contentW = pageW - marginLeft - marginRight;
+                    var maxContentH = pageH - marginTop - marginBottom;
+
+                    var pxToMm = contentW / fullCanvas.width;
+                    var cssToCanvasY = fullCanvas.height / totalCssH;
+                    var maxCssHPerPage = (maxContentH / pxToMm) / cssToCanvasY;
+
+                    var curCssY = 0;
+                    var pageIndex = 0;
+
+                    while (curCssY < totalCssH - 2) {
+                        var targetMaxCssY = curCssY + maxCssHPerPage;
+                        var nextCssY = totalCssH;
+
+                        if (targetMaxCssY < totalCssH) {
+                            var chosen = -1;
+                            for (var bi = 0; bi < breakPoints.length; bi++) {
+                                var bp = breakPoints[bi];
+                                if (bp > curCssY + 24 && bp <= targetMaxCssY) {
+                                    chosen = bp;
+                                }
+                            }
+                            nextCssY = chosen !== -1 ? chosen : Math.min(totalCssH, Math.floor(targetMaxCssY));
+                        }
+
+                        var srcY = Math.max(0, Math.floor(curCssY * cssToCanvasY));
+                        var srcBottom = Math.min(fullCanvas.height, Math.ceil(nextCssY * cssToCanvasY));
+                        var srcH = srcBottom - srcY;
+                        if (srcH <= 2) break;
+
+                        var sliceCanvas = document.createElement('canvas');
+                        sliceCanvas.width = fullCanvas.width;
+                        sliceCanvas.height = srcH;
+                        var sCtx = sliceCanvas.getContext('2d');
+                        sCtx.fillStyle = '#ffffff';
+                        sCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                        sCtx.drawImage(fullCanvas, 0, srcY, fullCanvas.width, srcH, 0, 0, fullCanvas.width, srcH);
+
+                        if (pageIndex > 0) pdf.addPage();
+                        var sliceImgData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+                        var renderH = srcH * pxToMm;
+                        pdf.addImage(sliceImgData, 'JPEG', marginLeft, marginTop, contentW, renderH, undefined, 'FAST');
+
+                        // Stamp unique Student ID on top-left of every page OUTSIDE the margin
+                        if (studentId) {
+                            pdf.setFont('courier', 'bold');
+                            pdf.setFontSize(8.5);
+                            pdf.setTextColor(71, 85, 105);
+                            pdf.text('ID: ' + studentId, 5, 7);
+                        }
+
+                        curCssY = nextCssY;
+                        pageIndex++;
+                    }
+
+                    var pdfBlob = pdf.output('blob');
+                    var safeName = String(fileBaseName || 'Pioneers_Prep_Scorecard')
+                        .replace(/[^a-zA-Z0-9_\\-\\s]/g, '')
+                        .trim()
+                        .replace(/\\s+/g, '_')
+                        .slice(0, 80) || 'Pioneers_Prep_Scorecard';
+                    return {
+                        blob: pdfBlob,
+                        fileName: safeName + '.pdf'
+                    };
+                } finally {
+                    cloneHost.remove();
+                }
+            }
+            window.__ppBuildScorecardPdf = buildAutoScorecardPdf;
+
             function renderComprehensiveResultScreen(data, isSavedAttempt) {
                 try {
                     document.body.classList.remove('exam-mode');
@@ -1671,16 +1869,16 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     }
 
                     resultScreen.innerHTML =
-                        '<div style="max-width:920px;margin:0 auto;padding:20px;font-family:sans-serif;background:#fff;border-radius:12px;text-align:left;">' +
+                        '<div id="pp-scorecard-report-root" style="max-width:920px;margin:0 auto;padding:20px;font-family:sans-serif;background:#fff;border-radius:12px;text-align:left;">' +
                             '<div class="print-only-header" style="display:none;text-align:center;margin-bottom:20px;">' +
                                 '<h1 style="color:#1e3a8a;margin:0;">Pioneers Prep — Official Performance Report</h1>' +
                                 '<p style="color:#475569;margin-top:4px;">' + escHtml(data.chapterTitle || 'Mock Assessment') + '</p>' +
                             '</div>' +
                             '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px;">' +
                                 '<button id="btn-return-home" type="button" style="padding:10px 18px;background:#1e293b;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;">&larr; Return to Homepage</button>' +
-                                '<button id="btn-print-report" type="button" style="padding:10px 20px;background:#2563eb;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;box-shadow:0 4px 6px rgba(37,99,235,0.2);">🖨️ Print / Save as PDF</button>' +
+                                '<button id="btn-download-report-pdf" type="button" disabled style="padding:10px 20px;background:#2563eb;color:#ffffff;border:none;border-radius:6px;cursor:wait;font-weight:bold;font-size:14px;opacity:0.75;box-shadow:0 4px 6px rgba(37,99,235,0.2);">⏳ Preparing PDF...</button>' +
                             '</div>' +
-                            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:26px;text-align:center;margin-bottom:28px;">' +
+                            '<div data-pp-pdf-block="summary" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:26px;text-align:center;margin-bottom:28px;">' +
                                 dateBanner +
                                 '<h2 style="margin:0 0 6px 0;color:#1e293b;font-size:22px;">' + escHtml(data.chapterTitle || 'Final Scorecard') + '</h2>' +
                                 '<div style="font-size:50px;font-weight:800;color:#2563eb;line-height:1.1;margin:8px 0;">' + scorePct + '%</div>' +
@@ -1744,11 +1942,61 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         });
                     }
 
-                    var printBtn = document.getElementById('btn-print-report');
-                    if (printBtn) {
-                        printBtn.addEventListener('click', function() {
-                            window.print();
+                    var dlPdfBtn = document.getElementById('btn-download-report-pdf');
+                    var reportRoot = document.getElementById('pp-scorecard-report-root');
+                    if (dlPdfBtn && reportRoot) {
+                        if (ppScorecardPdfBlobUrl) {
+                            try { URL.revokeObjectURL(ppScorecardPdfBlobUrl); } catch (e) {}
+                            ppScorecardPdfBlobUrl = null;
+                        }
+                        var readyFileName = 'Pioneers_Prep_Scorecard.pdf';
+
+                        var triggerBlobDownload = function() {
+                            if (!ppScorecardPdfBlobUrl) return;
+                            var a = document.createElement('a');
+                            a.href = ppScorecardPdfBlobUrl;
+                            a.download = readyFileName;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                        };
+
+                        var prepareScorecardPdf = function(autoDownloadAfter) {
+                            dlPdfBtn.disabled = true;
+                            dlPdfBtn.style.cursor = 'wait';
+                            dlPdfBtn.style.opacity = '0.75';
+                            dlPdfBtn.textContent = '⏳ Preparing PDF...';
+
+                            buildAutoScorecardPdf(reportRoot, (data.chapterTitle || 'Scorecard') + '_Report', data.studentId)
+                                .then(function(pdfResult) {
+                                    ppScorecardPdfBlobUrl = URL.createObjectURL(pdfResult.blob);
+                                    readyFileName = pdfResult.fileName;
+                                    dlPdfBtn.disabled = false;
+                                    dlPdfBtn.style.cursor = 'pointer';
+                                    dlPdfBtn.style.opacity = '1';
+                                    dlPdfBtn.style.background = '#059669';
+                                    dlPdfBtn.textContent = '⬇️ Download PDF';
+                                    if (autoDownloadAfter) triggerBlobDownload();
+                                })
+                                .catch(function() {
+                                    dlPdfBtn.disabled = false;
+                                    dlPdfBtn.style.cursor = 'pointer';
+                                    dlPdfBtn.style.opacity = '1';
+                                    dlPdfBtn.style.background = '#2563eb';
+                                    dlPdfBtn.textContent = '⬇️ Download PDF';
+                                });
+                        };
+
+                        dlPdfBtn.addEventListener('click', function() {
+                            if (ppScorecardPdfBlobUrl) {
+                                triggerBlobDownload();
+                            } else {
+                                prepareScorecardPdf(true);
+                            }
                         });
+
+                        // Auto-generate the readymade PDF immediately after scorecard render
+                        setTimeout(function() { prepareScorecardPdf(false); }, 180);
                     }
 
                     window.scrollTo({ top: 0, behavior: 'smooth' });
