@@ -33,7 +33,8 @@ const {
     getHistoricalSubmissions,
     clearHistoricalSubmissionsCache,
     savePermanentStudentAttempt,
-    getPermanentStudentAttempt
+    getPermanentStudentAttempt,
+    generateStudentId
 } = require('../services/storage');
 
 const {
@@ -516,14 +517,16 @@ function registerAdminRoutes(app) {
 
             const usersMap = new Map();
 
-            const registerUser = (email, fName = 'STUDENT', lName = '.') => {
+            const registerUser = (email, fName = 'STUDENT', lName = '.', studentId = '') => {
                 const cleanEmail = String(email || '').trim().toLowerCase();
                 if (!cleanEmail || !cleanEmail.includes('@')) return null;
+                const cleanSid = String(studentId || '').trim().toUpperCase();
                 if (!usersMap.has(cleanEmail)) {
                     usersMap.set(cleanEmail, {
                         email: cleanEmail,
                         firstName: String(fName || 'STUDENT').trim().toUpperCase(),
                         lastName: String(lName || '.').trim().toUpperCase(),
+                        studentId: cleanSid,
                         attemptsMap: new Map(), // Deduplicates attempts across submissions.json & attempts_db.json
                         purchasesSet: new Set()
                     });
@@ -532,6 +535,9 @@ function registerAdminRoutes(app) {
                     if (existing.firstName === 'STUDENT' && fName && fName !== 'STUDENT') {
                         existing.firstName = String(fName).trim().toUpperCase();
                         existing.lastName = String(lName || '.').trim().toUpperCase();
+                    }
+                    if (!existing.studentId && cleanSid) {
+                        existing.studentId = cleanSid;
                     }
                 }
                 return usersMap.get(cleanEmail);
@@ -552,16 +558,25 @@ function registerAdminRoutes(app) {
                 return Array.from(matched);
             };
 
-            // A. Scan Redis user profiles & purchases
+            // A. Scan Redis & local user profiles + purchases
             try {
                 const profileKeys = await getMatchingKeys('user:profile:');
                 for (const k of profileKeys) {
                     const raw = await stateStore.get(k);
                     if (raw) {
                         const p = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                        if (p && p.email) registerUser(p.email, p.firstName, p.lastName);
+                        if (p && p.email) registerUser(p.email, p.firstName, p.lastName, p.studentId);
                     }
                 }
+
+                try {
+                    if (fs.existsSync(USERS_FILE_PATH)) {
+                        const localUsers = JSON.parse(await fs.promises.readFile(USERS_FILE_PATH, 'utf8')) || {};
+                        Object.values(localUsers).forEach(p => {
+                            if (p && p.email) registerUser(p.email, p.firstName, p.lastName, p.studentId);
+                        });
+                    }
+                } catch (e) {}
 
                 const purchaseKeys = await getMatchingKeys('user:purchases:');
                 for (const k of purchaseKeys) {
@@ -619,13 +634,20 @@ function registerAdminRoutes(app) {
                 }
             });
 
-            const usersList = Array.from(usersMap.values()).map(u => ({
-                email: u.email,
-                firstName: u.firstName,
-                lastName: u.lastName,
-                attempts: Array.from(u.attemptsMap.values()),
-                purchases: Array.from(u.purchasesSet)
-            }));
+            const usersList = Array.from(usersMap.values()).map(u => {
+                const fullNameForId = (u.lastName && u.lastName !== '.')
+                    ? `${u.firstName} ${u.lastName}`.trim()
+                    : u.firstName;
+                const resolvedStudentId = u.studentId || generateStudentId(fullNameForId, u.email);
+                return {
+                    email: u.email,
+                    firstName: u.firstName,
+                    lastName: u.lastName,
+                    studentId: resolvedStudentId,
+                    attempts: Array.from(u.attemptsMap.values()),
+                    purchases: Array.from(u.purchasesSet)
+                };
+            });
 
             res.json({ success: true, users: usersList });
         } catch (err) {
