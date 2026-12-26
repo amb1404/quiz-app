@@ -985,10 +985,15 @@ function registerAdminRoutes(app) {
                 }
             } catch {}
 
-            const liveReports = (await getPermanentLiveReportsIndex()).map(r => ({
-                ...r,
-                sourceType: r.sourceType || 'live'
-            }));
+            const nameMap = await getStudentEmailNameMap();
+            const liveReports = (await getPermanentLiveReportsIndex()).map(r => {
+                const em = String(r.email || '').trim().toLowerCase();
+                return {
+                    ...r,
+                    studentName: (em && nameMap.get(em)) || r.studentName,
+                    sourceType: r.sourceType || 'live'
+                };
+            });
             const quizReports = await getQuizFolderAttemptReports();
             const reports = [...liveReports, ...quizReports].sort(
                 (a, b) => new Date(b.endedAt || 0) - new Date(a.endedAt || 0)
@@ -1009,6 +1014,11 @@ function registerAdminRoutes(app) {
                 : await getPermanentLiveReportDetail(cleanReportId);
             if (!report) {
                 return res.status(404).json({ error: 'Archived test report not found.' });
+            }
+            if (!cleanReportId.startsWith('qa_') && report.email) {
+                const nameMap = await getStudentEmailNameMap();
+                const latestName = nameMap.get(String(report.email).trim().toLowerCase());
+                if (latestName) report.studentName = latestName;
             }
             res.json({ success: true, report });
         } catch (err) {

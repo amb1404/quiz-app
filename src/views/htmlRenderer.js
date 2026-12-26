@@ -1881,9 +1881,10 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             '<div data-pp-pdf-block="summary" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:26px;text-align:center;margin-bottom:28px;">' +
                                 dateBanner +
                                 (function() {
-                                    var fn = String((data && data.firstName) || (window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || '').trim();
-                                    var ln = String((data && data.lastName) || (window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || '').trim();
-                                    var fullN = String((data && data.studentName) || (ln && ln !== '.' ? (fn + ' ' + ln) : fn)).trim().toUpperCase();
+                                    var fn = String((window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || (data && data.firstName) || '').trim();
+                                    var ln = String((window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || (data && data.lastName) || '').trim();
+                                    var liveFull = (ln && ln !== '.') ? (fn + ' ' + ln) : fn;
+                                    var fullN = String(liveFull || (data && data.studentName) || '').trim().toUpperCase();
                                     return (fullN && fullN !== '.')
                                         ? '<div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin:0 0 6px 0;text-transform:uppercase;">' + escHtml(fullN) + '</div>'
                                         : '';
