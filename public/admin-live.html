@@ -791,9 +791,10 @@
                             <div id="live-q-options" style="display: flex; flex-direction: column; gap: 5px;"></div>
                         </div>
                         <div class="live-exp-box">
-                            <div style="font-size: 11.5px; font-weight: 800; color: #34d399; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #243044;">📘 Answer &amp; Explanation</div>
+                            <div id="live-q-exp-heading" style="font-size: 11.5px; font-weight: 800; color: #34d399; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #243044;">🔒 Detailed Explanation (Admin Only)</div>
                             <div id="live-q-answer-box" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; color: #ecfdf5;"></div>
                             <div id="live-q-exp-text" style="color: #e2e8f0; font-size: 12.5px; line-height: 1.55; white-space: pre-line;"></div>
+                            <div id="live-q-student-exp-box" style="display: none; margin-top: 10px; padding: 7px 9px; border-radius: 6px; background: rgba(59, 130, 246, 0.1); border-left: 3px solid #60a5fa; color: #bfdbfe; font-size: 11.5px; line-height: 1.45; white-space: pre-line;"></div>
                         </div>
                     </div>
                 </div>
@@ -3788,8 +3789,10 @@ if (adminKeyInputEl) {
         const badgeEl = document.getElementById('live-q-meta-badge');
         const qTextEl = document.getElementById('live-q-text');
         const optsWrapEl = document.getElementById('live-q-options');
+        const expHeadingEl = document.getElementById('live-q-exp-heading');
         const ansBoxEl = document.getElementById('live-q-answer-box');
         const expTextEl = document.getElementById('live-q-exp-text');
+        const studentExpBoxEl = document.getElementById('live-q-student-exp-box');
 
         let latestSlots = { screen1: null, screen2: null };
         let previewScreen = 1;
@@ -3921,13 +3924,33 @@ if (adminKeyInputEl) {
                 }
             }
 
+            const adminExp = String(activeSlot.adminExplanation || '').trim();
+            const studentExp = String(activeSlot.studentExplanation || '').trim();
+
+            if (expHeadingEl) {
+                expHeadingEl.textContent = adminExp
+                    ? '🔒 Detailed Explanation (Admin Only)'
+                    : '📘 Answer & Explanation';
+            }
+
             if (expTextEl) {
-                if (activeSlot.explanation) {
+                const mainExp = adminExp || studentExp;
+                if (mainExp) {
                     expTextEl.style.color = '#e2e8f0';
-                    expTextEl.textContent = activeSlot.explanation;
+                    expTextEl.textContent = mainExp;
                 } else {
                     expTextEl.style.color = '#94a3b8';
                     expTextEl.textContent = 'No explanation coded in JSON for this question.';
+                }
+            }
+
+            if (studentExpBoxEl) {
+                if (adminExp && studentExp) {
+                    studentExpBoxEl.style.display = 'block';
+                    studentExpBoxEl.textContent = `📄 Student PDF Note: ${studentExp}`;
+                } else {
+                    studentExpBoxEl.style.display = 'none';
+                    studentExpBoxEl.textContent = '';
                 }
             }
         }

@@ -308,6 +308,30 @@ function isLiveQuestionNonMcq(q) {
     return false;
 }
 
+function extractStudentExplanation(q) {
+    if (!q || typeof q !== 'object') return '';
+    if (q.explanation && typeof q.explanation === 'object') {
+        return String(q.explanation.student || q.explanation.short || q.explanation.brief || '').trim();
+    }
+    let rawExp = q.studentExplanation || q.student_explanation || q.shortExplanation || q.short_explanation ||
+        q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
+    if (!rawExp) {
+        const expKey = Object.keys(q).find(k => !/^admin/i.test(k.trim()) && /^(exp|sol|rat|reas|desc|note)/i.test(k.trim()));
+        if (expKey) rawExp = q[expKey];
+    }
+    return typeof rawExp === 'string' ? rawExp.trim() : '';
+}
+
+function extractAdminExplanation(q) {
+    if (!q || typeof q !== 'object') return '';
+    if (q.explanation && typeof q.explanation === 'object') {
+        const nested = q.explanation.admin || q.explanation.detailed || q.explanation.teacher || '';
+        if (nested) return String(nested).trim();
+    }
+    const rawAdmin = q.adminExplanation || q.admin_explanation || q.detailedExplanation || q.detailed_explanation || q.teacherNote || q.teacher_note || '';
+    return typeof rawAdmin === 'string' ? rawAdmin.trim() : '';
+}
+
 function buildLiveStudentScorecard(realQuestions, studentAnswers) {
     let correct = 0;
     let incorrect = 0;
@@ -362,19 +386,13 @@ function buildLiveStudentScorecard(realQuestions, studentAnswers) {
             }
         }
 
-        let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
-        if (!rawExp && q && typeof q === 'object') {
-            const expKey = Object.keys(q).find(k => /^(exp|sol|rat|reas|desc|note)/i.test(k.trim()));
-            if (expKey) rawExp = q[expKey];
-        }
-
         breakdown.push({
             qNum: idx + 1,
             question: q.question || 'N/A',
             selectedText,
             correctText,
             status,
-            explanation: String(rawExp || '').trim()
+            explanation: extractStudentExplanation(q)
         });
     });
 
@@ -1614,11 +1632,8 @@ function registerLiveRoutes(app, liveSocket) {
                     ? String(q.answer_text || q.model_answer || q.correct_answer || '').trim()
                     : (ansIdx !== null && options[ansIdx] !== undefined ? options[ansIdx] : '');
 
-                let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
-                if (!rawExp && q && typeof q === 'object') {
-                    const expKey = Object.keys(q).find(k => /^(exp|sol|rat|reas|desc|note)/i.test(k.trim()));
-                    if (expKey) rawExp = q[expKey];
-                }
+                const studentExplanation = extractStudentExplanation(q);
+                const adminExplanation = extractAdminExplanation(q);
 
                 return {
                     active: true,
@@ -1633,7 +1648,9 @@ function registerLiveRoutes(app, liveSocket) {
                     options,
                     answerIndex: ansIdx,
                     correctText,
-                    explanation: String(rawExp || '').trim()
+                    adminExplanation,
+                    studentExplanation,
+                    explanation: adminExplanation || studentExplanation
                 };
             };
 
