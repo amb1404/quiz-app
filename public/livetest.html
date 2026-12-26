@@ -996,12 +996,14 @@
 <script>
 (function initStudentPipHideToggle() {
     var isMinimized = false;
+    var lastMicState = '';
     var pipBox = null;
     var pipHeader = null;
     var callBtn = null;
     var miniDock = null;
     var micDotBtn = null;
     var expandBtn = null;
+    var pipObserver = null;
     var syncTimer = null;
 
     function createSvgIcon(paths, size) {
@@ -1037,11 +1039,25 @@
         return st.display !== 'none' && st.visibility !== 'hidden';
     }
 
+    // Loop-proof helper: never triggers MutationObserver on its own class update
+    function setPipMinimizedClass(shouldHide) {
+        if (!pipBox) return;
+        var hasClass = pipBox.classList.contains('pp-pip-minimized-box');
+        if (hasClass === shouldHide) return;
+        if (pipObserver) pipObserver.disconnect();
+        try {
+            if (shouldHide) pipBox.classList.add('pp-pip-minimized-box');
+            else pipBox.classList.remove('pp-pip-minimized-box');
+        } finally {
+            if (pipObserver) {
+                pipObserver.observe(pipBox, { attributes: true, attributeFilter: ['style', 'class'] });
+            }
+        }
+    }
+
     function readMicState() {
         if (!callBtn) callBtn = document.getElementById('btn-student-call');
         if (!callBtn) return 'idle';
-
-        // Authoritative direct checks (never affected by minimized parent CSS)
         if (window.studentMutedByAdmin === true || callBtn.disabled || callBtn.hasAttribute('disabled')) {
             return 'locked';
         }
@@ -1051,9 +1067,12 @@
         return 'idle';
     }
 
-    function syncMiniMicIndicator() {
+    function syncMiniMicIndicator(force) {
         if (!micDotBtn) return;
         var state = readMicState();
+        if (!force && state === lastMicState) return;
+        lastMicState = state;
+
         micDotBtn.classList.toggle('pp-mic-live', state === 'live');
         micDotBtn.classList.toggle('pp-mic-locked', state === 'locked');
         micDotBtn.disabled = (state === 'locked');
@@ -1077,8 +1096,8 @@
                 stopSyncPolling();
                 return;
             }
-            syncMiniMicIndicator();
-        }, 400);
+            syncMiniMicIndicator(false);
+        }, 450);
     }
 
     function stopSyncPolling() {
@@ -1091,18 +1110,18 @@
         if (!pipBox || !miniDock) return;
         isMinimized = Boolean(minimized);
         if (!isBroadcastContainerActive()) {
-            pipBox.classList.remove('pp-pip-minimized-box');
+            setPipMinimizedClass(false);
             miniDock.classList.remove('pp-dock-visible');
             stopSyncPolling();
             return;
         }
         if (isMinimized) {
-            pipBox.classList.add('pp-pip-minimized-box');
+            setPipMinimizedClass(true);
             miniDock.classList.add('pp-dock-visible');
-            syncMiniMicIndicator();
+            syncMiniMicIndicator(true);
             startSyncPolling();
         } else {
-            pipBox.classList.remove('pp-pip-minimized-box');
+            setPipMinimizedClass(false);
             miniDock.classList.remove('pp-dock-visible');
             stopSyncPolling();
         }
@@ -1132,15 +1151,14 @@
 
             if (!callBtn) callBtn = document.getElementById('btn-student-call');
             if (!callBtn || readMicState() === 'locked') {
-                syncMiniMicIndicator();
+                syncMiniMicIndicator(true);
                 return;
             }
 
-            // Trigger #btn-student-call directly inside the user tap gesture
             callBtn.click();
-            setTimeout(syncMiniMicIndicator, 120);
-            setTimeout(syncMiniMicIndicator, 450);
-            setTimeout(syncMiniMicIndicator, 900);
+            setTimeout(function () { syncMiniMicIndicator(true); }, 150);
+            setTimeout(function () { syncMiniMicIndicator(true); }, 500);
+            setTimeout(function () { syncMiniMicIndicator(true); }, 1000);
         });
 
         expandBtn = document.createElement('button');
@@ -1186,7 +1204,7 @@
             var origFn = window.setStudentAdminMute;
             var wrapped = function () {
                 var ret = origFn.apply(this, arguments);
-                setTimeout(syncMiniMicIndicator, 50);
+                setTimeout(function () { syncMiniMicIndicator(true); }, 50);
                 return ret;
             };
             wrapped._ppHooked = true;
@@ -1203,25 +1221,26 @@
         buildMiniDock();
         attachHideButton();
         hookAdminMuteFunction();
-        syncMiniMicIndicator();
+        syncMiniMicIndicator(true);
 
-        new MutationObserver(function () {
+        pipObserver = new MutationObserver(function () {
             if (!isBroadcastContainerActive()) {
+                setPipMinimizedClass(false);
                 miniDock.classList.remove('pp-dock-visible');
-                pipBox.classList.remove('pp-pip-minimized-box');
                 stopSyncPolling();
             } else if (isMinimized) {
-                pipBox.classList.add('pp-pip-minimized-box');
+                setPipMinimizedClass(true);
                 miniDock.classList.add('pp-dock-visible');
-                syncMiniMicIndicator();
+                syncMiniMicIndicator(false);
             }
-        }).observe(pipBox, { attributes: true, attributeFilter: ['style', 'class'] });
+        });
+        pipObserver.observe(pipBox, { attributes: true, attributeFilter: ['style', 'class'] });
 
-        new MutationObserver(syncMiniMicIndicator).observe(callBtn, {
+        new MutationObserver(function () {
+            syncMiniMicIndicator(false);
+        }).observe(callBtn, {
             attributes: true,
-            attributeFilter: ['class', 'disabled', 'style'],
-            childList: true,
-            characterData: true
+            attributeFilter: ['class', 'disabled']
         });
     }
 
