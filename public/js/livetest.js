@@ -1272,6 +1272,15 @@ function renderLiveMockResults(scorecard, breakdown) {
         return div.innerHTML;
     };
 
+    const fbFn = String((window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || '').trim();
+    const fbLn = String((window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || '').trim();
+    const fbFull = (fbLn && fbLn !== '.') ? `${fbFn} ${fbLn}`.trim() : fbFn;
+    const rawStudentName = String((scorecard && scorecard.studentName) || (typeof getMyStudentName === 'function' ? getMyStudentName() : '') || fbFull).trim();
+    const studentNameDisplay = rawStudentName.replace(/\s+\.$/, '').trim().toUpperCase();
+    const studentNameHtml = (studentNameDisplay && studentNameDisplay !== '.')
+        ? `<div style="font-size: 16px; font-weight: 800; color: #0f172a; letter-spacing: 0.4px; margin: 0 0 6px 0; text-transform: uppercase;">${esc(studentNameDisplay)}</div>`
+        : '';
+
     let html = `
         <div id="pp-live-scorecard-report-root" style="max-width: 900px; margin: 0 auto; padding: 20px; font-family: sans-serif; background: #fff;">
             
@@ -1291,6 +1300,7 @@ function renderLiveMockResults(scorecard, breakdown) {
 
             <!-- Scorecard -->
             <div data-pp-pdf-block="summary" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 35px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                ${studentNameHtml}
                 <h2 style="margin: 0 0 10px 0; color: #334155;">Final Scorecard</h2>
                 <h1 style="font-size: 54px; margin: 0; color: #2563eb; line-height: 1;">${percentage}%</h1>
                 <p style="font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 8px;">${scorecard.correct} / ${scorecard.total} Correct</p>
