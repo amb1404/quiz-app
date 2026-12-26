@@ -228,14 +228,30 @@ async function verifyAuthToken(authToken, expectedEmail = null, checkReplay = fa
 
     const tokenEmail = dataParts[0];
 
-    // Check if the account was deregistered by the admin
-    const isEmailBlacklisted = await stateStore.get(`blacklist:email:${tokenEmail}`);
+    // Check deregistration & live admin-edited profile in parallel (same single round-trip)
+    const [isEmailBlacklisted, rawProfile] = await Promise.all([
+        stateStore.get(`blacklist:email:${tokenEmail}`),
+        stateStore.get(`user:profile:${tokenEmail}`)
+    ]);
     if (isEmailBlacklisted) return { valid: false, error: 'Your account has been deregistered. Please sign in again.' };
 
-    const firstName = decodeURIComponent(dataParts[1] || '');
-    const lastName = decodeURIComponent(dataParts[2] || '');
+    let firstName = decodeURIComponent(dataParts[1] || '');
+    let lastName = decodeURIComponent(dataParts[2] || '');
     const issuedAt = parseInt(dataParts[3], 10);
-    const studentId = dataParts.length >= 6 ? decodeURIComponent(dataParts[5] || '') : '';
+    let studentId = dataParts.length >= 6 ? decodeURIComponent(dataParts[5] || '') : '';
+
+    if (rawProfile) {
+        try {
+            const prof = typeof rawProfile === 'string' ? JSON.parse(rawProfile) : rawProfile;
+            if (prof && prof.firstName) {
+                firstName = String(prof.firstName).trim().toUpperCase();
+                lastName = String(prof.lastName || '.').trim().toUpperCase();
+            }
+            if (prof && prof.studentId) {
+                studentId = String(prof.studentId).trim().toUpperCase();
+            }
+        } catch {}
+    }
 
     if (isNaN(issuedAt) || (Date.now() - issuedAt) > TOKEN_MAX_AGE_MS) {
         return { valid: false, error: 'Session expired. Please verify your email again.' };

@@ -9,7 +9,7 @@ const {
 } = require('../config');
 
 const { stateStore } = require('../services/stateStore');
-const { getRecentSecurityEvents } = require('../services/securityLogger');
+const { getRecentSecurityEvents, logSecurityEvent } = require('../services/securityLogger');
 
 const {
     submitJsonParser,
@@ -34,6 +34,8 @@ const {
     clearHistoricalSubmissionsCache,
     savePermanentStudentAttempt,
     getPermanentStudentAttempt,
+    getRegisteredStudentProfile,
+    saveRegisteredStudentProfile,
     generateStudentId
 } = require('../services/storage');
 
@@ -735,6 +737,123 @@ function registerAdminRoutes(app) {
             res.json({ success: true, message: `Successfully cleared ${dataType} for ${cleanEmail}` });
         } catch (err) {
             res.status(500).json({ error: 'Failed to delete user data.' });
+        }
+    });
+
+    // 2B. Precisely edit a registered student's name (preserves permanent Student ID, phone & all history/purchases)
+    app.post('/api/admin/users/update-name', async (req, res) => {
+        try {
+            const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+            if (!cleanEmail || !cleanEmail.includes('@')) {
+                return res.status(400).json({ success: false, error: 'Valid student email is required.' });
+            }
+
+            const rawName = String(req.body?.fullName || '').trim().replace(/\s+/g, ' ');
+            if (rawName.length < 2 || rawName.length > 80 || !/^[a-zA-Z][a-zA-Z0-9\s.\-'()]{1,79}$/.test(rawName)) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'Name must be 2-80 characters, start with a letter, and contain only valid name characters.'
+                });
+            }
+
+            const cleanedUpper = rawName.toUpperCase();
+            const parts = cleanedUpper.split(' ').filter(Boolean);
+            const finalFirstName = parts[0].slice(0, 60);
+            const finalLastName = parts.length > 1 ? parts.slice(1).join(' ').slice(0, 60) : '.';
+            const displayFullName = finalLastName !== '.' ? `${finalFirstName} ${finalLastName}` : finalFirstName;
+
+            // Load existing profile first so permanent phone & studentId stay locked
+            const existingProfile = await getRegisteredStudentProfile(cleanEmail);
+            const preservedStudentId = (existingProfile && existingProfile.studentId)
+                ? existingProfile.studentId
+                : generateStudentId(displayFullName, cleanEmail);
+
+            const updatedProfile = await saveRegisteredStudentProfile(cleanEmail, finalFirstName, finalLastName, {
+                phone: existingProfile?.phone || '',
+                studentId: preservedStudentId
+            });
+
+            // Sync updated name into submissions.json, Redis global history & attempts_db.json
+            try {
+                const subFile = path.join(ROOT_DIR, 'submissions.json');
+                if (fs.existsSync(subFile)) {
+                    const subs = JSON.parse(await fs.promises.readFile(subFile, 'utf8')) || [];
+                    if (Array.isArray(subs)) {
+                        let changed = false;
+                        for (const s of subs) {
+                            if (s && String(s.email || '').trim().toLowerCase() === cleanEmail) {
+                                s.firstName = finalFirstName;
+                                s.lastName = finalLastName;
+                                if (s.name !== undefined) s.name = displayFullName;
+                                changed = true;
+                            }
+                        }
+                        if (changed) {
+                            await fs.promises.writeFile(subFile, JSON.stringify(subs, null, 2), { mode: 0o600 });
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawRedis = await stateStore.get(SUBMISSIONS_REDIS_KEY);
+                if (rawRedis) {
+                    const parsed = typeof rawRedis === 'string' ? JSON.parse(rawRedis) : rawRedis;
+                    if (Array.isArray(parsed)) {
+                        let changed = false;
+                        for (const s of parsed) {
+                            if (s && String(s.email || '').trim().toLowerCase() === cleanEmail) {
+                                s.firstName = finalFirstName;
+                                s.lastName = finalLastName;
+                                if (s.name !== undefined) s.name = displayFullName;
+                                changed = true;
+                            }
+                        }
+                        if (changed) {
+                            await stateStore.set(SUBMISSIONS_REDIS_KEY, parsed, 60 * 60 * 24 * 365 * 10);
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                if (fs.existsSync(ATTEMPTS_FILE_PATH)) {
+                    const db = JSON.parse(await fs.promises.readFile(ATTEMPTS_FILE_PATH, 'utf8')) || {};
+                    let changed = false;
+                    for (const [k, att] of Object.entries(db)) {
+                        if (k.toLowerCase().startsWith(`${cleanEmail}__`) && att && typeof att === 'object') {
+                            att.firstName = finalFirstName;
+                            att.lastName = finalLastName;
+                            att.name = displayFullName;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        await fs.promises.writeFile(ATTEMPTS_FILE_PATH, JSON.stringify(db, null, 2), { mode: 0o600 });
+                    }
+                }
+            } catch (e) {}
+
+            clearHistoricalSubmissionsCache();
+
+            logSecurityEvent({
+                event: 'ADMIN_STUDENT_NAME_UPDATED',
+                severity: 'info',
+                req,
+                actor: 'admin',
+                details: { email: cleanEmail, newName: displayFullName, studentId: updatedProfile.studentId }
+            });
+
+            return res.json({
+                success: true,
+                email: cleanEmail,
+                firstName: finalFirstName,
+                lastName: finalLastName,
+                fullName: displayFullName,
+                studentId: updatedProfile.studentId
+            });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to update student name.' });
         }
     });
 

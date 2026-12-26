@@ -362,6 +362,15 @@ const EXACT_ROUTE_VALIDATORS = {
         }
         return null;
     },
+    'POST /api/admin/users/update-name': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid update-name payload.'];
+        if (!isValidEmail(req.body.email)) return ['email', 'Invalid email address.'];
+        const rawName = typeof req.body.fullName === 'string' ? req.body.fullName.trim().replace(/\s+/g, ' ') : '';
+        if (rawName.length < 2 || rawName.length > 80 || !/^[a-zA-Z][a-zA-Z0-9\s.\-'()]{1,79}$/.test(rawName)) {
+            return ['fullName', 'Name must be 2-80 characters, start with a letter, and contain only valid name characters.'];
+        }
+        return null;
+    },
     'POST /api/admin/quiz-attempts': (req) => {
         if (!isPlainObject(req.body)) return ['body', 'Invalid quiz-attempts payload.'];
         if (!isSafeItemId(req.body.quizId, 160)) return ['quizId', 'Invalid quiz ID.'];

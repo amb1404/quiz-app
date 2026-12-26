@@ -2548,13 +2548,16 @@
                     : String(u.firstName || '').trim();
                 const safeName = escReportHtml(cleanFullName || 'STUDENT');
                 const safeStudentId = u.studentId ? escReportHtml(u.studentId) : '';
-                const nameWithIdHtml = safeStudentId
-                    ? `${safeName} <span style="color:#93c5fd; font-family:monospace; font-size:11.5px; font-weight:700;">(${safeStudentId})</span>`
-                    : safeName;
+                const nameWithIdHtml =
+                    `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">` +
+                        `<span style="font-weight:600; color:#f1f5f9;">${safeName}</span>` +
+                        (safeStudentId ? `<span style="color:#93c5fd; font-family:monospace; font-size:11.5px; font-weight:700;">(${safeStudentId})</span>` : '') +
+                        `<button type="button" data-action="edit-student-name" data-email="${safeEmail}" data-name="${safeName}" data-sid="${safeStudentId}" title="Edit student name" style="background:#334155; color:#e2e8f0; border:1px solid #475569; padding:3px 8px; font-size:11px; border-radius:5px; cursor:pointer;">✏️ Edit</button>` +
+                    `</div>`;
                 return `
                 <tr>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${safeEmail}</td>
-                    <td style="padding: 10px; border-bottom: 1px solid #334155;">${nameWithIdHtml}</td>
+                    <td class="user-name-cell" style="padding: 10px; border-bottom: 1px solid #334155;">${nameWithIdHtml}</td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${u.attempts.length} attempts</td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155;">${u.purchases.length} items</td>
                     <td style="padding: 10px; border-bottom: 1px solid #334155; display: flex; gap: 8px; flex-wrap: wrap;">
@@ -2571,8 +2574,171 @@
 
     document.getElementById('btn-load-users').addEventListener('click', loadRegisteredUsersTable);
 
-    // CSP-compliant event delegation for Wipe History / Wipe Purchases / Deregister buttons
+    function renderUserNameCell(tdEl, email, fullName, studentId, showSavedFlash = false) {
+        if (!tdEl) return;
+        while (tdEl.firstChild) tdEl.removeChild(tdEl.firstChild);
+
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.style.cssText = 'font-weight:600; color:#f1f5f9;';
+        nameSpan.textContent = fullName || 'STUDENT';
+        wrap.appendChild(nameSpan);
+
+        if (studentId) {
+            const idSpan = document.createElement('span');
+            idSpan.style.cssText = 'color:#93c5fd; font-family:monospace; font-size:11.5px; font-weight:700;';
+            idSpan.textContent = `(${studentId})`;
+            wrap.appendChild(idSpan);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.setAttribute('data-action', 'edit-student-name');
+        editBtn.setAttribute('data-email', email);
+        editBtn.setAttribute('data-name', fullName || 'STUDENT');
+        editBtn.setAttribute('data-sid', studentId || '');
+        editBtn.title = 'Edit student name';
+        editBtn.style.cssText = 'background:#334155; color:#e2e8f0; border:1px solid #475569; padding:3px 8px; font-size:11px; border-radius:5px; cursor:pointer;';
+        editBtn.textContent = '✏️ Edit';
+        wrap.appendChild(editBtn);
+
+        if (showSavedFlash) {
+            const okTag = document.createElement('span');
+            okTag.style.cssText = 'color:#34d399; font-size:11px; font-weight:700;';
+            okTag.textContent = '✓ Saved';
+            wrap.appendChild(okTag);
+            setTimeout(() => { try { okTag.remove(); } catch (e) {} }, 2200);
+        }
+
+        tdEl.appendChild(wrap);
+    }
+
+    function openInlineNameEditor(tdEl, email, currentName, studentId) {
+        if (!tdEl || !email) return;
+        while (tdEl.firstChild) tdEl.removeChild(tdEl.firstChild);
+
+        const formWrap = document.createElement('div');
+        formWrap.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = currentName || '';
+        inp.maxLength = 80;
+        inp.placeholder = 'FULL STUDENT NAME';
+        inp.style.cssText = 'min-width:170px; max-width:240px; padding:4px 8px; font-size:12px; font-weight:600; text-transform:uppercase; background:#0f172a; color:#f8fafc; border:1px solid #60a5fa; border-radius:5px;';
+        inp.addEventListener('input', () => {
+            const s = inp.selectionStart;
+            const e = inp.selectionEnd;
+            const up = inp.value.toUpperCase();
+            if (inp.value !== up) {
+                inp.value = up;
+                try { inp.setSelectionRange(s, e); } catch (err) {}
+            }
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.style.cssText = 'background:#059669; color:#ffffff; border:none; padding:4px 10px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer;';
+        saveBtn.textContent = 'Save';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.style.cssText = 'background:#475569; color:#e2e8f0; border:none; padding:4px 9px; font-size:11px; font-weight:600; border-radius:5px; cursor:pointer;';
+        cancelBtn.textContent = 'Cancel';
+
+        const errSpan = document.createElement('span');
+        errSpan.style.cssText = 'color:#f87171; font-size:11px; font-weight:600; display:none;';
+
+        const commitSave = async () => {
+            const nextName = inp.value.trim().replace(/\s+/g, ' ').toUpperCase();
+            if (nextName.length < 2 || !/^[A-Z][A-Z0-9\s.\-'()]{1,79}$/.test(nextName)) {
+                errSpan.textContent = 'Enter a valid name (2-80 chars, starts with a letter).';
+                errSpan.style.display = 'inline';
+                inp.focus();
+                return;
+            }
+            if (nextName === String(currentName || '').trim().toUpperCase()) {
+                renderUserNameCell(tdEl, email, nextName, studentId, false);
+                return;
+            }
+            if (!(await window.ensureAdminUnlocked())) return;
+
+            errSpan.style.display = 'none';
+            saveBtn.disabled = true;
+            cancelBtn.disabled = true;
+            inp.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            try {
+                const res = await fetch('/api/admin/users/update-name', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, fullName: nextName })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    errSpan.textContent = data.error || 'Could not save name.';
+                    errSpan.style.display = 'inline';
+                    saveBtn.disabled = false;
+                    cancelBtn.disabled = false;
+                    inp.disabled = false;
+                    saveBtn.textContent = 'Save';
+                    return;
+                }
+                renderUserNameCell(tdEl, email, data.fullName || nextName, data.studentId || studentId, true);
+            } catch (err) {
+                errSpan.textContent = 'Network error saving name.';
+                errSpan.style.display = 'inline';
+                saveBtn.disabled = false;
+                cancelBtn.disabled = false;
+                inp.disabled = false;
+                saveBtn.textContent = 'Save';
+            }
+        };
+
+        saveBtn.addEventListener('click', commitSave);
+        cancelBtn.addEventListener('click', () => renderUserNameCell(tdEl, email, currentName, studentId, false));
+        inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                commitSave();
+            } else if (ev.key === 'Escape') {
+                ev.preventDefault();
+                renderUserNameCell(tdEl, email, currentName, studentId, false);
+            }
+        });
+
+        formWrap.appendChild(inp);
+        formWrap.appendChild(saveBtn);
+        formWrap.appendChild(cancelBtn);
+        if (studentId) {
+            const idTag = document.createElement('span');
+            idTag.style.cssText = 'color:#93c5fd; font-family:monospace; font-size:11px; font-weight:700;';
+            idTag.textContent = `(${studentId})`;
+            formWrap.appendChild(idTag);
+        }
+        formWrap.appendChild(errSpan);
+        tdEl.appendChild(formWrap);
+
+        inp.focus();
+        inp.select();
+    }
+
+    // CSP-compliant event delegation for Edit Name & Wipe History / Wipe Purchases / Deregister buttons
     document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('button[data-action="edit-student-name"]');
+        if (editBtn) {
+            const tdEl = editBtn.closest('td');
+            const email = editBtn.getAttribute('data-email');
+            const curName = editBtn.getAttribute('data-name') || '';
+            const sid = editBtn.getAttribute('data-sid') || '';
+            if (tdEl && email) openInlineNameEditor(tdEl, email, curName, sid);
+            return;
+        }
+
         const btn = e.target.closest('button[data-action="wipe-data"]');
         if (!btn) return;
         const email = btn.getAttribute('data-email');
