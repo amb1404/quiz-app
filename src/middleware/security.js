@@ -223,7 +223,7 @@ async function verifyAuthToken(authToken, expectedEmail = null, checkReplay = fa
 
     const dataParts = tokenData.split('|');
     if (dataParts.length < 5 || !String(dataParts[4]).startsWith('G2_')) {
-        return { valid: false, error: 'Session upgraded to Google Sign-In. Please sign in with Google.' };
+        return { valid: false, error: 'Session expired. Please sign in again.' };
     }
 
     const tokenEmail = dataParts[0];
@@ -232,15 +232,10 @@ async function verifyAuthToken(authToken, expectedEmail = null, checkReplay = fa
     const isEmailBlacklisted = await stateStore.get(`blacklist:email:${tokenEmail}`);
     if (isEmailBlacklisted) return { valid: false, error: 'Your account has been deregistered. Please sign in again.' };
 
-    let issuedAt, firstName = '', lastName = '';
-
-    if (dataParts.length >= 5) {
-        firstName = decodeURIComponent(dataParts[1] || '');
-        lastName = decodeURIComponent(dataParts[2] || '');
-        issuedAt = parseInt(dataParts[3], 10);
-    } else {
-        issuedAt = parseInt(dataParts[1], 10);
-    }
+    const firstName = decodeURIComponent(dataParts[1] || '');
+    const lastName = decodeURIComponent(dataParts[2] || '');
+    const issuedAt = parseInt(dataParts[3], 10);
+    const studentId = dataParts.length >= 6 ? decodeURIComponent(dataParts[5] || '') : '';
 
     if (isNaN(issuedAt) || (Date.now() - issuedAt) > TOKEN_MAX_AGE_MS) {
         return { valid: false, error: 'Session expired. Please verify your email again.' };
@@ -249,7 +244,7 @@ async function verifyAuthToken(authToken, expectedEmail = null, checkReplay = fa
         return { valid: false, error: 'Security Alert: Token email mismatch.' };
     }
 
-    return { valid: true, email: tokenEmail, firstName, lastName, signature: authSignature };
+    return { valid: true, email: tokenEmail, firstName, lastName, studentId, signature: authSignature };
 }
 
 // Pre-submit security guard requires verified identity before parsing 15 MB payloads
@@ -469,18 +464,18 @@ function applyCoreSecurityMiddleware(app) {
 
         const cspPolicy = [
             "default-src 'self'",
-            `script-src 'self' 'nonce-${nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://checkout.razorpay.com https://*.razorpay.com https://accounts.google.com https://apis.google.com`,
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://*.razorpay.com",
+            `script-src 'self' 'nonce-${nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://checkout.razorpay.com https://*.razorpay.com`,
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.razorpay.com",
             "font-src 'self' https://fonts.gstatic.com https://*.razorpay.com data:",
-            "img-src 'self' data: blob: https://*.razorpay.com https://*.googleusercontent.com https://*.google.com https://*.gstatic.com",
+            "img-src 'self' data: blob: https://*.razorpay.com",
             "media-src 'self' blob:",
             "worker-src 'self' blob:",
-            "connect-src 'self' wss: https://*.livekit.cloud wss://*.livekit.cloud https://cdn.jsdelivr.net https://*.razorpay.com https://accounts.google.com https://*.google.com https://oauth2.googleapis.com https://www.googleapis.com",
-            "frame-src 'self' https://*.razorpay.com https://accounts.google.com https://*.google.com",
+            "connect-src 'self' wss: https://*.livekit.cloud wss://*.livekit.cloud https://cdn.jsdelivr.net https://*.razorpay.com",
+            "frame-src 'self' https://*.razorpay.com",
             "object-src 'none'",
             "base-uri 'self'",
             "frame-ancestors 'none'",
-            "form-action 'self' https://accounts.google.com https://*.razorpay.com"
+            "form-action 'self' https://*.razorpay.com"
         ].join('; ');
 
         res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
@@ -586,12 +581,12 @@ function applyHardeningAndAdminAuth(app) {
 
         // RAM-First Quota Protection for sensitive API routes
         const clientIp = getClientIp(req);
-        if (req.path === '/api/send-otp' || req.path === '/api/request-otp' || req.path === '/api/auth/mail-app/send') {
+        if (req.path === '/api/auth/otp/send' || req.path === '/api/send-otp' || req.path === '/api/request-otp' || req.path === '/api/auth/mail-app/send') {
             if (!checkRamVelocity(clientIp, 'otp_send', 6, 10 * 60 * 1000)) {
                 logSecurityEvent({ event: 'OTP_VELOCITY_LIMIT', severity: 'warn', req });
                 return res.status(429).json({ success: false, error: 'Too many OTP requests. Please wait 10 minutes.' });
             }
-        } else if (req.path === '/api/auth/mail-app/verify' || req.path === '/api/auth/google') {
+        } else if (req.path === '/api/auth/otp/verify' || req.path === '/api/auth/mail-app/verify') {
             if (!checkRamVelocity(clientIp, 'auth_verify', 20, 15 * 60 * 1000)) {
                 logSecurityEvent({ event: 'AUTH_VERIFY_VELOCITY_LIMIT', severity: 'warn', req });
                 return res.status(429).json({ success: false, error: 'Too many sign-in attempts. Please wait 15 minutes.' });

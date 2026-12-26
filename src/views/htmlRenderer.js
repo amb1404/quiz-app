@@ -20,6 +20,11 @@ const {
     getStudentCookieOptions
 } = require('../middleware/security');
 
+const {
+    generateStudentId,
+    getRegisteredStudentProfile
+} = require('../services/storage');
+
 const NONCE_PLACEHOLDER = '__PP_CSP_NONCE__';
 const compiledTemplateCache = new Map();
 
@@ -1005,10 +1010,23 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
         if (cookieToken) {
             const authCheck = await verifyAuthToken(cookieToken, null, false);
             if (authCheck && authCheck.valid) {
+                let resolvedStudentId = authCheck.studentId || '';
+                if (!resolvedStudentId && authCheck.email) {
+                    const prof = await getRegisteredStudentProfile(authCheck.email);
+                    if (prof && prof.studentId) {
+                        resolvedStudentId = prof.studentId;
+                    } else {
+                        const fullN = authCheck.lastName && authCheck.lastName !== '.'
+                            ? `${authCheck.firstName} ${authCheck.lastName}`
+                            : authCheck.firstName;
+                        resolvedStudentId = generateStudentId(fullN, authCheck.email);
+                    }
+                }
                 serverRestoredSession = {
                     firstName: authCheck.firstName || '',
                     lastName: authCheck.lastName || '',
-                    email: authCheck.email || ''
+                    email: authCheck.email || '',
+                    studentId: resolvedStudentId
                 };
                 // Silently upgrade any legacy SameSite=Strict mobile cookies to SameSite=Lax
                 res.cookie(AUTH_COOKIE_NAME, cookieToken, getStudentCookieOptions(req));
@@ -1084,9 +1102,12 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     <!-- Global Auth UI (Pre-Rendered From HttpOnly Cookie) -->
                     <div id="auth-ui-container" style="margin-left: 15px; padding-left: 15px; border-left: 2px solid #e2e8f0; display: flex; align-items: center;">
                         <button id="nav-signin-btn" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; display: ${serverRestoredSession ? 'none' : 'block'};">Sign In</button>
-                        <div id="nav-profile-badge" style="display: ${serverRestoredSession ? 'flex' : 'none'}; align-items: center; gap: 10px;">
-                            <div id="nav-avatar" style="width: 32px; height: 32px; background: #1e3a8a; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;">${serverRestoredSession ? escapeHtml(((serverRestoredSession.firstName || 'S').charAt(0) + (serverRestoredSession.lastName || '').charAt(0)).toUpperCase()) : ''}</div>
-                            <span id="nav-name" style="font-weight: bold; color: #1e293b; font-size: 13px;">${serverRestoredSession ? escapeHtml(`${serverRestoredSession.firstName || ''} ${serverRestoredSession.lastName || ''}`.trim().toUpperCase()) : ''}</span>
+                        <div id="nav-profile-badge" style="display: ${serverRestoredSession ? 'flex' : 'none'}; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                            <div id="nav-avatar" style="width: 32px; height: 32px; background: #1e3a8a; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;">${serverRestoredSession ? escapeHtml(((!serverRestoredSession.lastName || serverRestoredSession.lastName === '.') ? (serverRestoredSession.firstName || 'S').slice(0, 2) : ((serverRestoredSession.firstName || 'S').charAt(0) + serverRestoredSession.lastName.charAt(0))).toUpperCase()) : ''}</div>
+                            <div style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2;">
+                                <span id="nav-name" style="font-weight: bold; color: #1e293b; font-size: 13px;">${serverRestoredSession ? escapeHtml(((!serverRestoredSession.lastName || serverRestoredSession.lastName === '.') ? (serverRestoredSession.firstName || '') : `${serverRestoredSession.firstName || ''} ${serverRestoredSession.lastName || ''}`).trim().toUpperCase()) : ''}</span>
+                                <span id="nav-student-id" style="font-size: 10.5px; font-weight: 700; color: #1d4ed8; font-family: monospace; display: ${serverRestoredSession && serverRestoredSession.studentId ? 'inline-block' : 'none'};">${serverRestoredSession && serverRestoredSession.studentId ? escapeHtml(`ID: ${serverRestoredSession.studentId}`) : ''}</span>
+                            </div>
                             <button id="nav-logout-btn" style="background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0;">Logout</button>
                         </div>
                     </div>
@@ -1100,14 +1121,13 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     authenticated: true,
                     firstName: serverRestoredSession.firstName,
                     lastName: serverRestoredSession.lastName,
-                    email: serverRestoredSession.email
+                    email: serverRestoredSession.email,
+                    studentId: serverRestoredSession.studentId || ''
                 }
-                : { authenticated: false, firstName: '', lastName: '', email: '' }
+                : { authenticated: false, firstName: '', lastName: '', email: '', studentId: '' }
         ).replace(/</g, '\\u003c');
 
         const headRouteGuardScript = `<base href="/">
-        <link rel="preconnect" href="https://accounts.google.com">
-        <script nonce="${nonce}" src="https://accounts.google.com/gsi/client" async></script>
         ${buildCdnScriptTag(CDN_ASSETS.dompurify, nonce, 'defer')}
         <script nonce="${nonce}" src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
         <script nonce="${nonce}">
@@ -1149,6 +1169,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         localStorage.setItem('pp_fname', window.__PP_USER.firstName || '');
                         localStorage.setItem('pp_lname', window.__PP_USER.lastName || '');
                         localStorage.setItem('pp_email', window.__PP_USER.email || '');
+                        if (window.__PP_USER.studentId) localStorage.setItem('pp_student_id', window.__PP_USER.studentId);
                         sessionStorage.removeItem('force_login_open');
                         sessionStorage.removeItem('pp_open_google_auth');
 
@@ -1164,6 +1185,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         localStorage.removeItem('pp_fname');
                         localStorage.removeItem('pp_lname');
                         localStorage.removeItem('pp_email');
+                        localStorage.removeItem('pp_student_id');
                         if (sessionStorage.getItem('force_login_open') === 'true') {
                             sessionStorage.removeItem('force_login_open');
                             sessionStorage.setItem('pp_open_google_auth', 'true');
@@ -1741,8 +1763,10 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     var fn = (localStorage.getItem('pp_fname') || '').trim();
                     var ln = (localStorage.getItem('pp_lname') || '').trim();
                     var em = (localStorage.getItem('pp_email') || '').trim();
+                    var sid = (localStorage.getItem('pp_student_id') || (window.__PP_USER && window.__PP_USER.studentId) || '').trim();
                     if (!em && !fn) return '';
-                    return (fn + ' ' + ln).trim() + ' • ' + em + ' • Pioneers Prep';
+                    var fullName = (!ln || ln === '.') ? fn : (fn + ' ' + ln).trim();
+                    return fullName + (sid ? (' • ' + sid) : '') + ' • ' + em + ' • Pioneers Prep';
                 }
 
                 function getTargetStage() {
@@ -2317,38 +2341,27 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                 })();
 
                 // ============================================================
-                // UNIVERSAL GOOGLE SIGN-IN (ANDROID CHROME INTENT, iOS ZERO-PASSWORD & 30-DAY SESSION)
+                // UNIFIED NAME + EMAIL + PHONE -> EMAIL OTP SIGN-IN & UNIQUE STUDENT ID
                 // ============================================================
-                (function initGoogleAccountSignIn() {
-                    var GOOGLE_CLIENT_ID = '${process.env.GOOGLE_CLIENT_ID || ''}';
-                    var googleTokenClient = null;
-                    var googleIdInitialized = false;
-                    var gsiLoadPromise = null;
-                    var activePollTimer = null;
-
-                    function isIosDevice() {
-                        var ua = (navigator.userAgent || '').toLowerCase();
-                        return ua.indexOf('iphone') !== -1 || ua.indexOf('ipad') !== -1 || ua.indexOf('ipod') !== -1 ||
-                               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-                    }
-
-                    function isAndroidDevice() {
-                        var ua = navigator.userAgent || '';
-                        return ua.indexOf('Android') !== -1;
-                    }
-
-                    function isAndroidNonChromeBrowser() {
-                        var ua = navigator.userAgent || '';
-                        if (ua.indexOf('Android') === -1) return false;
-                        var altTokens = ['SamsungBrowser', 'EdgA', 'Firefox', 'FxiOS', 'OPR', 'Opera', 'MiuiBrowser', 'HeyTapBrowser', 'VivoBrowser', 'UCBrowser', 'Brave', 'wv', 'FBAN', 'FBAV', 'Instagram', 'WhatsApp'];
-                        for (var i = 0; i < altTokens.length; i++) {
-                            if (ua.indexOf(altTokens[i]) !== -1) return true;
-                        }
-                        return false;
-                    }
+                (function initUniversalOtpSignIn() {
+                    var resendTimer = null;
 
                     function isUserSignedIn() {
                         return Boolean(window.__PP_USER && window.__PP_USER.authenticated);
+                    }
+
+                    function formatDisplayName(fn, ln) {
+                        var f = String(fn || '').trim();
+                        var l = String(ln || '').trim();
+                        if (!l || l === '.') return f.toUpperCase();
+                        return (f + ' ' + l).trim().toUpperCase();
+                    }
+
+                    function formatAvatarInitials(fn, ln) {
+                        var f = String(fn || 'S').trim();
+                        var l = String(ln || '').trim();
+                        if (!l || l === '.') return f.slice(0, 2).toUpperCase();
+                        return (f.charAt(0) + l.charAt(0)).toUpperCase();
                     }
 
                     function syncNavAuthBadge() {
@@ -2356,50 +2369,69 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         var badge = document.getElementById('nav-profile-badge');
                         var avatar = document.getElementById('nav-avatar');
                         var nameEl = document.getElementById('nav-name');
+                        var sidEl = document.getElementById('nav-student-id');
                         if (isUserSignedIn()) {
                             var fn = (window.__PP_USER.firstName || 'S').trim();
                             var ln = (window.__PP_USER.lastName || '').trim();
+                            var sid = (window.__PP_USER.studentId || localStorage.getItem('pp_student_id') || '').trim();
                             if (signinBtn) signinBtn.style.display = 'none';
                             if (badge) badge.style.display = 'flex';
-                            if (avatar) avatar.textContent = (fn.charAt(0) + ln.charAt(0)).toUpperCase();
-                            if (nameEl) nameEl.textContent = (fn + ' ' + ln).trim().toUpperCase();
+                            if (avatar) avatar.textContent = formatAvatarInitials(fn, ln);
+                            if (nameEl) nameEl.textContent = formatDisplayName(fn, ln);
+                            if (sidEl) {
+                                sidEl.textContent = sid ? ('ID: ' + sid) : '';
+                                sidEl.style.display = sid ? 'inline-block' : 'none';
+                            }
                         } else {
                             if (signinBtn) signinBtn.style.display = 'block';
                             if (badge) badge.style.display = 'none';
                         }
                     }
 
-                    function completePortalLogin(data) {
-                        if (activePollTimer) {
-                            clearInterval(activePollTimer);
-                            activePollTimer = null;
+                    function stopResendCountdown() {
+                        if (resendTimer) {
+                            clearInterval(resendTimer);
+                            resendTimer = null;
                         }
+                    }
+
+                    function completePortalLogin(data) {
+                        stopResendCountdown();
                         if (!data || !data.success) {
-                            var statusEl = document.getElementById('pp-google-auth-status');
+                            var statusEl = document.getElementById('pp-otp-auth-status');
                             if (statusEl) {
                                 statusEl.style.color = '#dc2626';
                                 statusEl.textContent = (data && data.error) ? data.error : 'Sign-In failed. Please try again.';
                             } else {
-                                alert((data && data.error) ? data.error : 'Google Sign-In failed. Please try again.');
+                                alert((data && data.error) ? data.error : 'Sign-In failed. Please try again.');
                             }
                             return;
                         }
+
+                        var allottedId = String(data.studentId || '').trim();
                         window.__PP_USER = {
                             authenticated: true,
                             firstName: data.firstName || '',
                             lastName: data.lastName || '',
-                            email: data.email || ''
+                            email: data.email || '',
+                            studentId: allottedId
                         };
                         localStorage.removeItem('pp_id_token');
                         localStorage.removeItem('pp_auth_provider');
                         localStorage.setItem('pp_fname', data.firstName || '');
                         localStorage.setItem('pp_lname', data.lastName || '');
                         localStorage.setItem('pp_email', data.email || '');
+                        if (allottedId) localStorage.setItem('pp_student_id', allottedId);
                         sessionStorage.removeItem('force_login_open');
                         sessionStorage.removeItem('pp_open_google_auth');
 
-                        var modal = document.getElementById('pp-universal-auth-modal');
-                        if (modal) modal.remove();
+                        var statusOk = document.getElementById('pp-otp-auth-status');
+                        if (statusOk) {
+                            statusOk.style.color = '#059669';
+                            statusOk.textContent = allottedId
+                                ? ('Signed in! Your Student ID: ' + allottedId)
+                                : 'Signed in successfully!';
+                        }
 
                         var savedTarget = sessionStorage.getItem('pp_post_login_redirect') || '';
                         sessionStorage.removeItem('pp_post_login_redirect');
@@ -2413,388 +2445,17 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 }
                             }
                         } catch (e) {}
+
                         var currentFull = window.location.pathname + window.location.search;
-                        if (savedTarget && savedTarget.indexOf('/') === 0 && savedTarget.indexOf('//') !== 0 && savedTarget !== currentFull) {
-                            window.location.replace(savedTarget);
-                        } else {
-                            window.location.reload();
-                        }
-                    }
-
-                    function verifyGoogleWithServer(payload) {
-                        var statusEl = document.getElementById('pp-google-auth-status');
-                        if (statusEl) {
-                            statusEl.style.color = '#2563eb';
-                            statusEl.textContent = 'Verifying your Google account...';
-                        }
-                        fetch('/api/auth/google', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        })
-                        .then(function(r) { return r.json(); })
-                        .then(completePortalLogin)
-                        .catch(function() {
-                            if (statusEl) {
-                                statusEl.style.color = '#dc2626';
-                                statusEl.textContent = 'Network error while verifying account. Please try again.';
+                        setTimeout(function() {
+                            var modal = document.getElementById('pp-universal-auth-modal');
+                            if (modal) modal.remove();
+                            if (savedTarget && savedTarget.indexOf('/') === 0 && savedTarget.indexOf('//') !== 0 && savedTarget !== currentFull) {
+                                window.location.replace(savedTarget);
                             } else {
-                                alert('Network error while verifying Google account.');
+                                window.location.reload();
                             }
-                        });
-                    }
-
-                    function buildGoogleOAuthUrl() {
-                        if (!GOOGLE_CLIENT_ID) return '';
-                        var csrfState = '';
-                        try {
-                            var randArr = new Uint32Array(4);
-                            window.crypto.getRandomValues(randArr);
-                            csrfState = Array.from(randArr, function(n) { return n.toString(16); }).join('');
-                            sessionStorage.setItem('pp_oauth_csrf_state', csrfState);
-                            if (!sessionStorage.getItem('pp_post_login_redirect')) {
-                                sessionStorage.setItem('pp_post_login_redirect', window.location.pathname + window.location.search);
-                            }
-                        } catch (e) {}
-                        var redirectUri = window.location.origin;
-                        return 'https://accounts.google.com/o/oauth2/v2/auth' +
-                            '?client_id=' + encodeURIComponent(GOOGLE_CLIENT_ID) +
-                            '&redirect_uri=' + encodeURIComponent(redirectUri) +
-                            '&response_type=token' +
-                            '&scope=' + encodeURIComponent('openid email profile') +
-                            '&state=' + encodeURIComponent(csrfState) +
-                            '&prompt=select_account' +
-                            '&include_granted_scopes=true';
-                    }
-
-                    function redirectToGoogleOAuthPage() {
-                        var oauthUrl = buildGoogleOAuthUrl();
-                        if (!oauthUrl) {
-                            alert('Google Sign-In is not configured yet (Missing GOOGLE_CLIENT_ID).');
-                            return;
-                        }
-                        window.location.href = oauthUrl;
-                    }
-
-                    // 1. Handle OAuth Redirect Hash (#access_token=...) OR Android Chrome Intent Arrival (?auto_google_login=1)
-                    (function handleStartupAuthTriggers() {
-                        try {
-                            var hash = window.location.hash || '';
-                            if (hash.indexOf('access_token=') !== -1) {
-                                var cleanHash = hash.charAt(0) === '#' ? hash.substring(1) : hash;
-                                var params = new URLSearchParams(cleanHash);
-                                var accessToken = params.get('access_token');
-                                var returnedState = params.get('state');
-                                var expectedState = sessionStorage.getItem('pp_oauth_csrf_state');
-                                sessionStorage.removeItem('pp_oauth_csrf_state');
-                                history.replaceState(null, document.title, window.location.pathname + window.location.search);
-
-                                if (accessToken && (!expectedState || returnedState === expectedState)) {
-                                    window.addEventListener('DOMContentLoaded', function() {
-                                        verifyGoogleWithServer({ accessToken: accessToken });
-                                    });
-                                }
-                                return;
-                            }
-
-                            var searchParams = new URLSearchParams(window.location.search);
-                            if (searchParams.get('auto_google_login') === '1') {
-                                var nextRoute = searchParams.get('next') || '';
-                                if (nextRoute && nextRoute.indexOf('/') === 0) {
-                                    sessionStorage.setItem('pp_post_login_redirect', nextRoute);
-                                }
-                                searchParams.delete('auto_google_login');
-                                searchParams.delete('next');
-                                var cleanSearch = searchParams.toString();
-                                history.replaceState(null, document.title, window.location.pathname + (cleanSearch ? '?' + cleanSearch : ''));
-
-                                window.addEventListener('DOMContentLoaded', function() {
-                                    // If Chrome is ALREADY signed in, skip popup and go straight to destination
-                                    if (isUserSignedIn()) {
-                                        var target = sessionStorage.getItem('pp_post_login_redirect');
-                                        sessionStorage.removeItem('pp_post_login_redirect');
-                                        if (target && target.indexOf('/') === 0 && target !== window.location.pathname) {
-                                            window.location.replace(target);
-                                        }
-                                        return;
-                                    }
-                                    openUniversalSignInModal(true);
-                                });
-                            }
-                        } catch (e) {}
-                    })();
-
-                    function waitForGoogleLibrary(maxWaitMs) {
-                        var limit = Math.ceil((maxWaitMs || 2500) / 100);
-                        if (window.google && window.google.accounts) return Promise.resolve(true);
-                        if (gsiLoadPromise) return gsiLoadPromise;
-
-                        gsiLoadPromise = new Promise(function(resolve) {
-                            var attempts = 0;
-                            var timer = setInterval(function() {
-                                attempts++;
-                                if (window.google && window.google.accounts) {
-                                    clearInterval(timer);
-                                    gsiLoadPromise = null;
-                                    resolve(true);
-                                } else if (attempts >= limit) {
-                                    clearInterval(timer);
-                                    gsiLoadPromise = null;
-                                    resolve(false);
-                                }
-                            }, 100);
-                        });
-                        return gsiLoadPromise;
-                    }
-
-                    function setupGoogleClients() {
-                        if (!GOOGLE_CLIENT_ID || !window.google || !window.google.accounts) return false;
-
-                        if (!googleIdInitialized && window.google.accounts.id) {
-                            window.google.accounts.id.initialize({
-                                client_id: GOOGLE_CLIENT_ID,
-                                callback: function(response) {
-                                    if (response && response.credential) {
-                                        verifyGoogleWithServer({ credential: response.credential });
-                                    }
-                                },
-                                auto_select: false,
-                                cancel_on_tap_outside: false,
-                                itp_support: true,
-                                use_fedcm_for_prompt: true
-                            });
-                            googleIdInitialized = true;
-                        }
-
-                        if (!googleTokenClient && window.google.accounts.oauth2) {
-                            googleTokenClient = window.google.accounts.oauth2.initTokenClient({
-                                client_id: GOOGLE_CLIENT_ID,
-                                scope: 'openid email profile',
-                                prompt: 'select_account',
-                                callback: function(tokenResponse) {
-                                    if (tokenResponse && tokenResponse.access_token) {
-                                        verifyGoogleWithServer({ accessToken: tokenResponse.access_token });
-                                    }
-                                },
-                                error_callback: function() {
-                                    redirectToGoogleOAuthPage();
-                                }
-                            });
-                        }
-                        return true;
-                    }
-
-                    // Restored Android Chrome / Google Play Services Account Picker Method
-                    function triggerDeviceAccountSelection() {
-                        var statusEl = document.getElementById('pp-google-auth-status');
-                        if (isAndroidNonChromeBrowser()) {
-                            var savedNext = sessionStorage.getItem('pp_post_login_redirect') || (window.location.pathname + window.location.search);
-                            var sep = window.location.search ? '&' : '?';
-                            var targetPath = window.location.host + window.location.pathname + window.location.search + sep + 'auto_google_login=1&next=' + encodeURIComponent(savedNext);
-                            var fallback = encodeURIComponent(buildGoogleOAuthUrl() || window.location.href);
-                            window.location.href = 'intent://' + targetPath + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + fallback + ';end';
-                            return;
-                        }
-                        if (!isIosDevice() && window.google && window.google.accounts && setupGoogleClients() && googleTokenClient) {
-                            if (statusEl) statusEl.textContent = '';
-                            try {
-                                googleTokenClient.requestAccessToken({ prompt: 'select_account' });
-                                return;
-                            } catch (e) {}
-                        }
-                        if (statusEl) {
-                            statusEl.style.color = '#2563eb';
-                            statusEl.textContent = 'Opening Account Chooser...';
-                        }
-                        redirectToGoogleOAuthPage();
-                    }
-
-                    function startMagicLinkPolling(pollId) {
-                        if (activePollTimer) clearInterval(activePollTimer);
-                        activePollTimer = setInterval(function() {
-                            fetch('/api/auth/mail-app/poll?pollId=' + encodeURIComponent(pollId))
-                                .then(function(r) { return r.json(); })
-                                .then(function(d) {
-                                    if (d && d.approved) {
-                                        clearInterval(activePollTimer);
-                                        activePollTimer = null;
-                                        completePortalLogin(d);
-                                    }
-                                })
-                                .catch(function() {});
-                        }, 2000);
-                    }
-
-                    function openUniversalSignInModal(autoTriggerChooser) {
-                        killLegacyOtpModal();
-
-                        // Never show the sign-in popup if this browser is already signed in
-                        if (isUserSignedIn()) {
-                            sessionStorage.removeItem('pp_open_google_auth');
-                            sessionStorage.removeItem('force_login_open');
-                            var existingModal = document.getElementById('pp-universal-auth-modal');
-                            if (existingModal) existingModal.remove();
-                            return;
-                        }
-
-                        var existing = document.getElementById('pp-universal-auth-modal');
-                        if (!existing) {
-                            var passwordlessMailHtml =
-                                '<button id="pp-toggle-mail-fallback" type="button" style="width:100%;margin-top:8px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#1e293b;font-size:14px;font-weight:700;cursor:pointer;">Enter your email</button>' +
-                                '<div id="pp-mail-fallback-box" style="display:block;margin-top:10px;text-align:left;background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #cbd5e1;">' +
-                                    '<div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:8px;text-transform:uppercase;">⚡ Instant Passwordless Sign-In</div>' +
-                                    '<input id="pp-mail-email-input" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email address" style="width:100%;padding:11px 12px;border:1px solid #94a3b8;border-radius:8px;font-size:15px;box-sizing:border-box;margin-bottom:8px;background:#fff;">' +
-                                    '<input id="pp-mail-code-input" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="Or enter 6-digit code" style="display:none;width:100%;padding:10px 12px;border:2px solid #2563eb;border-radius:8px;font-size:15px;font-weight:bold;text-align:center;letter-spacing:2px;box-sizing:border-box;margin-bottom:8px;background:#fff;">' +
-                                    '<button id="pp-mail-submit-btn" type="button" style="width:100%;padding:12px 14px;background:#2563eb;color:#ffffff;border:none;border-radius:9px;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.25);">Sign In via OTP</button>' +
-                                '</div>';
-
-                            var bodyLayoutHtml =
-                                '<div id="pp-google-rendered-btn" style="display:flex;justify-content:center;margin-bottom:6px;"></div>' +
-                                passwordlessMailHtml;
-
-                            var overlay = document.createElement('div');
-                            overlay.id = 'pp-universal-auth-modal';
-                            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(3px);';
-                            overlay.innerHTML =
-                                '<div style="background:#ffffff;max-width:410px;width:100%;border-radius:16px;padding:26px 22px;box-shadow:0 25px 50px rgba(0,0,0,0.35);text-align:center;position:relative;border:1px solid #e2e8f0;">' +
-                                    '<button id="pp-auth-close-btn" type="button" aria-label="Close" style="position:absolute;top:12px;right:14px;background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:bold;color:#475569;cursor:pointer;">✕</button>' +
-                                    '<img src="/favicon.png?v=${APP_VERSION}" alt="Pioneers Prep" style="width:50px;height:50px;border-radius:12px;margin-bottom:8px;object-fit:contain;">' +
-                                    '<h3 style="margin:0 0 6px 0;color:#0f172a;font-size:20px;font-weight:800;">Sign in to Pioneers Prep</h3>' +
-                                    '<p style="margin:0 0 14px 0;color:#475569;font-size:13.5px;line-height:1.45;">Sign in to access mock tests, study notes, and live classes:</p>' +
-                                    bodyLayoutHtml +
-                                    '<div id="pp-google-auth-status" style="margin-top:10px;font-size:13px;font-weight:600;color:#2563eb;min-height:18px;"></div>' +
-                                '</div>';
-
-                            document.body.appendChild(overlay);
-
-                            overlay.addEventListener('click', function(ev) {
-                                if (ev.target === overlay || ev.target.id === 'pp-auth-close-btn') {
-                                    if (activePollTimer) {
-                                        clearInterval(activePollTimer);
-                                        activePollTimer = null;
-                                    }
-                                    overlay.remove();
-                                }
-                            });
-
-                            var toggleMailBtn = document.getElementById('pp-toggle-mail-fallback');
-                            var mailBox = document.getElementById('pp-mail-fallback-box');
-                            var emailInp = document.getElementById('pp-mail-email-input');
-                            if (toggleMailBtn && mailBox) {
-                                toggleMailBtn.addEventListener('click', function() {
-                                    mailBox.style.display = 'block';
-                                    if (emailInp) emailInp.focus();
-                                });
-                            }
-
-                            var mailStep = 'send';
-                            var mailBtn = document.getElementById('pp-mail-submit-btn');
-                            var codeInp = document.getElementById('pp-mail-code-input');
-                            var statusEl = document.getElementById('pp-google-auth-status');
-
-                            if (mailBtn) {
-                                mailBtn.addEventListener('click', function() {
-                                    var emailVal = (emailInp.value || '').trim().toLowerCase();
-                                    if (!emailVal || emailVal.indexOf('@') === -1) {
-                                        statusEl.style.color = '#dc2626';
-                                        statusEl.textContent = 'Please enter your email address above.';
-                                        return;
-                                    }
-                                    if (mailStep === 'send') {
-                                        mailBtn.disabled = true;
-                                        mailBtn.textContent = 'Sending OTP...';
-                                        fetch('/api/auth/mail-app/send', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ email: emailVal })
-                                        })
-                                        .then(function(r) { return r.json(); })
-                                        .then(function(d) {
-                                            mailBtn.disabled = false;
-                                            if (!d.success) {
-                                                mailBtn.textContent = 'Sign In via OTP';
-                                                statusEl.style.color = '#dc2626';
-                                                statusEl.textContent = d.error || 'Could not send link.';
-                                                return;
-                                            }
-                                            mailStep = 'verify';
-                                            emailInp.readOnly = true;
-                                            codeInp.style.display = 'block';
-                                            mailBtn.style.background = '#059669';
-                                            mailBtn.textContent = '✅ Verify Code & Sign In';
-                                            statusEl.style.color = '#059669';
-                                            statusEl.textContent = '6-digit code sent! Please check your Inbox (or Spam folder).';
-                                            if (d.pollId) startMagicLinkPolling(d.pollId);
-                                        })
-                                        .catch(function() {
-                                            mailBtn.disabled = false;
-                                            mailBtn.textContent = 'Sign In via OTP';
-                                            statusEl.style.color = '#dc2626';
-                                            statusEl.textContent = 'Network error. Please try again.';
-                                        });
-                                    } else {
-                                        var codeVal = (codeInp.value || '').trim();
-                                        if (codeVal.length < 4) {
-                                            statusEl.style.color = '#dc2626';
-                                            statusEl.textContent = 'Tap the 1-Tap link in your Mail app or enter the 6-digit code.';
-                                            return;
-                                        }
-                                        mailBtn.disabled = true;
-                                        mailBtn.textContent = 'Verifying...';
-                                        fetch('/api/auth/mail-app/verify', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ email: emailVal, code: codeVal })
-                                        })
-                                        .then(function(r) { return r.json(); })
-                                        .then(function(d) {
-                                            mailBtn.disabled = false;
-                                            if (!d.success) {
-                                                mailBtn.textContent = '✅ Verify Code & Sign In';
-                                                statusEl.style.color = '#dc2626';
-                                                statusEl.textContent = d.error || 'Invalid code.';
-                                                return;
-                                            }
-                                            completePortalLogin(d);
-                                        })
-                                        .catch(function() {
-                                            mailBtn.disabled = false;
-                                            mailBtn.textContent = '✅ Verify Code & Sign In';
-                                            statusEl.style.color = '#dc2626';
-                                            statusEl.textContent = 'Network error verifying code.';
-                                        });
-                                    }
-                                });
-                            }
-                        }
-
-                        if (autoTriggerChooser && !isAndroidNonChromeBrowser() && window.google && window.google.accounts && setupGoogleClients() && googleTokenClient) {
-                            try {
-                                googleTokenClient.requestAccessToken({ prompt: 'select_account' });
-                            } catch (e) {}
-                        }
-
-                        waitForGoogleLibrary(2500).then(function(ready) {
-                            if (ready && setupGoogleClients()) {
-                                var renderBox = document.getElementById('pp-google-rendered-btn');
-                                if (renderBox && !renderBox.hasChildNodes() && window.google.accounts.id) {
-                                    try {
-                                        window.google.accounts.id.renderButton(renderBox, {
-                                            type: 'standard',
-                                            theme: 'outline',
-                                            size: 'large',
-                                            text: 'continue_with',
-                                            shape: 'rectangular',
-                                            logo_alignment: 'left',
-                                            width: 320
-                                        });
-                                    } catch (e) {}
-                                }
-                                if (!isUserSignedIn() && window.google.accounts.id) {
-                                    try { window.google.accounts.id.prompt(); } catch (e) {}
-                                }
-                            }
-                        });
+                        }, 900);
                     }
 
                     function killLegacyOtpModal() {
@@ -2804,21 +2465,377 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 knownModals[i].remove();
                             }
                         }
-                        var allBtns = document.querySelectorAll('button, input[type="submit"]');
-                        for (var j = 0; j < allBtns.length; j++) {
-                            var txt = (allBtns[j].textContent || allBtns[j].value || '').trim();
-                            if (txt.indexOf('Continue & Send OTP') !== -1 || txt.indexOf('Send OTP') !== -1) {
-                                var parentOverlay = allBtns[j].closest('div[style*="fixed"], div[class*="modal"], div[id*="modal"]') || allBtns[j].parentElement?.parentElement;
-                                if (parentOverlay && parentOverlay.id !== 'pp-universal-auth-modal' && parentOverlay !== document.body) {
-                                    parentOverlay.remove();
-                                }
-                            }
-                        }
                     }
 
-                    waitForGoogleLibrary(2500).then(function(ready) {
-                        if (ready) setupGoogleClients();
-                    });
+                    function openUniversalSignInModal() {
+                        killLegacyOtpModal();
+
+                        if (isUserSignedIn()) {
+                            sessionStorage.removeItem('pp_open_google_auth');
+                            sessionStorage.removeItem('force_login_open');
+                            var existingModal = document.getElementById('pp-universal-auth-modal');
+                            if (existingModal) existingModal.remove();
+                            return;
+                        }
+
+                        if (document.getElementById('pp-universal-auth-modal')) return;
+
+                        var overlay = document.createElement('div');
+                        overlay.id = 'pp-universal-auth-modal';
+                        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(3px);';
+
+                        var card = document.createElement('div');
+                        card.style.cssText = 'background:#ffffff;max-width:420px;width:100%;border-radius:16px;padding:26px 22px;box-shadow:0 25px 50px rgba(0,0,0,0.35);text-align:center;position:relative;border:1px solid #e2e8f0;';
+
+                        var closeBtn = document.createElement('button');
+                        closeBtn.id = 'pp-auth-close-btn';
+                        closeBtn.type = 'button';
+                        closeBtn.setAttribute('aria-label', 'Close');
+                        closeBtn.style.cssText = 'position:absolute;top:12px;right:14px;background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:bold;color:#475569;cursor:pointer;';
+                        closeBtn.textContent = '✕';
+
+                        var logoImg = document.createElement('img');
+                        logoImg.src = '/favicon.png?v=${APP_VERSION}';
+                        logoImg.alt = 'Pioneers Prep';
+                        logoImg.style.cssText = 'width:50px;height:50px;border-radius:12px;margin-bottom:8px;object-fit:contain;';
+
+                        var heading = document.createElement('h3');
+                        heading.style.cssText = 'margin:0 0 6px 0;color:#0f172a;font-size:20px;font-weight:800;';
+                        heading.textContent = 'Sign in to Pioneers Prep';
+
+                        var subtitle = document.createElement('p');
+                        subtitle.style.cssText = 'margin:0 0 14px 0;color:#475569;font-size:13px;line-height:1.45;';
+                        subtitle.textContent = 'Enter your details below to receive a 6-digit verification OTP on your email.';
+
+                        var form = document.createElement('form');
+                        form.id = 'pp-otp-signin-form';
+                        form.noValidate = true;
+                        form.style.cssText = 'text-align:left;background:#f8fafc;padding:15px;border-radius:12px;border:1px solid #cbd5e1;';
+
+                        function makeFieldLabel(text) {
+                            var lbl = document.createElement('label');
+                            lbl.style.cssText = 'display:block;font-size:11.5px;font-weight:700;color:#334155;margin:0 0 4px 2px;text-transform:uppercase;letter-spacing:0.3px;';
+                            lbl.textContent = text;
+                            return lbl;
+                        }
+
+                        var inputBaseCss = 'width:100%;padding:10px 12px;border:1px solid #94a3b8;border-radius:8px;font-size:14.5px;box-sizing:border-box;margin-bottom:10px;background:#ffffff;color:#0f172a;';
+
+                        // 1. Full Name (Forced default UPPERCASE)
+                        var nameLabel = makeFieldLabel('Full Name');
+                        var nameInp = document.createElement('input');
+                        nameInp.id = 'pp-signin-name';
+                        nameInp.type = 'text';
+                        nameInp.autocomplete = 'name';
+                        nameInp.autocapitalize = 'characters';
+                        nameInp.spellcheck = false;
+                        nameInp.maxLength = 80;
+                        nameInp.placeholder = 'FULL NAME (E.G. RAHUL SHARMA)';
+                        nameInp.style.cssText = inputBaseCss + 'text-transform:uppercase;font-weight:600;';
+                        nameInp.addEventListener('input', function() {
+                            var start = this.selectionStart;
+                            var end = this.selectionEnd;
+                            var upper = this.value.toUpperCase();
+                            if (this.value !== upper) {
+                                this.value = upper;
+                                try { this.setSelectionRange(start, end); } catch (e) {}
+                            }
+                        });
+
+                        // 2. Email Address (Forced default lowercase)
+                        var emailLabel = makeFieldLabel('Email Address');
+                        var emailInp = document.createElement('input');
+                        emailInp.id = 'pp-signin-email';
+                        emailInp.type = 'email';
+                        emailInp.autocomplete = 'email';
+                        emailInp.inputMode = 'email';
+                        emailInp.autocapitalize = 'none';
+                        emailInp.setAttribute('autocorrect', 'off');
+                        emailInp.spellcheck = false;
+                        emailInp.maxLength = 120;
+                        emailInp.placeholder = 'student@gmail.com';
+                        emailInp.style.cssText = inputBaseCss + 'text-transform:lowercase;';
+                        emailInp.addEventListener('input', function() {
+                            var start = this.selectionStart;
+                            var end = this.selectionEnd;
+                            var lower = this.value.toLowerCase();
+                            if (this.value !== lower) {
+                                this.value = lower;
+                                try { this.setSelectionRange(start, end); } catch (e) {}
+                            }
+                        });
+
+                        // 3. Phone Number (+91 10-digit)
+                        var phoneLabel = makeFieldLabel('Phone Number');
+                        var phoneWrap = document.createElement('div');
+                        phoneWrap.style.cssText = 'display:flex;align-items:center;border:1px solid #94a3b8;border-radius:8px;background:#ffffff;margin-bottom:10px;overflow:hidden;';
+
+                        var phonePrefix = document.createElement('span');
+                        phonePrefix.style.cssText = 'padding:10px 10px;background:#e2e8f0;color:#1e293b;font-weight:700;font-size:14px;border-right:1px solid #cbd5e1;user-select:none;';
+                        phonePrefix.textContent = '+91';
+
+                        var phoneInp = document.createElement('input');
+                        phoneInp.id = 'pp-signin-phone';
+                        phoneInp.type = 'tel';
+                        phoneInp.autocomplete = 'tel-national';
+                        phoneInp.inputMode = 'numeric';
+                        phoneInp.maxLength = 10;
+                        phoneInp.placeholder = '10-digit mobile number';
+                        phoneInp.style.cssText = 'flex:1;padding:10px 12px;border:none;outline:none;font-size:14.5px;background:#ffffff;color:#0f172a;letter-spacing:0.5px;';
+                        phoneInp.addEventListener('input', function() {
+                            var digits = this.value.replace(/\D/g, '');
+                            if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+                            else if (digits.length === 11 && digits.indexOf('0') === 0) digits = digits.slice(1);
+                            this.value = digits.slice(0, 10);
+                        });
+                        phoneWrap.appendChild(phonePrefix);
+                        phoneWrap.appendChild(phoneInp);
+
+                        // 4. OTP Step Box (Revealed after Email OTP is sent)
+                        var otpBox = document.createElement('div');
+                        otpBox.id = 'pp-otp-verify-box';
+                        otpBox.style.cssText = 'display:none;margin-top:4px;padding-top:10px;border-top:1px dashed #cbd5e1;';
+
+                        var otpLabel = makeFieldLabel('Enter 6-Digit Email OTP');
+                        var codeInp = document.createElement('input');
+                        codeInp.id = 'pp-signin-otp';
+                        codeInp.type = 'text';
+                        codeInp.autocomplete = 'one-time-code';
+                        codeInp.inputMode = 'numeric';
+                        codeInp.maxLength = 6;
+                        codeInp.placeholder = '● ● ● ● ● ●';
+                        codeInp.style.cssText = 'width:100%;padding:11px 12px;border:2px solid #2563eb;border-radius:8px;font-size:18px;font-weight:800;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:8px;background:#ffffff;color:#0f172a;';
+                        codeInp.addEventListener('input', function() {
+                            this.value = this.value.replace(/\D/g, '').slice(0, 6);
+                        });
+
+                        var otpHelperRow = document.createElement('div');
+                        otpHelperRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;';
+
+                        var editDetailsBtn = document.createElement('button');
+                        editDetailsBtn.type = 'button';
+                        editDetailsBtn.style.cssText = 'background:none;border:none;color:#475569;text-decoration:underline;cursor:pointer;padding:0;font-size:12px;font-weight:600;';
+                        editDetailsBtn.textContent = 'Edit details';
+
+                        var resendBtn = document.createElement('button');
+                        resendBtn.type = 'button';
+                        resendBtn.disabled = true;
+                        resendBtn.style.cssText = 'background:none;border:none;color:#2563eb;cursor:pointer;padding:0;font-size:12px;font-weight:700;opacity:0.6;';
+                        resendBtn.textContent = 'Resend OTP (60s)';
+
+                        otpHelperRow.appendChild(editDetailsBtn);
+                        otpHelperRow.appendChild(resendBtn);
+                        otpBox.appendChild(otpLabel);
+                        otpBox.appendChild(codeInp);
+                        otpBox.appendChild(otpHelperRow);
+
+                        // Submit Button
+                        var submitBtn = document.createElement('button');
+                        submitBtn.id = 'pp-otp-submit-btn';
+                        submitBtn.type = 'submit';
+                        submitBtn.style.cssText = 'width:100%;padding:12px 14px;background:#2563eb;color:#ffffff;border:none;border-radius:9px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.25);';
+                        submitBtn.textContent = 'Sign In';
+
+                        var statusEl = document.createElement('div');
+                        statusEl.id = 'pp-otp-auth-status';
+                        statusEl.style.cssText = 'margin-top:10px;font-size:12.5px;font-weight:600;color:#2563eb;min-height:18px;line-height:1.4;';
+
+                        form.appendChild(nameLabel);
+                        form.appendChild(nameInp);
+                        form.appendChild(emailLabel);
+                        form.appendChild(emailInp);
+                        form.appendChild(phoneLabel);
+                        form.appendChild(phoneWrap);
+                        form.appendChild(otpBox);
+                        form.appendChild(submitBtn);
+
+                        card.appendChild(closeBtn);
+                        card.appendChild(logoImg);
+                        card.appendChild(heading);
+                        card.appendChild(subtitle);
+                        card.appendChild(form);
+                        card.appendChild(statusEl);
+                        overlay.appendChild(card);
+                        document.body.appendChild(overlay);
+
+                        var step = 'send';
+
+                        function setStatus(msg, color) {
+                            statusEl.style.color = color || '#2563eb';
+                            statusEl.textContent = msg;
+                        }
+
+                        function startResendCountdown(seconds) {
+                            stopResendCountdown();
+                            var left = Number(seconds) || 60;
+                            resendBtn.disabled = true;
+                            resendBtn.style.opacity = '0.6';
+                            resendBtn.textContent = 'Resend OTP (' + left + 's)';
+                            resendTimer = setInterval(function() {
+                                left--;
+                                if (left <= 0) {
+                                    stopResendCountdown();
+                                    resendBtn.disabled = false;
+                                    resendBtn.style.opacity = '1';
+                                    resendBtn.textContent = 'Resend OTP';
+                                } else {
+                                    resendBtn.textContent = 'Resend OTP (' + left + 's)';
+                                }
+                            }, 1000);
+                        }
+
+                        function sendOtpRequest() {
+                            var fullNameVal = (nameInp.value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+                            var emailVal = (emailInp.value || '').trim().toLowerCase();
+                            var phoneVal = (phoneInp.value || '').replace(/\D/g, '');
+
+                            nameInp.value = fullNameVal;
+                            emailInp.value = emailVal;
+                            phoneInp.value = phoneVal;
+
+                            if (fullNameVal.length < 2 || !/^[A-Z][A-Z\s.]{1,79}$/.test(fullNameVal)) {
+                                setStatus('Please enter your full name (letters only).', '#dc2626');
+                                nameInp.focus();
+                                return;
+                            }
+                            if (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1) {
+                                setStatus('Please enter a valid email address.', '#dc2626');
+                                emailInp.focus();
+                                return;
+                            }
+                            if (!/^[6-9]\d{9}$/.test(phoneVal)) {
+                                setStatus('Please enter a valid 10-digit Indian mobile number.', '#dc2626');
+                                phoneInp.focus();
+                                return;
+                            }
+
+                            submitBtn.disabled = true;
+                            resendBtn.disabled = true;
+                            submitBtn.textContent = 'Sending OTP to Email...';
+                            setStatus('Sending 6-digit verification code to ' + emailVal + '...', '#2563eb');
+
+                            fetch('/api/auth/otp/send', {
+                                method: 'POST',
+                                credentials: 'same-origin',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    fullName: fullNameVal,
+                                    email: emailVal,
+                                    phone: '+91' + phoneVal
+                                })
+                            })
+                            .then(function(r) { return r.json(); })
+                            .then(function(d) {
+                                submitBtn.disabled = false;
+                                if (!d || !d.success) {
+                                    submitBtn.textContent = step === 'verify' ? 'Verify OTP & Sign In' : 'Sign In';
+                                    setStatus((d && d.error) ? d.error : 'Could not send OTP. Please try again.', '#dc2626');
+                                    if (step === 'verify') {
+                                        resendBtn.disabled = false;
+                                        resendBtn.style.opacity = '1';
+                                    }
+                                    return;
+                                }
+                                step = 'verify';
+                                nameInp.readOnly = true;
+                                emailInp.readOnly = true;
+                                phoneInp.readOnly = true;
+                                nameInp.style.background = '#f1f5f9';
+                                emailInp.style.background = '#f1f5f9';
+                                phoneInp.style.background = '#f1f5f9';
+                                otpBox.style.display = 'block';
+                                submitBtn.style.background = '#059669';
+                                submitBtn.textContent = 'Verify OTP & Sign In';
+                                setStatus('6-digit OTP sent to ' + emailVal + '. Check your Inbox or Spam folder.', '#059669');
+                                startResendCountdown(d.cooldownSec || 60);
+                                codeInp.value = '';
+                                codeInp.focus();
+                            })
+                            .catch(function() {
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = step === 'verify' ? 'Verify OTP & Sign In' : 'Sign In';
+                                setStatus('Network error sending OTP. Please try again.', '#dc2626');
+                            });
+                        }
+
+                        function verifyOtpRequest() {
+                            var emailVal = (emailInp.value || '').trim().toLowerCase();
+                            var phoneVal = (phoneInp.value || '').replace(/\D/g, '');
+                            var codeVal = (codeInp.value || '').replace(/\D/g, '');
+
+                            if (codeVal.length !== 6) {
+                                setStatus('Please enter the 6-digit OTP sent to your email.', '#dc2626');
+                                codeInp.focus();
+                                return;
+                            }
+
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = 'Verifying OTP...';
+                            setStatus('Verifying your OTP and generating Student ID...', '#2563eb');
+
+                            fetch('/api/auth/otp/verify', {
+                                method: 'POST',
+                                credentials: 'same-origin',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    email: emailVal,
+                                    phone: '+91' + phoneVal,
+                                    code: codeVal
+                                })
+                            })
+                            .then(function(r) { return r.json(); })
+                            .then(function(d) {
+                                if (!d || !d.success) {
+                                    submitBtn.disabled = false;
+                                    submitBtn.textContent = 'Verify OTP & Sign In';
+                                    setStatus((d && d.error) ? d.error : 'Invalid or expired OTP.', '#dc2626');
+                                    return;
+                                }
+                                completePortalLogin(d);
+                            })
+                            .catch(function() {
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = 'Verify OTP & Sign In';
+                                setStatus('Network error verifying OTP. Please try again.', '#dc2626');
+                            });
+                        }
+
+                        form.addEventListener('submit', function(ev) {
+                            ev.preventDefault();
+                            if (step === 'send') sendOtpRequest();
+                            else verifyOtpRequest();
+                        });
+
+                        editDetailsBtn.addEventListener('click', function() {
+                            stopResendCountdown();
+                            step = 'send';
+                            nameInp.readOnly = false;
+                            emailInp.readOnly = false;
+                            phoneInp.readOnly = false;
+                            nameInp.style.background = '#ffffff';
+                            emailInp.style.background = '#ffffff';
+                            phoneInp.style.background = '#ffffff';
+                            otpBox.style.display = 'none';
+                            submitBtn.style.background = '#2563eb';
+                            submitBtn.textContent = 'Sign In';
+                            setStatus('', '#2563eb');
+                            nameInp.focus();
+                        });
+
+                        resendBtn.addEventListener('click', function() {
+                            if (resendBtn.disabled) return;
+                            sendOtpRequest();
+                        });
+
+                        overlay.addEventListener('click', function(ev) {
+                            if (ev.target === overlay || ev.target.id === 'pp-auth-close-btn') {
+                                stopResendCountdown();
+                                overlay.remove();
+                            }
+                        });
+
+                        setTimeout(function() { nameInp.focus(); }, 60);
+                    }
 
                     document.addEventListener('click', function(e) {
                         var logoutBtn = e.target ? e.target.closest('#nav-logout-btn') : null;
@@ -2826,12 +2843,13 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             e.preventDefault();
                             e.stopPropagation();
                             e.stopImmediatePropagation();
-                            window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '' };
+                            window.__PP_USER = { authenticated: false, firstName: '', lastName: '', email: '', studentId: '' };
                             localStorage.removeItem('pp_auth_provider');
                             localStorage.removeItem('pp_id_token');
                             localStorage.removeItem('pp_fname');
                             localStorage.removeItem('pp_lname');
                             localStorage.removeItem('pp_email');
+                            localStorage.removeItem('pp_student_id');
                             sessionStorage.clear();
                             fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).finally(function() {
                                 window.location.replace('/');
@@ -2844,7 +2862,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             e.preventDefault();
                             e.stopPropagation();
                             e.stopImmediatePropagation();
-                            openUniversalSignInModal(true);
+                            openUniversalSignInModal();
                             return;
                         }
 
@@ -2861,7 +2879,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                                 if (href && href.indexOf('/') === 0) {
                                     sessionStorage.setItem('pp_post_login_redirect', href);
                                 }
-                                openUniversalSignInModal(false);
+                                openUniversalSignInModal();
                             }
                         }
                     }, true);
@@ -2879,7 +2897,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         if (sessionStorage.getItem('pp_open_google_auth') === 'true' || sessionStorage.getItem('force_login_open') === 'true') {
                             sessionStorage.removeItem('pp_open_google_auth');
                             sessionStorage.removeItem('force_login_open');
-                            openUniversalSignInModal(false);
+                            openUniversalSignInModal();
                         }
                     });
                 })();

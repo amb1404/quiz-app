@@ -607,6 +607,48 @@ function clearHistoricalSubmissionsCache() {
 
 const USERS_FILE_PATH = path.join(ROOT_DIR, 'users.json');
 
+function normalizePhoneNumber(raw) {
+    if (raw === null || raw === undefined) return '';
+    const digits = String(raw).replace(/\D/g, '');
+    let ten = '';
+    if (digits.length === 10) {
+        ten = digits;
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+        ten = digits.slice(1);
+    } else if (digits.length === 12 && digits.startsWith('91')) {
+        ten = digits.slice(2);
+    }
+    if (!/^[6-9]\d{9}$/.test(ten)) return '';
+    return `+91${ten}`;
+}
+
+function normalizeFullName(raw) {
+    if (typeof raw !== 'string') return null;
+    const cleaned = raw.trim().replace(/\s+/g, ' ').toUpperCase();
+    if (cleaned.length < 2 || cleaned.length > 80) return null;
+    if (!/^[A-Z][A-Z\s.]{1,79}$/.test(cleaned)) return null;
+    const parts = cleaned.split(' ').filter(Boolean);
+    if (parts.length === 0) return null;
+    const firstName = parts[0].slice(0, 60);
+    const lastName = parts.length > 1 ? parts.slice(1).join(' ').slice(0, 60) : '.';
+    return { fullName: cleaned, firstName, lastName };
+}
+
+function generateStudentId(fullName, email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanName = String(fullName || '').trim().toUpperCase().replace(/[^A-Z\s]/g, '').replace(/\s+/g, ' ').trim();
+    const namePart = (cleanName.replace(/\s+/g, '').slice(0, 6) || 'STUDNT').toUpperCase();
+    const emailLocal = (cleanEmail.split('@')[0] || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+    const emailPart = (emailLocal.slice(0, 4) || 'USER').toUpperCase();
+    const hashPart = crypto
+        .createHash('sha256')
+        .update(`PP_STU_ID_V1|${cleanEmail}|${cleanName}`)
+        .digest('hex')
+        .slice(0, 4)
+        .toUpperCase();
+    return `PP-${namePart}-${emailPart}-${hashPart}`;
+}
+
 async function getRegisteredStudentProfile(rawEmail) {
     const cleanEmail = String(rawEmail || '').trim().toLowerCase();
     if (!cleanEmail) return null;
@@ -653,21 +695,80 @@ async function getRegisteredStudentProfile(rawEmail) {
     return null;
 }
 
-// Wipe local legacy OTP users.json once on startup
-try {
-    if (fs.existsSync(USERS_FILE_PATH)) fs.unlinkSync(USERS_FILE_PATH);
-} catch {}
+// Self-healing 1-to-1 phone lookup: automatically clears stale index if Admin deleted the student account
+async function getEmailByPhone(rawPhone) {
+    const cleanPhone = normalizePhoneNumber(rawPhone);
+    if (!cleanPhone) return null;
 
-async function saveRegisteredStudentProfile(rawEmail, firstName, lastName) {
+    let candidateEmail = '';
+    try {
+        const fromRedis = await stateStore.get(`user:phone_index:${cleanPhone}`);
+        if (fromRedis && typeof fromRedis === 'string') {
+            candidateEmail = fromRedis.trim().toLowerCase();
+        }
+    } catch {}
+
+    if (!candidateEmail) {
+        try {
+            if (fs.existsSync(USERS_FILE_PATH)) {
+                const usersMap = JSON.parse(await fs.promises.readFile(USERS_FILE_PATH, 'utf8')) || {};
+                for (const [em, prof] of Object.entries(usersMap)) {
+                    if (prof && prof.phone === cleanPhone) {
+                        candidateEmail = String(em).trim().toLowerCase();
+                        break;
+                    }
+                }
+            }
+        } catch {}
+    }
+
+    if (!candidateEmail) return null;
+
+    // Verify that the linked account still actively exists with this phone (respects Admin Delete Account)
+    const activeProfile = await getRegisteredStudentProfile(candidateEmail);
+    if (!activeProfile || activeProfile.phone !== cleanPhone) {
+        await stateStore.del(`user:phone_index:${cleanPhone}`).catch(() => {});
+        return null;
+    }
+
+    return candidateEmail;
+}
+
+async function saveRegisteredStudentProfile(rawEmail, firstName, lastName, extra = {}) {
     const cleanEmail = String(rawEmail || '').trim().toLowerCase();
+    const cleanFirst = String(firstName || '').trim().toUpperCase().slice(0, 60);
+    const cleanLast = String(lastName || '').trim().toUpperCase().slice(0, 60);
+
+    let existing = null;
+    try {
+        const rawExisting = await stateStore.get(`user:profile:${cleanEmail}`);
+        if (rawExisting) existing = typeof rawExisting === 'string' ? JSON.parse(rawExisting) : rawExisting;
+    } catch {}
+
+    const fullNameForId = cleanLast && cleanLast !== '.' ? `${cleanFirst} ${cleanLast}` : cleanFirst;
+    const finalPhone = extra.phone ? normalizePhoneNumber(extra.phone) : (existing && existing.phone ? existing.phone : '');
+    const finalStudentId = (existing && existing.studentId)
+        ? existing.studentId
+        : (extra.studentId ? String(extra.studentId).trim().toUpperCase() : generateStudentId(fullNameForId, cleanEmail));
+
     const profile = {
-        firstName: String(firstName || '').trim().toUpperCase().slice(0, 60),
-        lastName: String(lastName || '').trim().toUpperCase().slice(0, 60),
+        firstName: cleanFirst,
+        lastName: cleanLast,
         email: cleanEmail,
+        phone: finalPhone,
+        studentId: finalStudentId,
+        createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString(),
         updatedAt: new Date().toISOString()
     };
+
     const tenYearsSec = 60 * 60 * 24 * 365 * 10;
     await stateStore.set(`user:profile:${cleanEmail}`, profile, tenYearsSec);
+    if (finalPhone) {
+        await stateStore.set(`user:phone_index:${finalPhone}`, cleanEmail, tenYearsSec);
+    }
+    if (finalStudentId) {
+        await stateStore.set(`user:sid_index:${finalStudentId}`, cleanEmail, tenYearsSec);
+    }
 
     try {
         let usersMap = {};
@@ -719,6 +820,10 @@ module.exports = {
     queueSubmissionBackup,
     savePermanentStudentAttempt,
     getPermanentStudentAttempt,
+    normalizePhoneNumber,
+    normalizeFullName,
+    generateStudentId,
+    getEmailByPhone,
     getRegisteredStudentProfile,
     saveRegisteredStudentProfile
 };

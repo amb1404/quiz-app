@@ -152,6 +152,40 @@ function validatePublishResultBody(req, res, next) {
 // 3. CENTRALIZED ROUTE SCHEMA MAP (ALL STANDARD JSON & PARAMETERIZED ROUTES)
 // ============================================================================
 const EXACT_ROUTE_VALIDATORS = {
+    // --- Student Auth (Name + Email + Phone -> Email OTP) ---
+    'POST /api/auth/otp/send': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid sign-in payload.'];
+        const { fullName, email, phone } = req.body;
+        if (typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.trim().length > 80 || !/^[a-zA-Z][a-zA-Z\s.]{1,79}$/.test(fullName.trim())) {
+            return ['fullName', 'Please enter a valid full name (letters only).'];
+        }
+        if (!isValidEmail(email)) return ['email', 'Please enter a valid email address.'];
+        const phoneDigits = String(phone || '').replace(/\D/g, '');
+        const validPhone =
+            (phoneDigits.length === 10 && /^[6-9]\d{9}$/.test(phoneDigits)) ||
+            (phoneDigits.length === 11 && phoneDigits.startsWith('0') && /^[6-9]\d{9}$/.test(phoneDigits.slice(1))) ||
+            (phoneDigits.length === 12 && phoneDigits.startsWith('91') && /^[6-9]\d{9}$/.test(phoneDigits.slice(2)));
+        if (!validPhone) return ['phone', 'Please enter a valid 10-digit mobile number.'];
+        return null;
+    },
+    'POST /api/auth/otp/verify': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid OTP verification payload.'];
+        const { email, phone, code } = req.body;
+        if (!isValidEmail(email)) return ['email', 'Please enter a valid email address.'];
+        if (typeof code !== 'string' || !/^\d{6}$/.test(code.trim())) {
+            return ['code', 'Please enter the 6-digit OTP code.'];
+        }
+        if (phone !== undefined && phone !== '') {
+            const phoneDigits = String(phone).replace(/\D/g, '');
+            const validPhone =
+                (phoneDigits.length === 10 && /^[6-9]\d{9}$/.test(phoneDigits)) ||
+                (phoneDigits.length === 11 && phoneDigits.startsWith('0') && /^[6-9]\d{9}$/.test(phoneDigits.slice(1))) ||
+                (phoneDigits.length === 12 && phoneDigits.startsWith('91') && /^[6-9]\d{9}$/.test(phoneDigits.slice(2)));
+            if (!validPhone) return ['phone', 'Invalid mobile number format.'];
+        }
+        return null;
+    },
+
     // --- Payments ---
     'POST /api/create-order': (req) => {
         if (!isPlainObject(req.body)) return ['body', 'Invalid order payload.'];
