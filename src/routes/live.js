@@ -332,11 +332,37 @@ function extractAdminExplanation(q) {
     return typeof rawAdmin === 'string' ? rawAdmin.trim() : '';
 }
 
-function buildLiveStudentScorecard(realQuestions, studentAnswers) {
+function collectConductedQuestionIndices(board, ansField = 'answers') {
+    const conducted = new Set();
+    if (!board || typeof board !== 'object') return conducted;
+    for (const rec of Object.values(board)) {
+        if (!rec || typeof rec !== 'object') continue;
+        const ansMap = rec[ansField];
+        if (!ansMap || typeof ansMap !== 'object') continue;
+        for (const [k, entry] of Object.entries(ansMap)) {
+            const idx = Number(k);
+            if (!Number.isInteger(idx) || idx < 0 || !entry || typeof entry !== 'object') continue;
+            const hasMcqAns = entry.answer !== undefined && entry.answer !== null;
+            const hasManualScore =
+                entry.manualScore !== undefined &&
+                entry.manualScore !== null &&
+                entry.manualScore !== '' &&
+                Number.isFinite(Number(entry.manualScore));
+            if (hasMcqAns || hasManualScore) {
+                conducted.add(idx);
+            }
+        }
+    }
+    return conducted;
+}
+
+function buildLiveStudentScorecard(realQuestions, studentAnswers, conductedIndices = null) {
     let correct = 0;
     let incorrect = 0;
     let skipped = 0;
+    let countedTotal = 0;
     const breakdown = [];
+    const filterByConducted = conductedIndices instanceof Set;
 
     realQuestions.forEach((q, idx) => {
         const ansObj = studentAnswers
@@ -344,47 +370,93 @@ function buildLiveStudentScorecard(realQuestions, studentAnswers) {
             : undefined;
         const isNonMcq = isLiveQuestionNonMcq(q);
 
-        let status = 'Skipped';
-        let selectedText = 'Skipped';
+        const hasManualScore = Boolean(
+            isNonMcq &&
+            ansObj &&
+            ansObj.manualScore !== undefined &&
+            ansObj.manualScore !== null &&
+            ansObj.manualScore !== '' &&
+            Number.isFinite(Number(ansObj.manualScore))
+        );
+        const hasMcqAttempt = Boolean(
+            !isNonMcq &&
+            ansObj !== undefined &&
+            ansObj !== null &&
+            ansObj.answer !== undefined &&
+            ansObj.answer !== null
+        );
+        const hasStudentAttempt = isNonMcq ? hasManualScore : hasMcqAttempt;
+        const isConducted = !filterByConducted || conductedIndices.has(idx) || hasStudentAttempt;
+
+        let status = isConducted ? 'Skipped' : 'Not Asked';
+        let selectedText = isConducted ? 'Skipped' : 'Not Asked';
         let correctText = isNonMcq
             ? String(q.answer_text || q.model_answer || q.correct_answer || 'Oral / Manual Evaluation (1 Mark)')
             : (q.options?.[q.answer] !== undefined ? q.options[q.answer] : 'N/A');
 
-        if (isNonMcq) {
-            const hasManualScore = Boolean(
-                ansObj &&
-                ansObj.manualScore !== undefined &&
-                ansObj.manualScore !== null &&
-                ansObj.manualScore !== '' &&
-                Number.isFinite(Number(ansObj.manualScore))
-            );
-            if (hasManualScore) {
-                const marks = Math.max(0, Math.min(1, Math.round(Number(ansObj.manualScore) * 100) / 100));
-                correct = Math.round((correct + marks) * 100) / 100;
-                incorrect = Math.round((incorrect + (1 - marks)) * 100) / 100;
-                selectedText = `Oral Score: ${marks} / 1`;
-                status = marks >= 1 ? 'Correct' : (marks <= 0 ? 'Incorrect' : `Partial (${marks}/1)`);
-            } else {
-                skipped++;
-                selectedText = 'Not Scored / Skipped';
-                status = 'Skipped';
-            }
-        } else {
-            const attempted = ansObj !== undefined && ansObj !== null && ansObj.answer !== undefined && ansObj.answer !== null;
-            const studentOptIdx = attempted ? Number(ansObj.answer) : null;
-            if (attempted) {
-                if (studentOptIdx === q.answer) {
-                    correct = Math.round((correct + 1) * 100) / 100;
-                    status = 'Correct';
+        if (isConducted) {
+            countedTotal++;
+            if (isNonMcq) {
+                if (hasManualScore) {
+                    const marks = Math.max(0, Math.min(1, Math.round(Number(ansObj.manualScore) * 100) / 100));
+                    correct = Math.round((correct + marks) * 100) / 100;
+                    incorrect = Math.round((incorrect + (1 - marks)) * 100) / 100;
+                    selectedText = `Oral Score: ${marks} / 1`;
+                    status = marks >= 1 ? 'Correct' : (marks <= 0 ? 'Incorrect' : `Partial (${marks}/1)`);
                 } else {
-                    incorrect = Math.round((incorrect + 1) * 100) / 100;
-                    status = 'Incorrect';
+                    skipped++;
+                    selectedText = 'Not Scored / Skipped';
+                    status = 'Skipped';
                 }
-                selectedText = q.options?.[studentOptIdx] !== undefined ? q.options[studentOptIdx] : 'Unknown';
             } else {
-                skipped++;
+                const studentOptIdx = hasMcqAttempt ? Number(ansObj.answer) : null;
+                if (hasMcqAttempt) {
+                    if (studentOptIdx === q.answer) {
+                        correct = Math.round((correct + 1) * 100) / 100;
+                        status = 'Correct';
+                    } else {
+                        incorrect = Math.round((incorrect + 1) * 100) / 100;
+                        status = 'Incorrect';
+                    }
+                    selectedText = q.options?.[studentOptIdx] !== undefined ? q.options[studentOptIdx] : 'Unknown';
+                } else {
+                    skipped++;
+                }
             }
         }
+
+        let explanationText = '';
+        if (typeof extractStudentExplanation === 'function') {
+            explanationText = extractStudentExplanation(q);
+        } else {
+            let rawExp = q.explanation || q.Explanation || q.exp || q.solution || q.Solution || q.rationale || q.reason || q.details || q.desc || q.note || '';
+            if (!rawExp && q && typeof q === 'object') {
+                const expKey = Object.keys(q).find(k => !/^admin/i.test(k.trim()) && /^(exp|sol|rat|reas|desc|note)/i.test(k.trim()));
+                if (expKey) rawExp = q[expKey];
+            }
+            explanationText = String(rawExp || '').trim();
+        }
+
+        breakdown.push({
+            qNum: idx + 1,
+            question: q.question || 'N/A',
+            selectedText,
+            correctText,
+            status,
+            explanation: explanationText
+        });
+    });
+
+    return {
+        scorecard: {
+            correct,
+            incorrect,
+            skipped,
+            total: countedTotal
+        },
+        breakdown
+    };
+}
 
         breakdown.push({
             qNum: idx + 1,
@@ -491,9 +563,10 @@ function archiveLiveRoomReports(cleanId, state, options = {}) {
 
             const newSummaries = [];
             const newFullReports = {};
+            const conductedIndices = collectConductedQuestionIndices(board, ansField);
 
             for (const [studentName, studentRecord] of studentEntries) {
-                const { scorecard, breakdown } = buildLiveStudentScorecard(realQuestions, studentRecord[ansField] || {});
+                const { scorecard, breakdown } = buildLiveStudentScorecard(realQuestions, studentRecord[ansField] || {}, conductedIndices);
                 const percentage = scorecard.total > 0
                     ? Number(((scorecard.correct / scorecard.total) * 100).toFixed(1))
                     : 0.0;
@@ -1695,8 +1768,10 @@ function registerLiveRoutes(app, liveSocket) {
             const rawBoard = await stateStore.get(`live:board:${cleanId}`);
             const board = rawBoard ? (typeof rawBoard === 'string' ? JSON.parse(rawBoard) : rawBoard) : {};
             const studentRecord = board[studentName] || { answers: {}, answers2: {} };
-            const ansMap = useScreen === 2 ? (studentRecord.answers2 || {}) : (studentRecord.answers || {});
-            const { scorecard, breakdown } = buildLiveStudentScorecard(realQuestions, ansMap);
+            const ansField = useScreen === 2 ? 'answers2' : 'answers';
+            const ansMap = studentRecord[ansField] || {};
+            const conductedIndices = collectConductedQuestionIndices(board, ansField);
+            const { scorecard, breakdown } = buildLiveStudentScorecard(realQuestions, ansMap, conductedIndices);
 
             res.json({
                 success: true,
