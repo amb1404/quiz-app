@@ -458,28 +458,6 @@ function buildLiveStudentScorecard(realQuestions, studentAnswers, conductedIndic
     };
 }
 
-        breakdown.push({
-            qNum: idx + 1,
-            question: q.question || 'N/A',
-            selectedText,
-            correctText,
-            status,
-            explanation: extractStudentExplanation(q)
-        });
-    });
-
-    return {
-        scorecard: {
-            correct,
-            incorrect,
-            skipped,
-            total: realQuestions.length
-        },
-        breakdown
-    };
-}
-
-
 async function getPermanentLiveReportsIndex() {
     const mergedMap = new Map();
     try {
