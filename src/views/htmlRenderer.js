@@ -2787,7 +2787,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         nameInp.autocapitalize = 'characters';
                         nameInp.spellcheck = false;
                         nameInp.maxLength = 80;
-                        nameInp.placeholder = 'FULL NAME (E.G. RAHUL SHARMA)';
+                        nameInp.placeholder = 'FULL NAME';
                         nameInp.style.cssText = inputBaseCss + 'text-transform:uppercase;font-weight:600;';
                         nameInp.addEventListener('input', function() {
                             var start = this.selectionStart;
