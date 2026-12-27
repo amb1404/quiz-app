@@ -1,0 +1,442 @@
+{
+  "title": "Study of the First Element: Hydrogen - ICSE Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "ix",
+  "subject": "Chemistry",
+  "unit": "",
+  "chapter": "Study of the First Element - Hydrogen",
+  "topic": "Complete Chapter ICSE Exam MCQs & Numericals (25 Questions)",
+  "duration": 1000,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Hydrogen exhibits a unique dual nature in the Modern Periodic Table. Which pair of properties shows its similarity to Group 1 (Alkali Metals) and Group 17 (Halogens) respectively?",
+      "marks": 1,
+      "options": [
+        "Conducts electricity strongly as a gas like alkali metals; is a non-combustible inert element like halogens.",
+        "Forms unipositive H+ ions like alkali metals; exists as a diatomic gas (H2) like halogens.",
+        "Has seven valence electrons like alkali metals; forms divalent negative ions like halogens.",
+        "Exists as a solid metal at room temperature like alkali metals; forms basic oxides like halogens."
+      ],
+      "answer": 1,
+      "explanation": "Like Group 1 alkali metals, hydrogen has 1 valence electron and forms H+ ions (acting as a reducing agent); like Group 17 halogens, it is a non-metal forming diatomic molecules (H2) and hydride ions (H-).",
+      "adminExplanation": "Hydrogen (atomic number 1, electronic configuration: 1) holds a dual position:\n1. Resemblance to Alkali Metals (Group 1): Has 1 valence electron; loses 1 electron to form unipositive cation H+; acts as a strong reducing agent; combines with non-metals (halogens, oxygen, sulphur) like Na/K.\n2. Resemblance to Halogens (Group 17): Needs 1 electron to achieve noble gas duplet (He); gains 1 electron to form hydride anion H- (e.g., NaH, CaH2); is a non-metal and forms diatomic covalent molecules (H2 like F2, Cl2); has high ionisation energy.\nNote on history: Henry Cavendish discovered it in 1766 as 'inflammable air', and Antoine Lavoisier named it 'Hydrogen' (water-producer) in 1783.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row accurately compares the three isotopes of hydrogen—Protium (1H), Deuterium (2H), and Tritium (3H)—in terms of their neutron counts and nuclear stability?",
+      "marks": 1,
+      "options": [
+        "Protium: 1 proton, 1 neutron | Deuterium: 2 protons, 1 neutron | Tritium: 3 protons, 2 neutrons.",
+        "Protium: 0 neutrons (stable) | Deuterium: 1 neutron (stable) | Tritium: 2 neutrons (radioactive).",
+        "Protium: 1 neutron (stable) | Deuterium: 2 neutrons (stable) | Tritium: 3 neutrons (radioactive).",
+        "Protium: 0 neutrons (radioactive) | Deuterium: 1 neutron (stable) | Tritium: 2 neutrons (stable)."
+      ],
+      "answer": 1,
+      "explanation": "All three isotopes have 1 proton and 1 electron, differing only in neutrons: Protium has 0 (stable), Deuterium has 1 (stable), and Tritium has 2 (radioactive).",
+      "adminExplanation": "Isotopes have the same atomic number (Z = 1 proton) but different mass numbers (A):\n- Protium (1_1H): 1 proton, 0 neutrons, 1 electron (most abundant, ~99.98%, stable — the ONLY atom in the periodic table with zero neutrons!).\n- Deuterium (2_1H or D): 1 proton, 1 neutron, 1 electron (heavy hydrogen, stable; forms heavy water D2O).\n- Tritium (3_1H or T): 1 proton, 2 neutrons, 1 electron (radioactive β-emitter).\nCommon ICSE trap: Changing the number of protons across isotopes (Option 4)—changing protons changes the element itself!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When small pieces of potassium, sodium, and calcium are dropped separately into troughs of cold water, which observation accurately identifies CALCIUM?",
+      "marks": 1,
+      "options": [
+        "It sinks in water, reacts steadily without catching fire, and turns the water turbid milky white.",
+        "It floats rapidly on the surface, melts into a silvery globule, and burns with a lilac violet flame.",
+        "It shows absolutely no reaction with cold water and requires red-hot steam at 1000°C to liberate hydrogen.",
+        "It reacts explosively with cold water, producing a golden yellow flame and dense brown fumes."
+      ],
+      "answer": 0,
+      "explanation": "Unlike K (lilac flame) and Na (golden yellow flame), calcium sinks, reacts smoothly with cold water without igniting, and forms slightly soluble Ca(OH)2 that makes the water milky.",
+      "adminExplanation": "ICSE Selina cold-water reactivity comparisons (highly tested!):\n- Potassium (K): Floats, darts violently, melts, ignites H2 burning with a LILAC flame (2K + 2H2O -> 2KOH + H2).\n- Sodium (Na): Floats, melts into a silvery globule darting on the surface, burns with a GOLDEN YELLOW flame (2Na + 2H2O -> 2NaOH + H2).\n- Calcium (Ca): Denser than water so it SINKS; reacts smoothly and less vigorously (heat is insufficient to ignite H2); solution turns TURBID/MILKY due to sparingly soluble calcium hydroxide [Ca + 2H2O -> Ca(OH)2 + H2].\nNote: Magnesium reacts slowly with boiling water and briskly with steam; Iron requires red-hot steam.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When steam is passed over red-hot iron in a heated tube, iron reacts reversibly to liberate hydrogen. Which balanced equation and oxide name represent this reaction?",
+      "marks": 1,
+      "options": [
+        "Fe + H2O (cold) -> FeO + H2; ferrous oxide formed instantaneously at room temperature.",
+        "3Fe + 4H2O (steam) ⇌ Fe3O4 + 4H2; triferric tetroxide (magnetic oxide of iron).",
+        "2Fe + 3H2O (steam) -> Fe2O3 + 3H2; anhydrous ferric oxide formed irreversibly.",
+        "4Fe + 3H2O (steam) ⇌ 2Fe2O3 + 3H2; hydrated rust deposited along the cool glass walls."
+      ],
+      "answer": 1,
+      "explanation": "Red-hot iron reacts reversibly with steam according to 3Fe + 4H2O ⇌ Fe3O4 + 4H2, producing triferric tetroxide (magnetic oxide of iron).",
+      "adminExplanation": "Balanced equation: 3Fe + 4H2O (steam) ⇌ Fe3O4 + 4H2.\nKey ICSE board details:\n(1) The oxide formed is Fe3O4 (triferric tetroxide / ferroso-ferric oxide / magnetic oxide of iron), NOT Fe2O3 or FeO.\n(2) The reaction is REVERSIBLE (⇌): if hydrogen is not continuously swept out of the tube, H2 reduces Fe3O4 right back into iron and steam (Fe3O4 + 4H2 -> 3Fe + 4H2O).\n(3) Compare with Mg, Al, Zn + steam: these reactions are irreversible, forming MgO, Al2O3, and ZnO respectively.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Dilute nitric acid (HNO3) is generally NOT used to prepare hydrogen from metals because it is a strong oxidising agent that oxidises hydrogen to water. Which TWO metals are the notable exceptions that liberate H2 with very dilute (1%) cold HNO3?",
+      "marks": 1,
+      "options": [
+        "Copper and Silver",
+        "Lead and Aluminium",
+        "Magnesium and Manganese",
+        "Zinc and Iron"
+      ],
+      "answer": 2,
+      "explanation": "Only Magnesium (Mg) and Manganese (Mn) react with very dilute (~1%) cold nitric acid to evolve hydrogen gas.",
+      "adminExplanation": "Nitric acid (HNO3), even when dilute, is a powerful oxidising agent: it oxidises any nascent hydrogen produced into H2O while itself getting reduced to oxides of nitrogen (NO, NO2, etc.).\nSole ICSE exceptions: Very dilute (~1%) cold HNO3 reacts with MAGNESIUM and MANGANESE to liberate hydrogen gas:\n- Mg + 2HNO3 (very dil.) -> Mg(NO3)2 + H2↑\n- Mn + 2HNO3 (very dil.) -> Mn(NO3)2 + H2↑\nWhy distractors fail: Cu and Ag lie below hydrogen in the activity series; Zn, Fe, Pb, and Al yield nitrogen oxides with HNO3 instead of H2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Certain amphoteric metals react with hot concentrated alkalis (NaOH or KOH) to liberate hydrogen gas. Which set lists the three classic amphoteric metals taught in ICSE, along with the salt formed by zinc with NaOH?",
+      "marks": 1,
+      "options": [
+        "Sodium, Potassium, and Calcium; forms zinc hydroxide (Zn(OH)2).",
+        "Zinc, Aluminium, and Lead; forms sodium zincate (Na2ZnO2).",
+        "Iron, Copper, and Silver; forms sodium zincite (NaZnO).",
+        "Magnesium, Manganese, and Mercury; forms sodium meta-aluminate (NaAlO2)."
+      ],
+      "answer": 1,
+      "explanation": "Zinc, aluminium, and lead are amphoteric metals that react with hot conc. alkalis to evolve H2; zinc reacts with NaOH to form sodium zincate (Na2ZnO2).",
+      "adminExplanation": "Amphoteric metals (Zn, Al, Pb) react with BOTH acids and strong alkalis to displace hydrogen:\n1. Zinc: Zn + 2NaOH (hot conc.) -> Na2ZnO2 (sodium zincate) + H2↑\n2. Lead: Pb + 2NaOH -> Na2PbO2 (sodium plumbite) + H2↑\n3. Aluminium: 2Al + 2NaOH + 2H2O -> 2NaAlO2 (sodium meta-aluminate) + 3H2↑ (or 2Al + 6NaOH -> 2Na3AlO3 + 3H2 in fused alkali).\nICSE exam trap: Students frequently forget the '2' in Na2ZnO2 or omit '+ 2H2O' when balancing the aluminium + NaOH equation.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the laboratory preparation of hydrogen from zinc and dilute H2SO4 (or dil. HCl), why is GRANULATED zinc preferred over chemically pure zinc?",
+      "marks": 1,
+      "options": [
+        "Chemically pure zinc lies below hydrogen in the reactivity series and cannot displace H2.",
+        "Trace copper impurity in granulated zinc acts as a positive catalyst.",
+        "Chemically pure zinc explodes violently upon contact with cold dilute mineral acids.",
+        "Granulated zinc completely stops arsine and hydrogen sulphide impurities from forming."
+      ],
+      "answer": 1,
+      "explanation": "Granulated zinc contains a trace impurity of copper which acts as a catalyst, accelerating an otherwise very slow reaction with pure zinc.",
+      "adminExplanation": "Chemically pure zinc reacts extremely slowly with dilute HCl or dilute H2SO4. Granulated zinc (commercial zinc poured molten into cold water) offers two key advantages: (1) It contains minute traces of COPPER as an impurity, which forms microscopic galvanic couples and acts as a positive catalyst to speed up H2 evolution smoothly; (2) Its irregular granular surface increases contact area with the acid.\nNote: Trace impurities in granulated zinc actually *cause* trace gaseous impurities like H2S, AsH3, PH3 (so Option 3 is false!). Also note why conc. H2SO4 is not used: it oxidises Zn to liberate SO2 instead of H2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Hydrogen prepared from granulated zinc contains trace gaseous impurities. Match each impurity in Column I with the exact purifying/drying reagent used to remove it in Column II:\nP. Arsine (AsH3) and Phosphine (PH3) — (i) Caustic potash (KOH) solution\nQ. Hydrogen sulphide (H2S) — (ii) Fused calcium chloride (CaCl2)\nR. SO2, CO2, and NO2 — (iii) Silver nitrate (AgNO3) solution\nS. Moisture (water vapour) — (iv) Lead nitrate [Pb(NO3)2] solution",
+      "marks": 1,
+      "options": [
+        "P-(iii), Q-(i), R-(iv), S-(ii)",
+        "P-(iv), Q-(iii), R-(i), S-(ii)",
+        "P-(ii), Q-(iv), R-(i), S-(iii)",
+        "P-(iii), Q-(iv), R-(i), S-(ii)"
+      ],
+      "answer": 3,
+      "explanation": "AgNO3 absorbs AsH3/PH3 (iii), Pb(NO3)2 absorbs H2S (iv), KOH absorbs acidic gases SO2/CO2/NO2 (i), and fused CaCl2 dries moisture (ii).",
+      "adminExplanation": "One of the highest-frequency ICSE Class IX questions! Memorise the exact 4-washer purification train in sequence:\n- Washer 1: Silver nitrate (AgNO3) solution -> absorbs arsine (AsH3) and phosphine (PH3) [P -> iii].\n- Washer 2: Lead nitrate [Pb(NO3)2] solution -> absorbs hydrogen sulphide (H2S) as black PbS precipitate [Q -> iv].\n- Washer 3: Caustic potash (KOH) solution -> absorbs acidic oxides CO2, SO2, and NO2 [R -> i].\n- Drying tower 4: Fused anhydrous calcium chloride (CaCl2) [or P2O5 / CaO] -> absorbs moisture [S -> ii].\nWhy NOT conc. H2SO4 to dry H2? Mixing moist gas with conc. H2SO4 evolves heat that can ignite hydrogen or cause H2SO4 to react slightly with H2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which two safety precautions are strictly observed during the laboratory preparation of hydrogen using a flat-bottomed flask and thistle funnel?",
+      "marks": 1,
+      "options": [
+        "Lower end of the thistle funnel must stay above the acid level, and a burning candle must be kept beside the delivery tube.",
+        "The apparatus corks must be left slightly loose to let air enter freely into the generating flask.",
+        "Lower end of the thistle funnel must dip below the acid level, and the first few bubbles of gas must be discarded.",
+        "The flask must be heated strongly over a Bunsen flame, and concentrated nitric acid must be poured rapidly."
+      ],
+      "answer": 2,
+      "explanation": "Dipping the thistle funnel below the acid stops H2 escaping up the stem, and discarding initial bubbles removes the explosive air–hydrogen mixture from the flask.",
+      "adminExplanation": "Essential lab safety precautions from Selina Ch. 6:\n(1) Airtight apparatus—hydrogen leaks easily due to tiny molecular size and forms an explosive mixture with air.\n(2) No naked flame near the apparatus—prevents ignition/explosion.\n(3) Lower tip of the thistle funnel MUST dip beneath the acid surface—otherwise hydrogen escapes straight out through the funnel instead of the delivery tube.\n(4) Discard initial gas bubbles—the first gas expelled contains air originally trapped in the flask; collecting it gives an explosive H2–air mixture.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "In the laboratory preparation of hydrogen (Zn + H2SO4 -> ZnSO4 + H2), what mass of hydrogen gas and zinc sulphate are respectively produced when 32.5 g of zinc reacts completely with excess dilute sulphuric acid? (Atomic masses: Zn = 65, S = 32, O = 16, H = 1)",
+      "marks": 1,
+      "options": [
+        "1.0 g of H2 and 161.0 g of ZnSO4",
+        "2.0 g of H2 and 161.0 g of ZnSO4",
+        "1.0 g of H2 and 80.5 g of ZnSO4",
+        "0.5 g of H2 and 40.25 g of ZnSO4"
+      ],
+      "answer": 2,
+      "explanation": "65 g of Zn yields 2 g of H2 and 161 g of ZnSO4. Therefore, 32.5 g (half of 65 g) yields 1.0 g of H2 and 80.5 g of ZnSO4.",
+      "adminExplanation": "Given: Balanced equation: Zn + H2SO4 -> ZnSO4 + H2; Mass of Zn = 32.5 g; Atomic masses: Zn = 65, S = 32, O = 16, H = 1.\nStep 1 (Calculate formula masses from balanced equation):\n- 1 mole of Zn = 65 g\n- 1 mole of H2 = 2 × 1 = 2 g\n- 1 mole of ZnSO4 = 65 + 32 + 4(16) = 65 + 32 + 64 = 161 g\nStep 2 (Find reacting proportion):\nRatio of Zn used = 32.5 / 65 = 0.5 (half).\nStep 3 (Calculate product masses):\n- Mass of H2 liberated = 0.5 × 2 g = 1.0 g.\n- Mass of ZnSO4 formed = 0.5 × 161 g = 80.5 g.\nFinal Answer: 1.0 g of H2 and 80.5 g of ZnSO4.\nCommon ICSE trap: Forgetting hydrogen is diatomic (H2 = 2, not 1), which leads to the wrong 0.5 g distractor.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the industrial manufacture of hydrogen by the Bosch Process, which row correctly pairs Step 1 (water gas production) and Step 2 (water-gas shift) with their temperatures, catalysts, and thermal nature?",
+      "marks": 1,
+      "options": [
+        "Step 1: 1000°C (endothermic) | Step 2: 450°C with Fe2O3 catalyst, Cr2O3 promoter (exothermic).",
+        "Step 1: Methane + water at 100°C (endothermic) | Step 2: Water gas + air at 800°C with V2O5 catalyst (exothermic).",
+        "Step 1: Coal + oxygen at 200°C (exothermic) | Step 2: CO2 + H2 at 450°C with MnO2 catalyst (endothermic).",
+        "Step 1: Coke + steam at 450°C (exothermic) | Step 2: Water gas + steam at 1000°C with Ni catalyst (endothermic)."
+      ],
+      "answer": 0,
+      "explanation": "Bosch Process Step 1 forms water gas (CO + H2) endothermically at 1000°C; Step 2 oxidises CO to CO2 exothermically at 450°C using Fe2O3 catalyst and Cr2O3 promoter.",
+      "adminExplanation": "Complete Bosch Process reaction scheme (a guaranteed ICSE Class 9 exam topic!):\n- Step 1 (Production of Water Gas — ENDOTHERMIC):\n  C (white-hot coke) + H2O (steam) --(1000°C)--> [CO + H2] (water gas) − Δ\n  (Because this cools the coke bed, a blast of air is passed intermittently to reheat coke back to ~1000°C.)\n- Step 2 (Reduction of steam to hydrogen by CO — EXOTHERMIC):\n  [CO + H2] + H2O (excess steam) --(450°C, Fe2O3 catalyst / Cr2O3 promoter)--> CO2 + 2H2 + Δ\nCommon ICSE trap: Swapping the catalyst (Fe2O3, ferric oxide) and promoter (Cr2O3, chromic oxide), or confusing which step is endothermic vs. exothermic.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the final purification stage of the Bosch Process, how are carbon dioxide (CO2) and unreacted carbon monoxide (CO) respectively removed from the hydrogen gas mixture?",
+      "marks": 1,
+      "options": [
+        "Both CO2 and CO are removed simultaneously by passing the gas mixture through dilute hydrochloric acid.",
+        "CO2 is absorbed by ammoniacal cuprous chloride; CO is absorbed by silver nitrate solution.",
+        "CO2: cold water at 30 atm (or KOH); CO: ammoniacal cuprous chloride (CuCl).",
+        "CO2 is removed by fused calcium chloride; CO is removed by passing through cold water at 1 atm."
+      ],
+      "answer": 2,
+      "explanation": "In the Bosch Process, CO2 is removed by cold water under 30 atm pressure (or KOH), and trace unreacted CO is absorbed by ammoniacal cuprous chloride (CuCl).",
+      "adminExplanation": "Step 3 (Separation of H2 from CO2 and unreacted CO in Bosch Process):\n1. Removal of CO2: Gas mixture is forced through cold water under ~30 atm pressure (CO2 dissolves readily under pressure while H2 stays insoluble), OR passed through caustic potash (2KOH + CO2 -> K2CO3 + H2O).\n2. Removal of unreacted CO: Passed through ammoniacal cuprous chloride (CuCl) solution, which forms an addition compound:\n   CuCl + CO + 2H2O -> CuCl·CO·2H2O.\nPure hydrogen gas is left behind. Exam trap: Students often reverse the two absorbents (CO2 vs. CO) or confuse CuCl with CuCl2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "During the electrolysis of acidulated water (2H2O -> 2H2 + O2): (i) if 35 cm^3 of oxygen gas is collected at the anode, what volume of hydrogen is collected at the cathode? (ii) What masses of H2 and O2 are obtained by electrolysing 36 g of water? (H = 1, O = 16)",
+      "marks": 1,
+      "options": [
+        "(i) 70 cm^3 of H2; (ii) 4 g of H2 and 32 g of O2",
+        "(i) 17.5 cm^3 of H2; (ii) 2 g of H2 and 34 g of O2",
+        "(i) 35 cm^3 of H2; (ii) 18 g of H2 and 18 g of O2",
+        "(i) 70 cm^3 of H2; (ii) 12 g of H2 and 24 g of O2"
+      ],
+      "answer": 0,
+      "explanation": "Electrolysis liberates H2 and O2 in a 2 : 1 volume ratio (70 cm^3 H2 at cathode) and a 1 : 8 mass ratio (4 g H2 and 32 g O2 from 36 g water).",
+      "adminExplanation": "Given: Balanced equation 2H2O -> 2H2 (cathode) + O2 (anode); Volume of O2 = 35 cm^3; Mass of H2O = 36 g; Atomic masses: H = 1, O = 16.\nPart (i) — Volume at Cathode:\nFrom the balanced equation, Volume of H2 : Volume of O2 = 2 : 1.\n=> Volume of H2 = 2 × 35 cm^3 = 70 cm^3 (collected at the negative cathode).\nPart (ii) — Masses from 36 g of H2O:\nMass of 2 moles of H2O = 2 × [2(1) + 16] = 2 × 18 = 36 g.\nThis directly yields 2 moles of H2 = 2 × 2 = 4 g, and 1 mole of O2 = 2 × 16 = 32 g.\n(Check conservation of mass: 4 g + 32 g = 36 g; mass ratio H : O = 1 : 8.)\nFinal Answer: (i) 70 cm^3 of H2; (ii) 4 g of H2 and 32 g of O2.\nCommon ICSE trap: Swapping cathode/anode volumes (giving 17.5 cm^3) or using the 2:1 volume ratio as a 2:1 mass ratio (giving 24 g and 12 g).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Hydrogen is the lightest known gas, yet modern meteorological (weather) balloons are filled with helium instead of pure hydrogen. Why, and what happens when a burning splinter is brought near a test tube containing a mixture of hydrogen and air?",
+      "marks": 1,
+      "options": [
+        "Helium is lighter than hydrogen; the H2–air mixture extinguishes the splinter silently without any flame.",
+        "Hydrogen is heavier than humid clouds; the H2–air mixture rekindles a glowing wooden splinter brightly.",
+        "Helium is non-combustible while H2 is inflammable; H2–air burns with a 'pop' sound.",
+        "Hydrogen dissolves completely in atmospheric nitrogen; the H2–air mixture turns fresh lime water milky."
+      ],
+      "answer": 2,
+      "explanation": "Hydrogen is highly inflammable (risk of explosion), so non-combustible helium is preferred for balloons; an H2–air mixture ignites with a characteristic 'pop' sound and pale blue flame.",
+      "adminExplanation": "Key Selina facts on hydrogen's physical & chemical tests:\n1. Density: Hydrogen is the lightest gas (vapour density = 1; air ≈ 14.4), lighter even than helium (VD = 2). However, H2 is highly combustible and explosive with air, whereas He is chemically inert and non-combustible—making He (or a safe non-explosive He–H2 blend) preferred for weather balloons.\n2. Flame test: Pure H2 burns quietly with a pale blue flame forming water droplets; a mixture of H2 and air explodes with a characteristic 'POP' sound.\nDistractor notes: Rekindling a glowing splinter is the test for O2; turning lime water milky is the test for CO2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "60 cm^3 of hydrogen gas and 40 cm^3 of oxygen gas are mixed in a eudiometer tube and sparked (2H2 + O2 -> 2H2O). After cooling back to room temperature, what gas and volume remain unreacted?",
+      "marks": 1,
+      "options": [
+        "30 cm^3 of oxygen",
+        "10 cm^3 of hydrogen",
+        "20 cm^3 of hydrogen",
+        "10 cm^3 of oxygen"
+      ],
+      "answer": 3,
+      "explanation": "Since H2 and O2 combine in a 2 : 1 volume ratio, 60 cm^3 of H2 consumes exactly 30 cm^3 of O2, leaving 40 − 30 = 10 cm^3 of unreacted oxygen.",
+      "adminExplanation": "Given: Balanced equation 2H2 (g) + O2 (g) -> 2H2O (l); Initial volumes: V(H2) = 60 cm^3, V(O2) = 40 cm^3.\nStep 1 (Determine combining volume ratio):\n2 volumes of H2 combine with 1 volume of O2.\nStep 2 (Identify limiting reactant):\nTo react completely with 60 cm^3 of H2, volume of O2 needed = 60 / 2 = 30 cm^3.\nSince 40 cm^3 of O2 is available (> 30 cm^3), H2 is completely consumed (limiting reactant) and O2 is in excess.\nStep 3 (Calculate residual gas at room temperature):\nOn cooling to room temperature, H2O condenses to liquid water of negligible volume.\nRemaining unreacted O2 = 40 cm^3 − 30 cm^3 = 10 cm^3.\nFinal Answer: 10 cm^3 of oxygen.\nCommon ICSE trap: Assuming 1 : 1 combining volumes (subtracting 60 − 40 = 20 cm^3 H2).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "How does hydrogen gas react with chlorine gas (H2 + Cl2 -> 2HCl) under different light conditions?",
+      "marks": 1,
+      "options": [
+        "Explodes violently in total darkness, reacts slowly in direct sunlight, and stops in diffused light.",
+        "Reacts smoothly at 0°C in total darkness only when platinum foil is completely absent.",
+        "Requires red-hot iron at 1000°C because hydrogen and chlorine never react at room temperature.",
+        "No reaction in dark, smooth in diffused sunlight, explosive in direct sunlight."
+      ],
+      "answer": 3,
+      "explanation": "Hydrogen and chlorine do not react in the dark, combine smoothly in diffused sunlight, and react with an explosion in direct sunlight to form HCl gas.",
+      "adminExplanation": "Reaction: H2 + Cl2 -> 2HCl.\n- In dark: Zero reaction.\n- In diffused sunlight: Smooth photochemical combination forming colourless hydrogen chloride gas.\n- In direct sunlight: Explosive reaction (photochemical chain reaction).\nAlso remember hydrogen's reaction with other non-metals in Selina:\n- With N2 (Haber process): N2 + 3H2 ⇌ 2NH3 (450–500°C, 200–900 atm, finely divided Fe catalyst, Mo promoter).\n- With molten S: H2 + S -> H2S (rotten egg smell).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When dry hydrogen gas is passed over heated black copper(II) oxide (CuO) and yellow lead(II) oxide (PbO) separately, what colour changes occur—and which group of metal oxides CANNOT be reduced by hydrogen?",
+      "marks": 1,
+      "options": [
+        "Both CuO and PbO turn bright white; only oxides of Ag and Hg resist reduction by H2.",
+        "CuO turns green and PbO turns black; oxides of Zn and Fe cannot be reduced by H2 under any condition.",
+        "CuO turns silvery-grey and PbO turns reddish-brown; oxides of Cu, Pb, and Fe are not reduced by H2.",
+        "CuO turns reddish-brown, PbO turns silvery-grey; K, Na, Ca, Mg, Al oxides resist H2."
+      ],
+      "answer": 3,
+      "explanation": "H2 reduces black CuO to reddish-brown Cu and yellow PbO to silvery-grey Pb; strongly electropositive metal oxides (K, Na, Ca, Mg, Al) have too high an affinity for oxygen to be reduced by H2.",
+      "adminExplanation": "Reducing action of Hydrogen on heated metallic oxides (Selina Ch. 6):\n- CuO (black) + H2 --(heat)--> Cu (reddish-brown/pinkish-red) + H2O\n- PbO (yellow litharge) + H2 --(heat)--> Pb (silvery-grey) + H2O\n- Fe3O4 (black) + 4H2 --(heat)--> 3Fe (greyish-black) + 4H2O\n- ZnO (white/yellow when hot) is NOT reduced by H2 (though ZnO is reduced by carbon).\n- Oxides of very reactive metals high in the activity series (K2O, Na2O, CaO, MgO, Al2O3) are extremely stable and CANNOT be reduced by hydrogen, carbon, or CO.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "Dry hydrogen gas is passed in excess over 16 g of heated black copper(II) oxide (CuO + H2 -> Cu + H2O) until reduction is complete. What masses of reddish-brown copper and water are formed? (Cu = 64, O = 16, H = 1)",
+      "marks": 1,
+      "options": [
+        "14.4 g of Cu and 3.6 g of H2O",
+        "12.8 g of Cu and 1.8 g of H2O",
+        "6.4 g of Cu and 1.8 g of H2O",
+        "12.8 g of Cu and 3.6 g of H2O"
+      ],
+      "answer": 3,
+      "explanation": "RMM of CuO = 80, so 16 g is 0.2 mol. This produces 0.2 × 64 = 12.8 g of Cu and 0.2 × 18 = 3.6 g of H2O.",
+      "adminExplanation": "Given: Balanced equation CuO + H2 -> Cu + H2O; Mass of CuO = 16 g; Atomic masses: Cu = 64, O = 16, H = 1.\nStep 1 (Calculate molar masses):\n- CuO = 64 + 16 = 80 g\n- Cu = 64 g\n- H2O = 2(1) + 16 = 18 g\nStep 2 (Find reacting fraction / moles of CuO):\nMoles of CuO = 16 / 80 = 1 / 5 = 0.2 mol.\nStep 3 (Calculate masses of products):\n- Mass of Cu formed = 0.2 × 64 g = 12.8 g.\n- Mass of H2O formed = 0.2 × 18 g = 3.6 g.\n(Verification: Mass of H2 consumed = 0.2 × 2 = 0.4 g; Reactants = 16 + 0.4 = 16.4 g = Products = 12.8 + 3.6 = 16.4 g.)\nFinal Answer: 12.8 g of Cu and 3.6 g of H2O.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which catalyst and temperature are required in the commercial hydrogenation of liquid vegetable oils into solid vanaspati ghee, and what flame temperature is achieved by an oxy-hydrogen torch used in welding?",
+      "marks": 1,
+      "options": [
+        "Iron(III) oxide catalyst at 1000°C; oxy-hydrogen flame reaches ~450°C.",
+        "Manganese dioxide catalyst at 500°C; oxy-hydrogen flame reaches ~6000°C.",
+        "Finely divided nickel catalyst at ~200°C; oxy-hydrogen flame reaches ~2800°C.",
+        "Platinum gauze catalyst at 0°C; oxy-hydrogen flame reaches ~900°C."
+      ],
+      "answer": 2,
+      "explanation": "Hydrogenation of vegetable oils uses finely divided nickel at ~200°C, and burning H2 in pure O2 produces an oxy-hydrogen flame at ~2800°C for cutting and welding metals.",
+      "adminExplanation": "High-yield industrial uses of hydrogen in Selina Class IX:\n1. Hydrogenation of oils: Passing H2 through liquid unsaturated vegetable oil in the presence of finely divided NICKEL (Ni) catalyst at ~200°C (under pressure) saturates double bonds to form solid vanaspati ghee.\n2. Oxy-hydrogen flame: Burning H2 in pure O2 produces a very high temperature (~2800°C) used for welding and cutting metals and melting platinum/quartz.\n3. Other uses: Liquid H2 as rocket fuel (high calorific value, non-polluting H2O exhaust); manufacture of NH3 (Haber process), HCl, and methyl alcohol; extraction of metals like tungsten and molybdenum.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "Heavy water (D2O) is formed by the isotope Deuterium (mass number 2, atomic number 1) with ordinary Oxygen (mass number 16, atomic number 8). What is the Relative Molecular Mass (RMM) of D2O, and how many MORE neutrons does one molecule of D2O contain than one molecule of ordinary water (H2O)?",
+      "marks": 1,
+      "options": [
+        "RMM = 20; 2 more neutrons",
+        "RMM = 20; 4 more neutrons",
+        "RMM = 19; 1 more neutron",
+        "RMM = 22; 2 more neutrons"
+      ],
+      "answer": 0,
+      "explanation": "RMM of D2O = 2(2) + 16 = 20. Each D atom has 1 neutron while each H atom has 0 neutrons, so D2O has 2 more neutrons than H2O (10 vs. 8).",
+      "adminExplanation": "Given: Deuterium (2_1D): atomic mass = 2, protons = 1, neutrons = 2 − 1 = 1; Protium (1_1H): atomic mass = 1, protons = 1, neutrons = 1 − 1 = 0; Oxygen (16_8O): atomic mass = 16, protons = 8, neutrons = 16 − 8 = 8.\nStep 1 (Relative Molecular Mass of D2O):\nRMM(D2O) = 2(2) + 16 = 4 + 16 = 20 (compared to RMM of H2O = 18).\nStep 2 (Total neutrons per molecule):\n- Neutrons in D2O = 2(1) + 8 = 10 neutrons.\n- Neutrons in H2O = 2(0) + 8 = 8 neutrons.\nStep 3 (Difference):\n10 − 8 = 2 more neutrons in D2O.\nFinal Answer: RMM = 20; 2 more neutrons.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "According to the modern electronic concept of oxidation and reduction, which of the following ionic half-reactions represents OXIDATION?",
+      "marks": 1,
+      "options": [
+        "Fe2+ -> Fe3+ + e-",
+        "Cl2 + 2e- -> 2Cl-",
+        "2H+ + 2e- -> H2",
+        "Cu2+ + 2e- -> Cu"
+      ],
+      "answer": 0,
+      "explanation": "Oxidation is the LOSS of electrons (OIL); Fe2+ loses one electron to become Fe3+, increasing its positive charge.",
+      "adminExplanation": "Electronic concept (OIL RIG — Oxidation Is Loss, Reduction Is Gain of electrons):\n- Fe2+ -> Fe3+ + e- : Loss of 1 electron (increase in positive valency from +2 to +3) => OXIDATION.\n- Cl2 + 2e- -> 2Cl- : Gain of electrons => REDUCTION.\n- Cu2+ + 2e- -> Cu : Gain of electrons (decrease in positive valency) => REDUCTION.\n- 2H+ + 2e- -> H2 : Gain of electrons => REDUCTION.\nRemember: An oxidising agent ACCEPTS electrons (gets reduced), while a reducing agent DONATES electrons (gets oxidised).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the redox reaction H2S + Cl2 -> 2HCl + S, identify the substance OXIDISED and the OXIDISING AGENT respectively.",
+      "marks": 1,
+      "options": [
+        "Substance oxidised: S; Oxidising agent: HCl",
+        "Substance oxidised: H2S; Oxidising agent: Cl2",
+        "Substance oxidised: Cl2; Oxidising agent: H2S",
+        "Substance oxidised: HCl; Oxidising agent: S"
+      ],
+      "answer": 1,
+      "explanation": "H2S loses hydrogen to form S (so H2S is oxidised), while Cl2 gains hydrogen to form HCl (so Cl2 is reduced and acts as the oxidising agent).",
+      "adminExplanation": "Step-by-step analysis of H2S + Cl2 -> 2HCl + S:\n1. H2S -> S : Removal of hydrogen => H2S is OXIDISED (therefore H2S acts as the REDUCING AGENT).\n2. Cl2 -> 2HCl : Addition of hydrogen => Cl2 is REDUCED (therefore Cl2 acts as the OXIDISING AGENT).\nCommon ICSE trap: Naming a PRODUCT (HCl or S) as the oxidising/reducing agent! Remember: Substance oxidised, substance reduced, oxidising agent, and reducing agent are ALWAYS chosen from the REACTANT side.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the reaction 2FeCl3 + H2S -> 2FeCl2 + 2HCl + S, why is iron(III) chloride (FeCl3) said to be REDUCED?",
+      "marks": 1,
+      "options": [
+        "Because FeCl3 gains an additional electronegative chlorine atom per formula unit.",
+        "Because Fe3+ loses an electron to increase its positive valency.",
+        "Because FeCl3 loses hydrogen atoms directly to form solid yellow sulphur.",
+        "Because Fe3+ gains an electron to become Fe2+ (and loses electronegative chlorine)."
+      ],
+      "answer": 3,
+      "explanation": "In converting from FeCl3 to FeCl2, iron loses an electronegative element (chlorine) and Fe3+ gains an electron to become Fe2+—both define reduction.",
+      "adminExplanation": "In 2FeCl3 + H2S -> 2FeCl2 + 2HCl + S:\n- Classical view: Ratio of electronegative Cl per Fe drops from 3 to 2 (removal of electronegative element = REDUCTION).\n- Electronic view: Fe3+ + e- -> Fe2+ (gain of electron / decrease in positive valency = REDUCTION).\nThus FeCl3 is reduced and acts as the OXIDISING AGENT, while H2S (S2- -> S + 2e-) is oxidised and acts as the REDUCING AGENT.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Lead does not react continuously with dilute hydrochloric acid or dilute sulphuric acid to liberate hydrogen gas steadily.\nReason (R): An insoluble protective coating of lead(II) chloride (PbCl2) or lead(II) sulphate (PbSO4) forms over the metal surface, stopping further contact with the acid.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Although lead lies slightly above hydrogen in the activity series, the reaction halts immediately because insoluble PbCl2 or PbSO4 coats the metal and blocks further acid attack.",
+      "adminExplanation": "Lead (Pb) sits just above H in the metal activity series, so initially it begins to displace H2 from dilute HCl or H2SO4:\n- Pb + 2HCl -> PbCl2↓ + H2\n- Pb + H2SO4 -> PbSO4↓ + H2\nHowever, both PbCl2 (in cold water) and PbSO4 are INSOLUBLE salts that immediately form an impervious crust over the lead piece, preventing fresh acid from touching the metal and stopping hydrogen evolution. Both A and R are true, and R directly explains A.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): In the laboratory preparation of hydrogen, the gas is collected by the downward displacement of water rather than by the downward displacement of air.\nReason (R): Hydrogen is denser than air and highly soluble in cold water.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is false: hydrogen is the lightest gas and virtually insoluble in water; it is NOT collected in air because hydrogen forms an explosive mixture with air.",
+      "adminExplanation": "Classic high-level ICSE Assertion-Reason question! Assertion A is TRUE: lab hydrogen is collected over water (downward displacement of water). Reason R is completely FALSE on both counts: (1) Hydrogen is the LIGHTEST gas (much less dense than air, NOT denser); (2) Hydrogen is VIRTUALLY INSOLUBLE in water (that's why it CAN be collected over water!). The real reason it is not collected by downward displacement of air despite being lighter than air is that hydrogen mixes with air to form a dangerously explosive mixture.",
+      "diagram_required": false
+    }
+  ]
+}
