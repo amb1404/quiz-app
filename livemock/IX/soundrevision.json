@@ -1,0 +1,357 @@
+{
+  "title": "Sound Energy (Propagation of Sound Waves) - ICSE Class IX Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "ix",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Propagation of Sound Waves",
+  "topic": "Complete Chapter ICSE Exam MCQs & Numericals (20 Questions)",
+  "duration": 1500,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which set of three properties must a material medium possess in order to propagate sound waves efficiently?",
+      "marks": 1,
+      "options": [
+        "Elasticity, inertia, and extremely high viscosity to dampen oscillations.",
+        "Rigidity, zero mass per unit volume, and complete opacity to visible light.",
+        "Elasticity, inertia, and negligible friction.",
+        "High conductivity, low density, and magnetism."
+      ],
+      "answer": 2,
+      "explanation": "A medium needs elasticity (to return particles to their mean position), inertia (to store mechanical energy and overshoot), and negligible friction (so energy is not lost rapidly).",
+      "adminExplanation": "Selina Class IX Ch. 8 lists three mandatory requisites of a medium for mechanical wave propagation: (1) Elasticity—so displaced particles can return to their mean positions; (2) Inertia—so particles can store mechanical energy and overshoot their mean position to sustain vibrations; (3) Frictionless (negligible resistance)—so wave energy is not dissipated quickly as heat. Why distractors fail: High viscosity/friction damps sound rapidly; zero mass (zero inertia) cannot sustain mechanical oscillations; electrical conductivity and magnetism govern electromagnetic phenomena, not sound waves.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Sound waves travelling through air are strictly longitudinal waves, whereas transverse mechanical waves can propagate only in:",
+      "marks": 1,
+      "options": [
+        "All gases and deep inside liquids.",
+        "Vacuum, gases, and the interior of all incompressible liquids without any restriction.",
+        "Solids and on the surface of liquids.",
+        "Gases and vacuum only."
+      ],
+      "answer": 2,
+      "explanation": "Transverse mechanical waves require rigidity (shear elasticity), so they can form only in solids and on the surface of liquids—never inside gases or inside the bulk of liquids.",
+      "adminExplanation": "Transverse waves involve particles oscillating perpendicular to wave travel (forming crests and troughs), which requires a medium with shear elasticity (rigidity) or surface tension. Gases and the interior of liquids lack shear rigidity and cannot sustain crests/troughs, so sound inside gases and liquids propagates strictly as longitudinal waves (alternate compressions and rarefactions). Solids possess both bulk and shear elasticity, allowing both longitudinal and transverse waves; liquid surfaces sustain transverse ripples via surface tension. Common ICSE trap: Students often forget 'surface of liquids' alongside solids.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "What physical quantities are directly measured along the horizontal axis between two consecutive crests in: (i) a displacement–time graph, and (ii) a displacement–distance graph of a wave?",
+      "marks": 1,
+      "options": [
+        "(i) Amplitude (a); (ii) Total distance travelled in one full minute.",
+        "(i) Time period (T); (ii) Wavelength (λ).",
+        "(i) Wavelength (λ); (ii) Time period (T) of oscillation.",
+        "(i) Frequency (f); (ii) Wave velocity (V) in the medium."
+      ],
+      "answer": 1,
+      "explanation": "One full cycle on a displacement–time graph gives the time period (T), whereas one full cycle on a displacement–distance graph gives the wavelength (λ).",
+      "adminExplanation": "Both graphs look visually identical (a sinusoidal curve), which makes this a classic ICSE diagram-based trap! Always check the x-axis label: (1) On a Displacement–Time graph (tracking a single particle over time), the horizontal distance between two consecutive crests (or troughs) represents one Time Period (T, in seconds); (2) On a Displacement–Distance graph (a snapshot of all particles at one instant), the horizontal distance between two consecutive crests represents one Wavelength (λ, in metres). On both graphs, the vertical peak height from the mean line gives the Amplitude (a).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A normal human heart beats 75 times in 1 minute. Calculate its frequency of beating and its time period respectively.",
+      "marks": 1,
+      "options": [
+        "Frequency = 0.8 Hz; Time period = 1.25 s",
+        "Frequency = 1.25 Hz; Time period = 0.8 s",
+        "Frequency = 1.5 Hz; Time period = 0.67 s",
+        "Frequency = 75 Hz; Time period = 0.013 s"
+      ],
+      "answer": 1,
+      "explanation": "Frequency f = 75 / 60 = 1.25 Hz, and Time period T = 1 / f = 1 / 1.25 = 0.8 s.",
+      "adminExplanation": "Given: Number of beats (vibrations) n = 75; Time taken t = 1 minute = 60 s.\nStep 1 (Frequency): Frequency is the number of vibrations per second.\nFormula: f = n / t\nSubstitution: f = 75 / 60 = 5 / 4 = 1.25 Hz (or s^-1).\nStep 2 (Time period): Time taken for one beat.\nFormula: T = 1 / f\nSubstitution: T = 1 / 1.25 = 4 / 5 = 0.8 s.\nFinal Answer: f = 1.25 Hz, T = 0.8 s.\nCommon ICSE trap: Forgetting to convert 1 minute into 60 seconds (leading to wrong answer 75 Hz), or swapping f and T.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "In a longitudinal sound wave travelling through air at 340 m s^-1, the distance between a compression and the immediately adjacent rarefaction is 0.85 m. What is the frequency of the sound wave?",
+      "marks": 1,
+      "options": [
+        "200 Hz",
+        "100 Hz",
+        "289 Hz",
+        "400 Hz"
+      ],
+      "answer": 0,
+      "explanation": "Distance between a compression and the next rarefaction is λ/2, so λ = 2 × 0.85 = 1.7 m. Using f = V / λ = 340 / 1.7 = 200 Hz.",
+      "adminExplanation": "Given: Speed of sound V = 340 m s^-1; Distance between a compression and the adjacent rarefaction = 0.85 m.\nStep 1 (Find wavelength λ): One full wavelength (λ) is the distance between two consecutive compressions (or two consecutive rarefactions). Therefore, the distance between a compression and the immediately next rarefaction equals half a wavelength (λ / 2).\n=> λ / 2 = 0.85 m => λ = 2 × 0.85 = 1.7 m.\nStep 2 (Find frequency f):\nFormula: V = f × λ  =>  f = V / λ\nSubstitution: f = 340 / 1.7 = 3400 / 17 = 200 Hz.\nFinal Answer: 200 Hz.\nCommon ICSE trap: Treating 0.85 m directly as λ gives 340 / 0.85 = 400 Hz (distractor)—a very frequent board exam trick!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A sound wave of wavelength 1.5 cm travels in air with a speed of 330 m s^-1. Calculate its frequency and identify its category.",
+      "marks": 1,
+      "options": [
+        "2,200 Hz; Audible wave",
+        "15 Hz; Infrasonic wave (completely below the lower threshold of human hearing)",
+        "22,000 Hz (22 kHz); Ultrasonic wave (inaudible to humans)",
+        "220 Hz; Audible (sonic) wave"
+      ],
+      "answer": 2,
+      "explanation": "Converting λ = 1.5 cm = 0.015 m, frequency f = V / λ = 330 / 0.015 = 22,000 Hz. Since 22,000 Hz > 20,000 Hz, it is an ultrasonic wave.",
+      "adminExplanation": "Given: Wavelength λ = 1.5 cm = 1.5 / 100 m = 0.015 m; Speed of sound in air V = 330 m s^-1.\nStep 1 (Calculate frequency f):\nFormula: V = f × λ  =>  f = V / λ\nSubstitution: f = 330 / 0.015 = 330,000 / 15 = 22,000 Hz (22 kHz).\nStep 2 (Classify wave): The audible range for the human ear is 20 Hz to 20,000 Hz (20 kHz). Since 22,000 Hz > 20,000 Hz, the wave is ultrasonic and cannot be heard by humans.\nFinal Answer: 22,000 Hz; Ultrasonic wave.\nCommon ICSE trap: Forgetting to convert cm to m gives 330 / 1.5 = 220 Hz (audible), which is why 220 Hz is planted as a distractor.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Newton's formula V = √(P/ρ) underestimated the speed of sound in air at NTP as 279.5 m s^-1 instead of the experimental 331 m s^-1. How did Laplace correct Newton's formula?",
+      "marks": 1,
+      "options": [
+        "Laplace showed sound propagation in air is an adiabatic process (not isothermal), giving V = √(γP/ρ) where γ = 1.4 for air.",
+        "Laplace assumed air is completely incompressible, replacing P with density ρ.",
+        "Laplace showed sound propagation in air is an isobaric process, giving V = √(P × ρ).",
+        "Laplace halved the atmospheric pressure term because air heats up slowly."
+      ],
+      "answer": 0,
+      "explanation": "Laplace proved that compressions and rarefactions occur too rapidly for heat exchange, making sound propagation adiabatic and introducing γ (= 1.4 for air): V = √(γP/ρ).",
+      "adminExplanation": "Newton assumed that compressions (heating) and rarefactions (cooling) in air occurred slowly enough for temperature to remain constant (isothermal), using isothermal elasticity E = P to get V = √(P/ρ) ≈ 279.5 m s^-1 at NTP—significantly lower than the observed ~331 m s^-1. Laplace corrected this by pointing out that air is a poor conductor of heat and sound vibrations happen so rapidly that no heat enters or leaves the medium (adiabatic change). Using adiabatic elasticity E = γP (where γ = Cp/Cv = 1.4 for diatomic air), V = √(γP/ρ) = √(1.4) × 279.5 ≈ 330.7 m s^-1, matching experiment closely.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "At a constant temperature, how does doubling the pressure of a gas affect the speed of sound in that gas?",
+      "marks": 1,
+      "options": [
+        "The speed increases by a factor of √2 because elasticity doubles while density stays fixed.",
+        "The speed doubles directly with pressure.",
+        "The speed drops to half its original value because gas molecules become overcrowded and collide slowly.",
+        "The speed remains completely unchanged because the ratio P/ρ stays constant."
+      ],
+      "answer": 3,
+      "explanation": "At constant temperature, doubling pressure also doubles density (Boyle's law), keeping P/ρ constant; hence pressure has no effect on the speed of sound in a gas.",
+      "adminExplanation": "By Laplace's formula, V = √(γP/ρ). From Boyle's law at constant temperature, PV = constant => P/ρ = constant (since ρ = mass/V). If pressure P is doubled at constant temperature, density ρ also doubles proportionally, so the ratio P/ρ remains strictly unchanged. Consequently, the speed of sound in a gas is completely INDEPENDENT of changes in pressure (at constant temperature). Common ICSE trap: Students see P in the numerator of √(γP/ρ) and mistakenly think V ∝ √P, forgetting that ρ changes with P simultaneously!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "At what temperature (in °C) will the speed of sound in air become DOUBLE its speed at 0°C?",
+      "marks": 1,
+      "options": [
+        "273°C",
+        "1092°C",
+        "546°C",
+        "819°C"
+      ],
+      "answer": 3,
+      "explanation": "Since V ∝ √T (in Kelvin), doubling V requires quadrupling Kelvin temperature: T2 = 4 × 273 = 1092 K, which is 1092 − 273 = 819°C.",
+      "adminExplanation": "Given: Initial temperature t1 = 0°C => T1 = 0 + 273 = 273 K; Final speed V2 = 2 V1.\nFormula: Speed of sound in a gas is directly proportional to the square root of its absolute (Kelvin) temperature: V2 / V1 = √(T2 / T1).\nStep 1 (Solve for T2 in Kelvin):\n2 = √(T2 / 273)\nSquaring both sides: 4 = T2 / 273  =>  T2 = 4 × 273 = 1092 K.\nStep 2 (Convert back to Celsius):\nt2 = T2 − 273 = 1092 − 273 = 819°C.\nFinal Answer: 819°C.\nCommon ICSE traps: (1) Leaving the answer in Kelvin (1092°C distractor); (2) Doubling 273 K instead of quadrupling (giving 546 K or 273°C). Also recall for small rises near 0°C, speed in air increases by ~0.61 m s^-1 per 1°C rise.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "At the same temperature and pressure, the density of oxygen is 16 times the density of hydrogen. If the speed of sound in oxygen is 320 m s^-1, what is the speed of sound in hydrogen?",
+      "marks": 1,
+      "options": [
+        "1280 m s^-1",
+        "640 m s^-1",
+        "80 m s^-1",
+        "5120 m s^-1"
+      ],
+      "answer": 0,
+      "explanation": "Since V ∝ 1/√ρ (for diatomic gases with same γ), V_H2 = V_O2 × √(ρ_O2 / ρ_H2) = 320 × √16 = 320 × 4 = 1280 m s^-1.",
+      "adminExplanation": "Given: ρ_O2 / ρ_H2 = 16; V_O2 = 320 m s^-1. Both H2 and O2 are diatomic gases (same γ = 1.4) at identical P and T.\nFormula: From V = √(γP/ρ), at constant P and γ, V ∝ 1 / √ρ.\nTherefore: V_H2 / V_O2 = √(ρ_O2 / ρ_H2).\nStep-by-step substitution:\nV_H2 / 320 = √16 = 4\nV_H2 = 320 × 4 = 1280 m s^-1.\nFinal Answer: 1280 m s^-1.\nCommon ICSE traps: Multiplying directly by 16 (5120 m s^-1) instead of √16, or inverting the ratio (320 / 4 = 80 m s^-1). Sound travels 4 times faster in hydrogen than in oxygen.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When one end of a very long iron pipe is struck once with a hammer, a listener with an ear pressed to the other end hears TWO distinct sounds. Why?",
+      "marks": 1,
+      "options": [
+        "The iron pipe reflects the original sound back and forth inside its hollow bore.",
+        "Longitudinal waves travel only in air while electromagnetic waves travel inside the solid iron pipe.",
+        "Air inside the pipe vibrates first because gases have far higher elasticity than dense metallic solids.",
+        "Sound travels much faster through solid iron than through air."
+      ],
+      "answer": 3,
+      "explanation": "The sound wave travels along two paths—first arriving rapidly through the solid iron (~5100 m s^-1) and later arriving through the air (~330 m s^-1).",
+      "adminExplanation": "Sound travels fastest in solids, slower in liquids, and slowest in gases (V_solid > V_liquid > V_gas) because solids have vastly higher elasticity than gases (even though they are denser, the elasticity factor E in V = √(E/ρ) dominates). Thus, the impulse travelling through iron (~5100 m s^-1) reaches the listener's ear first, followed shortly by the second sound travelling through air (~330 m s^-1). For the same reason, placing an ear on a railway rail lets you detect an approaching train long before hearing it through air.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "One end of a 1650 m long iron rail is struck sharply with a hammer. If the speed of sound is 330 m s^-1 in air and 5500 m s^-1 in iron, what is the time interval between the two sounds heard at the other end?",
+      "marks": 1,
+      "options": [
+        "4.7 s",
+        "5.0 s",
+        "0.3 s",
+        "5.3 s"
+      ],
+      "answer": 0,
+      "explanation": "Time in air = 1650 / 330 = 5.0 s; time in iron = 1650 / 5500 = 0.3 s. Time interval between the two sounds = 5.0 − 0.3 = 4.7 s.",
+      "adminExplanation": "Given: Length of iron rail d = 1650 m; V_air = 330 m s^-1; V_iron = 5500 m s^-1.\nFormula: Time = Distance / Speed (t = d / V).\nStep 1 (Time taken through air):\nt_air = 1650 / 330 = 5.0 s.\nStep 2 (Time taken through iron):\nt_iron = 1650 / 5500 = 165 / 550 = 3 / 10 = 0.3 s.\nStep 3 (Time interval between the two sounds):\nΔt = t_air − t_iron = 5.0 − 0.3 = 4.7 s.\nFinal Answer: 4.7 s.\nCommon ICSE trap: Adding the two times (5.0 + 0.3 = 5.3 s) instead of taking their difference, or reporting only t_air (5.0 s).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "During a thunderstorm, an observer hears the clap of thunder 3.5 s after seeing the flash of lightning. Taking the speed of sound in air as 340 m s^-1, how far away is the thundercloud?",
+      "marks": 1,
+      "options": [
+        "595 m",
+        "2380 m",
+        "1190 m (light travel time is negligible)",
+        "97.1 m"
+      ],
+      "answer": 2,
+      "explanation": "Because light reaches almost instantaneously, thunder travels one way: d = V × t = 340 × 3.5 = 1190 m.",
+      "adminExplanation": "Given: Time lag t = 3.5 s; Speed of sound V = 340 m s^-1; Speed of light c = 3 × 10^8 m s^-1.\nReasoning: Because c >> V, the lightning flash reaches the observer virtually instantaneously (in ~4 microseconds), so t = 3.5 s represents the one-way travel time of sound from cloud to observer.\nFormula: d = V × t\nSubstitution: d = 340 × 3.5 = 340 × (7 / 2) = 170 × 7 = 1190 m (1.19 km).\nFinal Answer: 1190 m.\nCommon ICSE trap: Dividing by 2 (getting 595 m) by confusing one-way thunder propagation with an echo problem!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "In the open-field flash-and-sound experiment to determine the speed of sound in air using a gun and stopwatch, why is the experiment repeated by interchanging the positions of the observer and the gun?",
+      "marks": 1,
+      "options": [
+        "To eliminate the error caused by wind blowing along the line joining the gun and observer.",
+        "To double the wavelength of the sound wave.",
+        "To ensure the atmospheric temperature increases rapidly between the two successive gunshots fired.",
+        "To cancel out the finite speed of light."
+      ],
+      "answer": 0,
+      "explanation": "Taking the mean of speeds measured in opposite directions cancels out wind velocity: V = [(V + w) + (V − w)] / 2.",
+      "adminExplanation": "Wind alters the effective speed of sound in air: if wind blows at speed w from source to observer, effective speed is V1 = V + w; when positions are interchanged so wind blows against sound, effective speed is V2 = V − w. Taking the average eliminates wind error cleanly: V = (V1 + V2) / 2 = [(V + w) + (V − w)] / 2. Note: Speed of sound is measured by timing the gap between seeing the gun flash/smoke and hearing the bang over a measured distance d (V = d / t).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which statement accurately distinguishes the terms 'Ultrasonic' and 'Supersonic' in Physics?",
+      "marks": 1,
+      "options": [
+        "Both ultrasonic and supersonic describe sound waves of frequency above 20,000 Hz travelling through outer space vacuum.",
+        "Ultrasonic refers to sound waves of frequency above 20 kHz; supersonic refers to objects moving faster than the speed of sound.",
+        "Ultrasonic refers to fast jets; supersonic refers to sounds below 20 Hz.",
+        "Ultrasonic refers to sound waves travelling faster than 3 × 10^8 m s^-1; supersonic refers to waves travelling in solid metals only."
+      ],
+      "answer": 1,
+      "explanation": "Ultrasonic describes high-frequency sound (> 20 kHz), whereas supersonic describes an object (like a jet or bullet) moving faster than the speed of sound in air (Mach > 1).",
+      "adminExplanation": "One of the most frequently asked 2-mark ICSE Class IX distinction questions! (1) Ultrasonic: Refers strictly to sound waves with FREQUENCY greater than 20,000 Hz (20 kHz)—they still travel at the normal speed of sound (~330–340 m s^-1 in air); (2) Supersonic: Refers to the SPEED of an object (e.g., Concorde jet, bullet, rocket) moving faster than the speed of sound in air (Mach number = object speed / speed of sound > 1), producing shock waves and a sonic boom. Subsonic means speed < speed of sound.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which row correctly matches each sound frequency category with its defining range and a natural/biological example from Selina Physics?",
+      "marks": 1,
+      "options": [
+        "Infrasonic (> 20 kHz): bats | Sonic (20 Hz–20 kHz): humans | Ultrasonic (< 20 Hz): whales.",
+        "Infrasonic (< 200 Hz): dogs | Sonic (200 Hz–2 kHz): elephants | Ultrasonic (> 2 kHz): humans.",
+        "Infrasonic (< 20 Hz): Galton whistle | Sonic (20 Hz–20 kHz): earthquakes | Ultrasonic (> 20 kHz): simple pendulum.",
+        "Infrasonic (< 20 Hz): elephants & whales | Sonic (20 Hz–20 kHz): humans | Ultrasonic (> 20 kHz): bats & dolphins."
+      ],
+      "answer": 3,
+      "explanation": "Infrasonic (< 20 Hz) is heard by elephants/whales, sonic (20 Hz–20 kHz) is audible to humans, and ultrasonic (> 20 kHz) is used by bats and dolphins.",
+      "adminExplanation": "Summary of frequency bands in Selina Ch. 8B: (1) Infrasonic (< 20 Hz): produced by vibrating simple pendulums, earthquakes, and volcanic eruptions; heard/used by elephants and whales; (2) Sonic / Audible (20 Hz to 20,000 Hz): human hearing range (upper limit drops with age); (3) Ultrasonic (> 20,000 Hz): emitted/heard by bats (up to ~100 kHz), dolphins, dogs (Galton's whistle), and moths. Common ICSE trap: Simple pendulum (~0.5–1 Hz) is infrasonic, NOT ultrasonic.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which two properties of ultrasonic waves make them uniquely suited for SONAR, metal flaw detection, and medical ultrasonography?",
+      "marks": 1,
+      "options": [
+        "Very high energy and high directivity (can travel as a narrow undeviated beam).",
+        "Ability to travel through complete vacuum at the exact speed of light in free space.",
+        "Very low frequency and rapid absorption by seawater within the first two metres of travel.",
+        "Extremely long wavelength and ability to bend sharply around tiny obstacles."
+      ],
+      "answer": 0,
+      "explanation": "Because of their very high frequency and extremely short wavelength, ultrasonic waves carry high energy and can be focused into a narrow beam with minimal bending.",
+      "adminExplanation": "Selina Ch. 8B explicitly cites two key properties of ultrasound: (1) High energy content (due to high frequency); (2) High directivity—because their wavelength is tiny (λ = V/f), they do not spread out or bend appreciably around obstacles (low diffraction) and travel long distances as a focused narrow beam without losing much intensity. Note: Ultrasonic waves are still mechanical waves—they CANNOT travel through vacuum and do NOT travel at the speed of light.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A ship's SONAR transmits a 40 kHz ultrasonic pulse vertically downward into seawater (speed of sound = 1500 m s^-1) and receives the echo from the seabed after 2.4 s. Calculate the depth of the sea and the wavelength of the ultrasonic wave in seawater.",
+      "marks": 1,
+      "options": [
+        "Depth = 900 m; Wavelength = 0.375 cm (inside the surface water layer)",
+        "Depth = 1800 m; Wavelength = 37.5 cm",
+        "Depth = 3600 m; Wavelength = 3.75 cm",
+        "Depth = 1800 m; Wavelength = 3.75 cm"
+      ],
+      "answer": 3,
+      "explanation": "Depth d = (V × t) / 2 = (1500 × 2.4) / 2 = 1800 m; Wavelength λ = V / f = 1500 / 40,000 = 0.0375 m = 3.75 cm.",
+      "adminExplanation": "Given: Frequency f = 40 kHz = 40,000 Hz; Speed in seawater V = 1500 m s^-1; Echo return time t = 2.4 s.\nStep 1 (Calculate sea depth d):\nIn SONAR, the ultrasonic pulse travels down to the seabed and reflects back to the ship (total distance = 2d).\nFormula: d = (V × t) / 2\nSubstitution: d = (1500 × 2.4) / 2 = 1500 × 1.2 = 1800 m.\nStep 2 (Calculate wavelength λ in seawater):\nFormula: V = f × λ  =>  λ = V / f\nSubstitution: λ = 1500 / 40,000 = 15 / 400 = 0.0375 m.\nConverting to cm: 0.0375 × 100 = 3.75 cm.\nFinal Answer: Depth = 1800 m; Wavelength = 3.75 cm.\nCommon ICSE traps: Forgetting to divide by 2 for the round-trip echo (giving 3600 m), or forgetting to convert 40 kHz to 40,000 Hz.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following is NOT a legitimate practical application of ultrasonic waves?",
+      "marks": 1,
+      "options": [
+        "Communicating directly between astronauts walking on the airless surface of the Moon.",
+        "Cleaning intricate watch parts and electronic components immersed in a cleaning solvent.",
+        "Detecting internal cracks in metal blocks.",
+        "Performing medical echocardiography and ultrasonography to image internal human organs safely."
+      ],
+      "answer": 0,
+      "explanation": "Ultrasonic waves are mechanical sound waves that cannot travel through vacuum, so astronauts on the airless Moon must use electromagnetic radio waves instead.",
+      "adminExplanation": "Ultrasound has wide industrial and medical uses covered in Selina Class IX: (1) Detecting hidden cracks/flaws inside metal castings and railway axles; (2) Cleaning minute intricate parts (watches, jewellery, electronics) by dislodging dirt via high-frequency agitation; (3) Medical imaging—ultrasonography (foetus/liver/gallbladder/kidney stones) and echocardiography (heart); (4) Drilling holes or cutting hard brittle materials like glass; (5) SONAR and bat echolocation. However, because ultrasound is a mechanical wave, it CANNOT propagate across the Moon's vacuum—astronauts rely on electromagnetic radio waves.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): On a humid rainy day, sound travels faster in air than on a dry day at the same temperature.\nReason (R): Moist air has a higher density than dry air because water vapour molecules are heavier than nitrogen and oxygen molecules.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is false: water vapour (molecular mass 18) is LESS dense than dry air (N2 = 28, O2 = 32), so humid air has lower density and transmits sound faster.",
+      "adminExplanation": "Classic ICSE Class IX conceptual trap! Assertion A is TRUE: sound travels faster in humid air than in dry air at the same temperature. Reason R is FALSE: Water vapour (H2O, molar mass 18 g/mol) is significantly LIGHTER than dry air (~78% N2 of molar mass 28 and ~21% O2 of molar mass 32, average ~28.8 g/mol). When water vapour replaces dry air molecules, the overall density (ρ) of moist air DECREASES. Since V = √(γP/ρ) (i.e., V ∝ 1/√ρ), lower density directly increases the speed of sound.",
+      "diagram_required": false
+    }
+  ]
+}
