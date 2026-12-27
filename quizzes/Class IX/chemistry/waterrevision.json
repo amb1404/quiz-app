@@ -1,0 +1,442 @@
+{
+  "title": "Water - Complete Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "ix",
+  "subject": "Chemistry",
+  "unit": "",
+  "chapter": "Water",
+  "topic": "Complete Chapter ICSE Exam MCQs & Numericals (25 Questions)",
+  "duration": 1000,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Water is widely called the 'universal solvent' because it dissolves more substances than any other common liquid. Which molecular property of water is primarily responsible for this?",
+      "marks": 1,
+      "options": [
+        "Its low specific heat capacity and extremely high vapour pressure at room temperature.",
+        "Its high dielectric constant and polar covalent nature.",
+        "Its ionic bonding between hydrogen and oxygen atoms forming free hydroxide ions in pure water.",
+        "Its non-polar covalent structure and zero dipole moment."
+      ],
+      "answer": 1,
+      "explanation": "Water is a polar covalent molecule with a high dielectric constant, allowing it to weaken electrostatic attractions in ionic salts and dissolve polar compounds readily.",
+      "adminExplanation": "In a water molecule (H2O), oxygen is much more electronegative than hydrogen, creating partial negative charge (δ-) on oxygen and partial positive charges (δ+) on the two hydrogens (polar covalent bonds). Combined with its bent geometry, water has a high dielectric constant (~80), which sharply reduces the electrostatic force of attraction between cations and anions in ionic solids (hydration) and forms hydrogen bonds with polar covalent solutes like sugar and alcohol. Why distractors fail: Non-polar solvents (like benzene/CCl4) dissolve fats/oils, not ionic salts; water has a very HIGH specific heat capacity (4.2 J g^-1 K^-1), not low; pure water is polar covalent, not ionic.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why does ice float on liquid water, and why do aquatic organisms survive beneath frozen lakes during severe winter?",
+      "marks": 1,
+      "options": [
+        "Dissolved oxygen freezes first into a dense bottom layer that pushes warmer liquid water upward toward the frozen ice crust.",
+        "Water reaches minimum density at 4°C, so cold ice sinks slowly to insulate the lake bed.",
+        "Water expands on cooling from 4°C to 0°C, making ice less dense than water at 4°C.",
+        "Water contracts continuously down to 0°C, trapping warm air pockets inside solid ice crystals."
+      ],
+      "answer": 2,
+      "explanation": "Due to anomalous expansion between 4°C and 0°C, water expands as it freezes, so ice is less dense than liquid water at 4°C and floats as an insulating top layer.",
+      "adminExplanation": "Selina Class 9 Ch. 3 highlights anomalous expansion of water: when cooled from room temperature, water contracts normally down to 4°C where it reaches MAXIMUM density (1 g cm^-3 or 1000 kg m^-3). Cooling further from 4°C to 0°C causes water to expand (hydrogen-bonded open cage structure), and on freezing at 0°C it expands ~9% more. Hence ice (density ~0.917 g cm^-3) floats on top, forming a thermally insulating blanket while heavier liquid water at 4°C remains at the bottom, preserving aquatic life. Common ICSE trap: Confusing maximum density at 4°C with minimum density at 4°C.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which practical pair of actions can convert a SATURATED aqueous solution of potassium nitrate (KNO3) into an UNSATURATED solution without changing the solute?",
+      "marks": 1,
+      "options": [
+        "Adding a tiny seed crystal of KNO3 or stirring the solution at constant temperature.",
+        "Heating the solution gently or adding more distilled water (solvent) to it.",
+        "Increasing external atmospheric pressure sharply over the beaker while chilling the solution to 0°C.",
+        "Cooling the solution in an ice bath or evaporating half of the solvent."
+      ],
+      "answer": 1,
+      "explanation": "Heating raises the solubility of KNO3, and adding more water increases solvent capacity—both convert a saturated KNO3 solution into an unsaturated one.",
+      "adminExplanation": "A saturated solution holds the maximum mass of solute dissolvable at a given temperature. For salts like KNO3 whose solubility increases with temperature, it can be made unsaturated in two ways: (1) Heating the solution (raising temperature increases capacity to dissolve more KNO3); (2) Adding more solvent (water) at the same temperature. Conversely, cooling or evaporating solvent turns an unsaturated/saturated solution into a supersaturated state or triggers crystallisation. Adding a seed crystal induces crystallisation from a supersaturated solution; pressure has negligible effect on solid solubility.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following is a NON-AQUEOUS true solution commonly used in chemistry laboratories?",
+      "marks": 1,
+      "options": [
+        "Copper(II) sulphate dissolved in distilled water.",
+        "Sulphur dissolved in carbon disulphide (CS2).",
+        "Fine chalk powder shaken vigorously in warm distilled water.",
+        "Sodium chloride dissolved in boiled deionised water at 25°C."
+      ],
+      "answer": 1,
+      "explanation": "A non-aqueous solution uses a solvent other than water; sulphur dissolves in carbon disulphide (CS2) to form a true non-aqueous solution.",
+      "adminExplanation": "Solutions where water is the solvent are aqueous solutions (e.g., CuSO4 or NaCl in water). Solutions where a liquid other than water acts as solvent are non-aqueous solutions—classic Selina examples include: (1) Sulphur in carbon disulphide (CS2); (2) Iodine in ethyl alcohol (tincture of iodine); (3) Wax/grease/oil in petrol, benzene, or carbon tetrachloride (CCl4). Chalk in water is a heterogeneous suspension, not a true solution.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When a tiny crystal of sodium thiosulphate is dropped into a clear, cooled, undisturbed SUPERSATURATED solution of sodium thiosulphate, what is immediately observed?",
+      "marks": 1,
+      "options": [
+        "Excess dissolved solute separates out rapidly as crystals until the solution becomes saturated.",
+        "The entire solution turns permanently into a colloidal gel without forming any crystals.",
+        "Nothing changes at all because supersaturated solutions remain stable even when seeded.",
+        "The added crystal dissolves rapidly with vigorous effervescence of sulphur dioxide gas."
+      ],
+      "answer": 0,
+      "explanation": "A supersaturated solution is unstable; adding a seed crystal triggers immediate crystallisation of the excess solute until normal saturation is restored.",
+      "adminExplanation": "A supersaturated solution holds more dissolved solute than a saturated solution can normally hold at that temperature (prepared by cooling a hot saturated solution carefully without agitation). It is metastable: dropping in a tiny 'seed crystal' (or scratching the glass wall/shaking) provides nucleation sites, causing all excess solute above the saturation limit to crystallise out rapidly until the remaining liquid drops back to a normal saturated solution. This is a classic ICSE diagnostic test distinguishing unsaturated (crystal dissolves), saturated (crystal sits unchanged), and supersaturated (excess solute crystallises out) solutions.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "On evaporating 26 g of a saturated aqueous solution of a salt X to complete dryness at 25°C, 6 g of dry solid residue is left behind. Calculate the solubility of salt X in water at 25°C.",
+      "marks": 1,
+      "options": [
+        "30.0 g per 100 g of water",
+        "32.0 g per 100 g of water",
+        "23.1 g per 100 g of water",
+        "18.8 g per 100 g of water"
+      ],
+      "answer": 0,
+      "explanation": "Mass of water = 26 − 6 = 20 g. Solubility = (Mass of solute / Mass of solvent) × 100 = (6 / 20) × 100 = 30.0 g per 100 g of water.",
+      "adminExplanation": "Given: Mass of saturated solution = 26 g; Mass of dry solute (residue) = 6 g; Temperature = 25°C.\nStep 1 (Calculate mass of solvent/water):\nMass of solvent = Mass of solution − Mass of solute = 26 g − 6 g = 20 g.\nStep 2 (Apply solubility formula):\nFormula: Solubility = (Mass of solute / Mass of solvent) × 100\nSubstitution: Solubility = (6 / 20) × 100 = 6 × 5 = 30.0 g per 100 g of water.\nFinal Answer: 30.0 g per 100 g of water.\nCommon ICSE trap: Dividing 6 g by total solution mass 26 g gives (6 / 26) × 100 = 23.08% (which is mass percent concentration, NOT solubility!). Solubility is ALWAYS per 100 g of SOLVENT.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "The solubility of potassium nitrate (KNO3) in water is 110 g per 100 g of water at 60°C and 30 g per 100 g of water at 20°C. What mass of KNO3 will crystallise out when a saturated solution prepared in 50 g of water at 60°C is cooled to 20°C?",
+      "marks": 1,
+      "options": [
+        "80 g",
+        "15 g",
+        "40 g",
+        "55 g"
+      ],
+      "answer": 2,
+      "explanation": "In 50 g of water, 55 g dissolves at 60°C and only 15 g stays dissolved at 20°C, so 55 − 15 = 40 g of KNO3 crystallises out.",
+      "adminExplanation": "Given: Solubility at 60°C (S1) = 110 g / 100 g water; Solubility at 20°C (S2) = 30 g / 100 g water; Mass of water (solvent) = 50 g.\nStep 1 (Solute dissolved in 50 g water at 60°C):\nMass_60 = (110 / 100) × 50 = 55 g.\nStep 2 (Maximum solute that can remain dissolved in 50 g water at 20°C):\nMass_20 = (30 / 100) × 50 = 15 g.\nStep 3 (Mass of solid KNO3 separated/crystallised on cooling):\nMass crystallised = Mass_60 − Mass_20 = 55 g − 15 g = 40 g.\nFinal Answer: 40 g.\nCommon ICSE trap: Subtracting solubilities directly (110 − 30 = 80 g) works ONLY for 100 g of water—forgetting to scale down to 50 g of water produces the 80 g distractor.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A student prepares a solution by dissolving 15 g of common salt completely in 135 g of water at room temperature. What is the mass percent concentration of this solution?",
+      "marks": 1,
+      "options": [
+        "9.0%",
+        "11.1%",
+        "15.0%",
+        "10.0%"
+      ],
+      "answer": 3,
+      "explanation": "Total mass of solution = 15 + 135 = 150 g. Mass percent = (15 / 150) × 100 = 10.0%.",
+      "adminExplanation": "Given: Mass of solute (salt) = 15 g; Mass of solvent (water) = 135 g.\nStep 1 (Find total mass of solution):\nMass of solution = Mass of solute + Mass of solvent = 15 g + 135 g = 150 g.\nStep 2 (Calculate mass percent concentration):\nFormula: Mass % = (Mass of solute / Mass of solution) × 100\nSubstitution: Mass % = (15 / 150) × 100 = (1 / 10) × 100 = 10.0%.\nFinal Answer: 10.0%.\nCommon ICSE trap: Dividing 15 by 135 gives 11.1% (distractor)—that computes parts per 100 g solvent instead of mass percent of SOLUTION. Compare carefully with Q6!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "The solubility of sodium nitrate (NaNO3) at 30°C is 96 g per 100 g of water. What is the minimum mass of water required to completely dissolve 24 g of NaNO3 at 30°C?",
+      "marks": 1,
+      "options": [
+        "40 g",
+        "23.04 g",
+        "72 g",
+        "25 g"
+      ],
+      "answer": 3,
+      "explanation": "Since 96 g dissolves in 100 g of water, 24 g (one-fourth of 96 g) requires 100 / 4 = 25 g of water.",
+      "adminExplanation": "Given: Solubility of NaNO3 at 30°C = 96 g per 100 g water; Mass of solute to dissolve = 24 g.\nFormula: Solubility = (Mass of solute / Mass of solvent) × 100\nRearranging for Mass of solvent:\nMass of solvent = (Mass of solute / Solubility) × 100\nStep-by-step substitution:\nMass of water = (24 / 96) × 100 = (1 / 4) × 100 = 25 g.\nFinal Answer: 25 g of water.\nCommon ICSE trap: Multiplying (24 × 96) / 100 = 23.04 g instead of dividing by solubility.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A salt Y has a solubility of 60 g per 100 g of water at 50°C and 20 g per 100 g of water at 20°C. What mass of solid Y will crystallise out when 80 g of a SATURATED SOLUTION of Y at 50°C is cooled to 20°C?",
+      "marks": 1,
+      "options": [
+        "16 g",
+        "40 g",
+        "32 g",
+        "20 g"
+      ],
+      "answer": 3,
+      "explanation": "At 50°C, 160 g of saturated solution contains 100 g water and 60 g solute, so 80 g contains 50 g water and 30 g solute. At 20°C, 50 g water holds 10 g, so 30 − 10 = 20 g crystallises out.",
+      "adminExplanation": "This is a classic high-level ICSE board numerical! Notice that 80 g is the mass of the SATURATED SOLUTION, NOT the mass of water.\nGiven: S_50 = 60 g / 100 g water; S_20 = 20 g / 100 g water; Mass of saturated solution at 50°C = 80 g.\nStep 1 (Composition of saturated solution at 50°C):\n100 g water + 60 g solute = 160 g saturated solution.\nStep 2 (Find exact water and solute inside 80 g of solution):\nMass of water = (100 / 160) × 80 = 50 g.\nMass of solute at 50°C = (60 / 160) × 80 = 30 g.\nStep 3 (Maximum solute soluble in 50 g water at 20°C):\nMass of solute at 20°C = (20 / 100) × 50 = 10 g.\nStep 4 (Mass of solute crystallised out):\nMass crystallised = 30 g − 10 g = 20 g.\nFinal Answer: 20 g.\nCommon ICSE trap: Treating 80 g as water gives (60 − 20) × (80 / 100) = 32 g (planted distractor)!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "On a standard solubility–temperature graph for aqueous solutions, which salt shows a sharp break (change in slope) at 32.4°C, and which salt shows a steady DECREASE in solubility with rising temperature?",
+      "marks": 1,
+      "options": [
+        "Break: Sodium chloride (NaCl); Decrease: Potassium nitrate (KNO3).",
+        "Break: Glauber's salt (Na2SO4·10H2O); Decrease: CaSO4 / Ca(OH)2.",
+        "Break: Potassium nitrate (KNO3); Decrease: Sodium chloride (NaCl) above 30°C.",
+        "Break: Calcium hydroxide (Ca(OH)2); Decrease: Hydrated sodium sulphate below 32.4°C."
+      ],
+      "answer": 1,
+      "explanation": "Glauber's salt (Na2SO4·10H2O) shows a break at 32.4°C where it converts to anhydrous Na2SO4, while CaSO4 and Ca(OH)2 become less soluble as temperature rises.",
+      "adminExplanation": "Selina Class 9 solubility curves highlight four iconic behaviours: (1) Steep increase with temperature: KNO3 (potassium nitrate) and NaNO3; (2) Very slight/almost flat increase: NaCl (sodium chloride); (3) Decrease with temperature: CaSO4 (above ~40°C) and Ca(OH)2 (slaked lime) — exothermic dissolution; (4) Sharp break/discontinuity: Hydrated sodium sulphate (Na2SO4·10H2O, Glauber's salt) rises sharply up to 32.4°C, then loses its water of crystallisation to become anhydrous Na2SO4 whose solubility decreases gently with further heating.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why does an opened bottle of chilled soda water fizz briskly with effervescence, and why does it go 'flat' faster when left warm in sunlight?",
+      "marks": 1,
+      "options": [
+        "Raising temperature increases gas solubility sharply so dissolved CO2 reacts permanently with glass.",
+        "Decreasing pressure converts carbonic acid into solid sodium carbonate that sinks to the bottle base.",
+        "Lowering pressure and raising temperature both decrease the solubility of dissolved CO2 gas in water.",
+        "Opening the cap increases pressure on the liquid while sunlight causes water to absorb excess CO2."
+      ],
+      "answer": 2,
+      "explanation": "Solubility of a gas in liquid is directly proportional to pressure and inversely proportional to temperature, so opening the cap (lower pressure) and warming both drive CO2 out.",
+      "adminExplanation": "Two fundamental laws govern solubility of gases (like CO2 and O2) in water: (1) Effect of Pressure (Henry's Law): Solubility increases with increase in pressure. Bottled soda is sealed under high CO2 pressure; opening the cap drops pressure to atmospheric pressure, lowering solubility so excess CO2 escapes with brisk effervescence; (2) Effect of Temperature: Unlike most solids, gas solubility DECREASES with rise in temperature. Hence warm soda loses dissolved CO2 faster, and boiled water tastes flat (lacks dissolved air/CO2) and cannot support fish.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When bright blue crystals of hydrated copper(II) sulphate (CuSO4·5H2O) are heated strongly in a dry test tube, what colour and structural change is observed, and what happens if a drop of water is added to the cooled residue?",
+      "marks": 1,
+      "options": [
+        "Blue crystals stay blue even at 250°C; adding water dissolves them into an opaque white precipitate.",
+        "Blue crystals turn into a green crystalline solid; adding water turns it permanently black.",
+        "Blue crystals turn into a white amorphous powder; adding water turns it back to blue.",
+        "Blue crystals melt into a colourless liquid; adding water releases dense brown fumes of NO2."
+      ],
+      "answer": 2,
+      "explanation": "Heating drives off the 5 molecules of water of crystallisation, leaving white amorphous anhydrous CuSO4; adding water rehydrates it back to blue CuSO4·5H2O.",
+      "adminExplanation": "Equation: CuSO4·5H2O (blue crystals) --(heat)--> CuSO4 (white amorphous powder) + 5H2O (condenses as colourless droplets on the cooler upper walls of the test tube). Water of crystallisation gives hydrated salts both their geometric crystal shape and (in transition metal salts like CuSO4·5H2O) their characteristic colour. Adding water to white anhydrous CuSO4 reverses the reaction exothermically, restoring blue CuSO4·5H2O—making anhydrous CuSO4 a standard chemical test for water (alongside blue-to-pink cobalt chloride paper).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which of the following crystalline solids does NOT contain any water of crystallisation in its crystal lattice?",
+      "marks": 1,
+      "options": [
+        "Epsom salt (MgSO4·7H2O) and Gypsum (CaSO4·2H2O)",
+        "Common salt (NaCl) and Potassium nitrate (KNO3)",
+        "Green vitriol (FeSO4·7H2O)",
+        "Washing soda (Na2CO3·10H2O)"
+      ],
+      "answer": 1,
+      "explanation": "Not all crystalline solids are hydrated; common salt (NaCl), nitre (KNO3), sugar, and potassium chlorate form regular crystals without any water of crystallisation.",
+      "adminExplanation": "Important ICSE misconception check: Students often assume every crystalline substance must contain water of crystallisation. In reality, many anhydrous crystalline salts—such as NaCl, KNO3, KClO3, (NH4)2SO4, and cane sugar—possess well-defined geometric shapes with ZERO water of crystallisation. By contrast, washing soda (10H2O), green vitriol (7H2O), Epsom salt (7H2O), gypsum (2H2O), and blue vitriol (5H2O) are hydrated salts. Note: Heating NaCl crystals causes 'decrepitation' (crackling sound) due to mechanically trapped moisture pockets, not water of crystallisation!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "When crystals of blue vitriol (CuSO4·5H2O) are heated until all water of crystallisation is completely expelled, what is the percentage loss in mass? (Given atomic masses: Cu = 64, S = 32, O = 16, H = 1)",
+      "marks": 1,
+      "options": [
+        "36.0%",
+        "20.0%",
+        "56.25%",
+        "64.0%"
+      ],
+      "answer": 0,
+      "explanation": "RMM of CuSO4·5H2O = 160 + 90 = 250. Mass of 5H2O lost = 90. Percentage loss = (90 / 250) × 100 = 36.0%.",
+      "adminExplanation": "Given: Formula CuSO4·5H2O; Atomic masses: Cu = 64, S = 32, O = 16, H = 1.\nStep 1 (Calculate mass of anhydrous CuSO4):\nCuSO4 = 64 + 32 + 4(16) = 64 + 32 + 64 = 160.\nStep 2 (Calculate mass of 5H2O lost on heating):\n5H2O = 5 × [2(1) + 16] = 5 × 18 = 90.\nStep 3 (Calculate Relative Molecular Mass of CuSO4·5H2O):\nRMM = 160 + 90 = 250.\nStep 4 (Calculate percentage loss in mass = % water of crystallisation):\n% loss = (Mass of water lost / Total RMM) × 100 = (90 / 250) × 100 = (9 / 25) × 100 = 36.0%.\nFinal Answer: 36.0%.\nCommon ICSE traps: (1) Reporting % of remaining anhydrous CuSO4 (160/250 = 64.0%); (2) Dividing 90 by 160 instead of 250 (giving 56.25%).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each hydrated salt in Column I with its common name and formula in Column II:\nP. Green vitriol — (i) MgSO4·7H2O\nQ. Epsom salt — (ii) Na2SO4·10H2O\nR. Glauber's salt — (iii) FeSO4·7H2O\nS. Gypsum — (iv) CaSO4·2H2O",
+      "marks": 1,
+      "options": [
+        "P-(iii), Q-(i), R-(ii), S-(iv)",
+        "P-(iv), Q-(i), R-(ii), S-(iii)",
+        "P-(i), Q-(iii), R-(ii), S-(iv)",
+        "P-(iii), Q-(ii), R-(i), S-(iv)"
+      ],
+      "answer": 0,
+      "explanation": "Green vitriol is FeSO4·7H2O (iii), Epsom salt is MgSO4·7H2O (i), Glauber's salt is Na2SO4·10H2O (ii), and Gypsum is CaSO4·2H2O (iv).",
+      "adminExplanation": "Direct Selina memory table frequently tested in ICSE boards:\n- Blue vitriol: CuSO4·5H2O\n- Green vitriol: FeSO4·7H2O (P -> iii)\n- White vitriol: ZnSO4·7H2O\n- Epsom salt: MgSO4·7H2O (Q -> i)\n- Glauber's salt: Na2SO4·10H2O (R -> ii)\n- Washing soda: Na2CO3·10H2O\n- Gypsum: CaSO4·2H2O (S -> iv) — heating gypsum carefully at 100°C yields Plaster of Paris (CaSO4·½H2O).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When transparent crystals of washing soda (Na2CO3·10H2O) are left exposed to dry air, they crumble into a dull white powder (Na2CO3·H2O). What is this phenomenon called, and under what atmospheric condition does it occur fastest?",
+      "marks": 1,
+      "options": [
+        "Hygroscopy; occurs fastest when atmospheric temperature drops below 0°C.",
+        "Sublimation; occurs fastest inside airtight bottles filled with concentrated sulphuric acid.",
+        "Deliquescence; occurs fastest when atmospheric humidity is extremely high.",
+        "Efflorescence; occurs fastest when atmospheric air is dry (low humidity) and warm."
+      ],
+      "answer": 3,
+      "explanation": "Efflorescence is the spontaneous loss of water of crystallisation by hydrated salts upon exposure to air, and it occurs fastest in dry, warm air.",
+      "adminExplanation": "Efflorescence occurs when the aqueous vapour pressure of a hydrated crystal exceeds the partial pressure of water vapour in the surrounding atmosphere. Washing soda loses 9 of its 10 water molecules to form white powdery monohydrate: Na2CO3·10H2O --(dry air)--> Na2CO3·H2O + 9H2O. Other Selina examples: Glauber's salt (Na2SO4·10H2O -> Na2SO4 + 10H2O) and Epsom salt (MgSO4·7H2O -> MgSO4·H2O + 6H2O). High humidity slows efflorescence; dry warm air accelerates it.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Why does ordinary table salt (common salt) turn damp and sticky during the humid rainy season, even though pure sodium chloride (NaCl) is NOT deliquescent?",
+      "marks": 1,
+      "options": [
+        "It contains trace deliquescent impurities of magnesium chloride (MgCl2) and calcium chloride (CaCl2).",
+        "Sodium chloride crystals absorb atmospheric nitrogen gas and melt at humid room temperatures.",
+        "Pure NaCl undergoes rapid efflorescence during monsoon, releasing ten molecules of water.",
+        "Atmospheric rainwater reacts chemically with pure NaCl to produce liquid hydrochloric acid droplets."
+      ],
+      "answer": 0,
+      "explanation": "Pure NaCl is not deliquescent; table salt turns moist in humid air because it contains traces of deliquescent impurities like MgCl2 and CaCl2 that absorb atmospheric moisture.",
+      "adminExplanation": "This is one of the most repeated 'Give Scientific Reason' questions in ICSE Class 9 Chemistry! Pure NaCl neither loses nor absorbs moisture. Commercial sea salt retains small impurities of magnesium chloride (MgCl2) and calcium chloride (CaCl2), which are strongly DELIQUESCENT—they absorb moisture from humid monsoon air and dissolve in it, turning the table salt damp and sticky. Contrast with anhydrous FeCl3, NaOH, and KOH, which are themselves deliquescent.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which statement accurately distinguishes a HYGROSCOPIC substance from a DELIQUESCENT substance?",
+      "marks": 1,
+      "options": [
+        "Hygroscopic substances dissolve completely into a clear liquid; deliquescent substances stay completely dry and powdery.",
+        "Hygroscopic substances are always crystalline metals; deliquescent substances are always liquid acids like conc. H2SO4.",
+        "Hygroscopic substances lose water to dry air; deliquescent substances chemically remove combined water from sugar.",
+        "Hygroscopic solids absorb moisture without dissolving; deliquescent solids dissolve into a liquid solution."
+      ],
+      "answer": 3,
+      "explanation": "Both absorb atmospheric moisture, but hygroscopic substances (like CaO or conc. H2SO4) do not dissolve into a new solution, whereas deliquescent solids (like CaCl2 or NaOH) absorb enough water to turn into a liquid solution.",
+      "adminExplanation": "Key Selina distinction:\n- Hygroscopic substances (e.g., quicklime CaO, conc. H2SO4, silica gel, P2O5): absorb moisture from air without changing their physical state into a liquid solution (solid CaO stays solid, liquid H2SO4 just becomes diluted).\n- Deliquescent substances (e.g., fused CaCl2, MgCl2, FeCl3, NaOH, KOH): crystalline water-soluble solids that absorb so much moisture from humid air that they actually dissolve in the absorbed water to form a saturated aqueous solution.\nNote: Deliquescence occurs best in humid air (opposite of efflorescence).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Concentrated sulphuric acid (conc. H2SO4) acts as both a drying agent and a dehydrating agent, yet it CANNOT be used to dry ammonia gas (NH3). Why, and what happens when conc. H2SO4 is poured on cane sugar (C12H22O11)?",
+      "marks": 1,
+      "options": [
+        "Conc. H2SO4 reacts with basic NH3 to form (NH4)2SO4; it dehydrates cane sugar chemically into black spongy carbon.",
+        "Conc. H2SO4 is less dense than NH3 gas; it physically dries cane sugar into brighter white crystals.",
+        "Conc. H2SO4 freezes NH3 into solid ice; it oxidises cane sugar directly into liquid ethanol.",
+        "Conc. H2SO4 evaporates too fast to touch NH3; it dissolves cane sugar into a permanent blue solution."
+      ],
+      "answer": 0,
+      "explanation": "Acidic conc. H2SO4 neutralises basic NH3 to form (NH4)2SO4 (so basic quicklime CaO dries NH3 instead); on cane sugar, it acts as a dehydrating agent removing elements of water to leave black carbon.",
+      "adminExplanation": "Two favourite ICSE Class 9 concepts tested together:\n1. Drying Agent vs. Dehydrating Agent: A drying (desiccating) agent removes free physical moisture without changing chemical composition (e.g., drying HCl, Cl2, or SO2 using conc. H2SO4; drying NH3 using basic quicklime CaO because conc. H2SO4 reacts with NH3: 2NH3 + H2SO4 -> (NH4)2SO4). A dehydrating agent removes chemically combined hydrogen and oxygen atoms in the 2:1 ratio of water, changing the substance's chemical identity—e.g., charring cane sugar:\nC12H22O11 --(conc. H2SO4)--> 12C (black spongy mass of sugar charcoal) + 11H2O.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which pairs of dissolved salts are respectively responsible for TEMPORARY hardness and PERMANENT hardness of natural water?",
+      "marks": 1,
+      "options": [
+        "Temporary: insoluble CaCO3 and MgCO3 precipitates | Permanent: soluble Na2CO3 and Na2SO4.",
+        "Temporary: Ca(HCO3)2, Mg(HCO3)2 | Permanent: CaSO4, MgSO4, CaCl2, MgCl2.",
+        "Temporary: CaSO4, MgCl2 | Permanent: Ca(HCO3)2, Mg(HCO3)2, and K2CO3.",
+        "Temporary: NaCl, KCl | Permanent: NaHCO3, KHCO3, and Na2SO4 salts."
+      ],
+      "answer": 1,
+      "explanation": "Temporary hardness is caused by dissolved bicarbonates of Ca and Mg, while permanent hardness is caused by dissolved sulphates and chlorides of Ca and Mg.",
+      "adminExplanation": "Hard water does not lather readily with soap because Ca2+ and Mg2+ ions react with soluble sodium stearate (soap) to form an insoluble curdy white precipitate called scum.\n- Temporary hardness: Caused by dissolved Calcium bicarbonate [Ca(HCO3)2] and Magnesium bicarbonate [Mg(HCO3)2] formed when rainwater containing CO2 dissolves limestone/dolomite. Easily removed by boiling.\n- Permanent hardness: Caused by dissolved chlorides and sulphates of calcium and magnesium (CaCl2, MgCl2, CaSO4, MgSO4). Cannot be removed by boiling.\nNote: Sodium/potassium salts (NaCl, Na2SO4, NaHCO3) do NOT cause hardness, and insoluble CaCO3 cannot cause dissolved hardness.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "When temporary hard water containing calcium bicarbonate is boiled, the water softens and an insoluble white crust (boiler scale/fur) deposits inside kettles. Which balanced equation represents this process?",
+      "marks": 1,
+      "options": [
+        "Ca(HCO3)2 --(heat)--> CaO↓ + 2CO2↑ + H2↑",
+        "2CaCl2 + H2O --(heat)--> 2CaCO3↓ + 4HCl↑",
+        "CaSO4 + 2H2O --(heat)--> Ca(OH)2↓ + H2SO4",
+        "Ca(HCO3)2 --(heat)--> CaCO3↓ + H2O + CO2↑"
+      ],
+      "answer": 3,
+      "explanation": "Boiling decomposes soluble Ca(HCO3)2 into insoluble CaCO3 precipitate (scale), water, and CO2 gas, removing Ca2+ ions from the water.",
+      "adminExplanation": "Boiling removes temporary hardness by thermally decomposing soluble bicarbonates into insoluble carbonates:\n1. Ca(HCO3)2 (soluble) --(boil)--> CaCO3↓ (insoluble white precipitate) + H2O + CO2↑\n2. Mg(HCO3)2 (soluble) --(boil)--> MgCO3↓ + H2O + CO2↑\nOnce filtered off, the water is soft. Inside industrial boilers and electric kettles, however, these precipitated carbonates bake onto inner walls as hard, poorly conducting 'boiler scale' (furring), wasting fuel and risking boiler bursts. Clark's method similarly precipitates CaCO3 using calculated slaked lime: Ca(HCO3)2 + Ca(OH)2 -> 2CaCO3↓ + 2H2O.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Multiple Choice",
+      "question": "Which chemical reagent added to hard water can remove BOTH temporary hardness and permanent hardness in a single precipitation method?",
+      "marks": 1,
+      "options": [
+        "Concentrated sulphuric acid (H2SO4)",
+        "Common salt (NaCl)",
+        "Washing soda (Na2CO3)",
+        "Slaked lime (Ca(OH)2) alone without any carbonate"
+      ],
+      "answer": 2,
+      "explanation": "Washing soda (Na2CO3) precipitates Ca2+ and Mg2+ ions from both bicarbonates (temporary) and chlorides/sulphates (permanent) as insoluble CaCO3 and MgCO3.",
+      "adminExplanation": "Washing soda (sodium carbonate, Na2CO3) is the classic ICSE universal chemical softener for both types of hardness:\n- Permanent hardness: CaSO4 + Na2CO3 -> CaCO3↓ + Na2SO4 (soluble, harmless); MgCl2 + Na2CO3 -> MgCO3↓ + 2NaCl.\n- Temporary hardness: Ca(HCO3)2 + Na2CO3 -> CaCO3↓ + 2NaHCO3.\nWhy distractors fail: Slaked lime (Clark's method) removes only temporary hardness (not permanent sulphates/chlorides); NaCl alone does not precipitate Ca2+/Mg2+ (though brine regenerates exhausted Permutit zeolite in ion-exchange columns).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Boiling can remove temporary hardness of water, but it has no softening effect on permanent hard water.\nReason (R): Calcium and magnesium bicarbonates decompose on heating into insoluble carbonates, whereas calcium and magnesium chlorides and sulphates are thermally stable in boiling water.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Boiling decomposes bicarbonates into insoluble precipitates (removing temporary hardness), whereas chlorides and sulphates remain dissolved on boiling (permanent hardness).",
+      "adminExplanation": "Assertion A is true and Reason R accurately explains A. At 100°C (boiling point of water), soluble Ca(HCO3)2 and Mg(HCO3)2 decompose cleanly into insoluble CaCO3 and MgCO3 precipitates, removing Ca2+/Mg2+ ions. In contrast, CaSO4, MgSO4, CaCl2, and MgCl2 do NOT decompose at 100°C—they stay dissolved as Ca2+ and Mg2+ ions, so permanent hardness requires chemical treatment (washing soda or Permutit/ion-exchange resins).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Synthetic detergents work effectively for washing clothes even in hard water, whereas ordinary soaps waste lather by forming sticky scum.\nReason (R): Synthetic detergents contain excess washing soda that immediately boils away all calcium and magnesium ions before washing begins.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is false: synthetic detergents lather in hard water because their calcium and magnesium salts are water-soluble and do not form insoluble scum.",
+      "adminExplanation": "Classic ICSE Assertion-Reason check! Assertion A is TRUE: soaps (sodium salts of long-chain fatty acids, e.g., sodium stearate C17H35COONa) react with Ca2+/Mg2+ in hard water to precipitate insoluble calcium/magnesium stearate (scum), wasting soap. Synthetic detergents (sodium salts of alkyl benzene sulphonic acids) DO lather easily in hard water. However, Reason R is FALSE: detergents do NOT boil away Ca2+/Mg2+ ions—they work because the calcium and magnesium sulphonate salts formed by detergents are completely SOLUBLE in water, preventing scum formation.",
+      "diagram_required": false
+    }
+  ]
+}
