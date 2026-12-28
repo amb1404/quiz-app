@@ -298,9 +298,43 @@ const EXACT_ROUTE_VALIDATORS = {
         return null;
     },
 
+    'POST /api/live/admin/lock': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid lock payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        if (typeof req.body.locked !== 'boolean') return ['locked', 'Invalid lock state.'];
+        return null;
+    },
+    'POST /api/live/admin/join-requests': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid join-requests payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/live/admin/admit-request': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid admit-request payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        const action = String(req.body.action || '').trim().toLowerCase();
+        if (!['admit', 'deny', 'admit_all'].includes(action)) {
+            return ['action', 'Action must be admit, deny, or admit_all.'];
+        }
+        if (action !== 'admit_all' && !isValidEmail(req.body.email)) {
+            return ['email', 'Valid student email is required.'];
+        }
+        return null;
+    },
+
     // --- Live Room (Student & LiveKit) ---
     'POST /api/live/student/verify': (req) => {
         if (!isPlainObject(req.body)) return ['body', 'Invalid join-room payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/live/student/join-status': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid join-status payload.'];
+        if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/live/student/cancel-join': (req) => {
+        if (!isPlainObject(req.body)) return ['body', 'Invalid cancel-join payload.'];
         if (!validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
         return null;
     },

@@ -642,6 +642,52 @@ function deletePermanentLiveReport(reportId) {
     return run.then(() => deleted);
 }
 
+const joinRequestQueues = new Map();
+
+async function getJoinRequestsData(cleanId) {
+    try {
+        const raw = await stateStore.get(`live:requests:${cleanId}`);
+        if (raw) {
+            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            return {
+                pending: (parsed && parsed.pending && typeof parsed.pending === 'object') ? parsed.pending : {},
+                decisions: (parsed && parsed.decisions && typeof parsed.decisions === 'object') ? parsed.decisions : {}
+            };
+        }
+    } catch {}
+    return { pending: {}, decisions: {} };
+}
+
+function updateJoinRequestsSecurely(cleanId, updateFn) {
+    const prev = joinRequestQueues.get(cleanId) || Promise.resolve();
+    let resultData = null;
+    const next = prev.catch(() => {}).then(async () => {
+        const current = await getJoinRequestsData(cleanId);
+        const updated = await updateFn(current);
+        if (updated) {
+            await stateStore.set(`live:requests:${cleanId}`, updated, 60 * 60 * 8);
+            resultData = updated;
+        } else {
+            resultData = current;
+        }
+        return resultData;
+    });
+    joinRequestQueues.set(cleanId, next.catch(() => {}));
+    return next;
+}
+
+function formatPendingJoinRequestsList(reqData) {
+    const pending = (reqData && reqData.pending && typeof reqData.pending === 'object') ? reqData.pending : {};
+    return Object.values(pending)
+        .filter(item => item && item.email)
+        .sort((a, b) => (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0))
+        .map(item => ({
+            email: item.email,
+            fullName: item.fullName || item.studentName || item.email,
+            requestedAt: Number(item.requestedAt) || Date.now()
+        }));
+}
+
 // ============================================================================
 // 2. LIVE ROOM & LIVEKIT SFU HTTP ROUTES
 // ============================================================================
@@ -743,7 +789,12 @@ function registerLiveRoutes(app, liveSocket) {
             let changed = false;
             for (const [id, info] of activeLiveRooms.entries()) {
                 if (now - info.lastSeen <= 8 * 60 * 60 * 1000) {
-                    rooms.push({ id: info.id, name: info.name, lastSeen: info.lastSeen || info.createdAt || 0 });
+                    rooms.push({
+                        id: info.id,
+                        name: info.name,
+                        lastSeen: info.lastSeen || info.createdAt || 0,
+                        locked: Boolean(info.locked)
+                    });
                 } else {
                     activeLiveRooms.delete(id);
                     changed = true;
@@ -765,6 +816,7 @@ function registerLiveRoutes(app, liveSocket) {
             const targetName = String(studentName || '').trim();
             if (!cleanId || !targetName) return res.status(400).json({ error: 'Missing room or student name.' });
 
+            let kickedEmail = '';
             await updateBoardSecurely(cleanId, (board) => {
                 if (!board[targetName]) {
                     board[targetName] = { joinedAt: Date.now(), answers: {}, muted: false, kicked: false };
@@ -776,9 +828,18 @@ function registerLiveRoutes(app, liveSocket) {
                 } else if (action === 'kick') {
                     board[targetName].kicked = true;
                     board[targetName].disconnected = true;
+                    kickedEmail = String(board[targetName].email || '').trim().toLowerCase();
                 }
                 return board;
             });
+
+            if (action === 'kick' && kickedEmail) {
+                await updateJoinRequestsSecurely(cleanId, (reqData) => {
+                    delete reqData.pending[kickedEmail];
+                    delete reqData.decisions[kickedEmail];
+                    return reqData;
+                });
+            }
 
             // 1. Authoritative LiveKit SFU enforcement (cannot be bypassed by client DevTools)
             const sfuResult = await enforceLivekitModeration(cleanId, targetName, action);
@@ -851,7 +912,8 @@ function registerLiveRoutes(app, liveSocket) {
                     id: cleanId,
                     name: existingState.roomName || rawRoomName,
                     createdAt: activeLiveRooms.get(cleanId)?.createdAt || Date.now(),
-                    lastSeen: Date.now()
+                    lastSeen: Date.now(),
+                    locked: Boolean(existingState.locked)
                 });
                 await syncActiveRoomsToRedis();
                 await emitAdminBoard(cleanId);
@@ -860,6 +922,7 @@ function registerLiveRoutes(app, liveSocket) {
                     resumed: true,
                     quizId: cleanId,
                     roomName: existingState.roomName || rawRoomName,
+                    locked: Boolean(existingState.locked),
                     activeQuizFile: existingState.activeQuizFile || '',
                     totalQuestions: Number(existingState.totalQuestions) || 0,
                     currentIndex: Number(existingState.currentIndex) || 0,
@@ -884,6 +947,7 @@ function registerLiveRoutes(app, liveSocket) {
                 roomName: rawRoomName,
                 currentIndex: 0,
                 status: 'active',
+                locked: false,
                 activeQuizFile,
                 broadcastMode: 'question',
                 title: displayTitle,
@@ -894,13 +958,15 @@ function registerLiveRoutes(app, liveSocket) {
             await stateStore.set(`live:state:${cleanId}`, roomState, 60 * 60 * 8);
             await stateStore.set(`live:admin_seen:${cleanId}`, Date.now(), 60 * 60 * 8);
             await stateStore.del(`live:board:${cleanId}`);
+            await stateStore.del(`live:requests:${cleanId}`);
 
             await loadActiveRoomsFromRedis();
             activeLiveRooms.set(cleanId, {
                 id: cleanId,
                 name: rawRoomName,
                 createdAt: Date.now(),
-                lastSeen: Date.now()
+                lastSeen: Date.now(),
+                locked: false
             });
             await syncActiveRoomsToRedis();
 
@@ -941,7 +1007,8 @@ function registerLiveRoutes(app, liveSocket) {
                 id: cleanId,
                 name: state.roomName || cleanId,
                 createdAt: activeLiveRooms.get(cleanId)?.createdAt || Date.now(),
-                lastSeen: Date.now()
+                lastSeen: Date.now(),
+                locked: Boolean(state.locked)
             });
             await syncActiveRoomsToRedis();
             await emitAdminBoard(cleanId);
@@ -950,6 +1017,7 @@ function registerLiveRoutes(app, liveSocket) {
                 success: true,
                 quizId: cleanId,
                 roomName: state.roomName || cleanId,
+                locked: Boolean(state.locked),
                 activeQuizFile: state.activeQuizFile || '',
                 totalQuestions: Number(state.totalQuestions) || 0,
                 currentIndex: Number(state.currentIndex) || 0,
@@ -1163,6 +1231,7 @@ function registerLiveRoutes(app, liveSocket) {
             activeLiveRooms.delete(cleanId);
             await syncActiveRoomsToRedis();
             await stateStore.del(`live:otp:${cleanId}`);
+            await stateStore.del(`live:requests:${cleanId}`);
 
             const roomPrefix = `${cleanId}:::`;
             for (const key of liveDisconnectTimers.keys()) {
@@ -1215,7 +1284,197 @@ function registerLiveRoutes(app, liveSocket) {
         } catch (err) { res.status(500).json({ error: 'Failed to update index.' }); }
     });
 
-    // Student Join Room Verification
+    // Shared helper: Admit verified student into room board, replace stale tabs, and mint signed LIVE token
+    async function issueLiveStudentJoinToken(cleanId, authCheck) {
+        const fName = String(authCheck.firstName || '').trim().toUpperCase();
+        const lName = String(authCheck.lastName || '').trim().toUpperCase();
+        const cleanEmail = String(authCheck.email || '').trim().toLowerCase();
+        const studentName = formatLiveStudentIdentity(fName, lName, cleanEmail);
+        const newSessionId = crypto.randomBytes(6).toString('hex');
+
+        await updateBoardSecurely(cleanId, (board) => {
+            if (!board[studentName]) {
+                board[studentName] = { joinedAt: Date.now(), answers: {}, muted: false, kicked: false, email: cleanEmail };
+            }
+            board[studentName].email = cleanEmail;
+            board[studentName].activeSessionId = newSessionId;
+            board[studentName].disconnected = false;
+            board[studentName].hiddenAway = false;
+            board[studentName].kicked = false;
+            board[studentName].lastSeenAt = Date.now();
+            return board;
+        });
+
+        // Kick any previous device/browser session for this same email in real time
+        const presenceKey = `${cleanId}:::${studentName}`;
+        liveBackgroundedStudents.delete(presenceKey);
+        if (liveDisconnectTimers.has(presenceKey)) {
+            clearTimeout(liveDisconnectTimers.get(presenceKey));
+            liveDisconnectTimers.delete(presenceKey);
+        }
+        const existingSockets = liveStudentSockets.get(presenceKey);
+        if (existingSockets && existingSockets.size > 0) {
+            for (const oldSocketId of existingSockets) {
+                io.to(oldSocketId).emit('session-replaced', {
+                    reason: 'You joined this room from another device or browser tab. Your previous session has been disconnected.'
+                });
+                const sObj = io.sockets.sockets.get(oldSocketId);
+                if (sObj) {
+                    sObj.quizId = null;
+                    sObj.studentName = null;
+                    sObj.sessionId = null;
+                    sObj.leave(cleanId);
+                }
+            }
+            existingSockets.clear();
+        }
+
+        await emitAdminBoard(cleanId);
+
+        const tokenData = `LIVE|${cleanId}|${encodeURIComponent(fName)}|${encodeURIComponent(lName)}|${encodeURIComponent(cleanEmail)}|${newSessionId}|${Date.now()}`;
+        const signature = crypto.createHmac('sha256', SECRET).update(tokenData).digest('hex');
+
+        return { token: `${tokenData}|||${signature}`, studentName };
+    }
+
+    // Admin: Lock or Unlock a Live Room
+    app.post('/api/live/admin/lock', async (req, res) => {
+        try {
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ success: false, error: 'Invalid room ID.' });
+
+            const stateStr = await stateStore.get(`live:state:${cleanId}`);
+            const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+            if (!state || state.status !== 'active') {
+                return res.status(400).json({ success: false, error: 'Room is not active.' });
+            }
+
+            const nextLocked = Boolean(req.body?.locked);
+            state.locked = nextLocked;
+            await stateStore.set(`live:state:${cleanId}`, state, 60 * 60 * 8);
+
+            await loadActiveRoomsFromRedis();
+            const existingInfo = activeLiveRooms.get(cleanId);
+            activeLiveRooms.set(cleanId, {
+                id: cleanId,
+                name: state.roomName || existingInfo?.name || cleanId,
+                createdAt: existingInfo?.createdAt || Date.now(),
+                lastSeen: Date.now(),
+                locked: nextLocked
+            });
+            await syncActiveRoomsToRedis();
+
+            // When unlocking, clear waiting-room pending queue (waiting students auto-enter on next poll)
+            if (!nextLocked) {
+                await updateJoinRequestsSecurely(cleanId, (data) => {
+                    data.pending = {};
+                    return data;
+                });
+            }
+
+            await emitAdminBoard(cleanId);
+            logSecurityEvent({
+                event: nextLocked ? 'LIVE_ROOM_LOCKED' : 'LIVE_ROOM_UNLOCKED',
+                severity: 'info',
+                req,
+                actor: 'admin',
+                details: { room: cleanId, locked: nextLocked }
+            });
+
+            res.setHeader('Cache-Control', 'no-store');
+            return res.json({ success: true, locked: nextLocked });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to update room lock status.' });
+        }
+    });
+
+    // Admin: Fetch Lock State & Pending Join Requests for a Locked Room
+    app.post('/api/live/admin/join-requests', async (req, res) => {
+        try {
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ success: false, error: 'Invalid room ID.' });
+
+            const stateStr = await stateStore.get(`live:state:${cleanId}`);
+            const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+            if (!state || state.status !== 'active') {
+                return res.json({ success: true, active: false, locked: false, requests: [] });
+            }
+
+            const reqData = await getJoinRequestsData(cleanId);
+            res.setHeader('Cache-Control', 'no-store');
+            return res.json({
+                success: true,
+                active: true,
+                locked: Boolean(state.locked),
+                requests: formatPendingJoinRequestsList(reqData)
+            });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to load join requests.' });
+        }
+    });
+
+    // Admin: Manually Admit or Decline Pending Join Request(s)
+    app.post('/api/live/admin/admit-request', async (req, res) => {
+        try {
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ success: false, error: 'Invalid room ID.' });
+
+            const action = String(req.body?.action || '').trim().toLowerCase();
+            if (!['admit', 'deny', 'admit_all'].includes(action)) {
+                return res.status(400).json({ success: false, error: 'Invalid action.' });
+            }
+
+            const targetEmail = String(req.body?.email || '').trim().toLowerCase();
+            if (action !== 'admit_all' && (!targetEmail || !targetEmail.includes('@'))) {
+                return res.status(400).json({ success: false, error: 'Valid student email is required.' });
+            }
+
+            const stateStr = await stateStore.get(`live:state:${cleanId}`);
+            const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+            if (!state || state.status !== 'active') {
+                return res.status(400).json({ success: false, error: 'Room is not active.' });
+            }
+
+            let affectedCount = 0;
+            const updatedData = await updateJoinRequestsSecurely(cleanId, (data) => {
+                const now = Date.now();
+                if (action === 'admit_all') {
+                    for (const [em] of Object.entries(data.pending)) {
+                        data.decisions[em] = { status: 'admitted', decidedAt: now };
+                        affectedCount++;
+                    }
+                    data.pending = {};
+                } else {
+                    delete data.pending[targetEmail];
+                    data.decisions[targetEmail] = {
+                        status: action === 'admit' ? 'admitted' : 'denied',
+                        decidedAt: now
+                    };
+                    affectedCount = 1;
+                }
+                return data;
+            });
+
+            logSecurityEvent({
+                event: 'LIVE_JOIN_REQUEST_DECIDED',
+                severity: 'info',
+                req,
+                actor: 'admin',
+                details: { room: cleanId, action, targetEmail: action === 'admit_all' ? 'ALL' : targetEmail, affectedCount }
+            });
+
+            res.setHeader('Cache-Control', 'no-store');
+            return res.json({
+                success: true,
+                locked: Boolean(state.locked),
+                requests: formatPendingJoinRequestsList(updatedData)
+            });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Failed to process join request.' });
+        }
+    });
+
+    // Student Join Room Verification (Enforces Room Lock + Waiting Room Approval)
     app.post('/api/live/student/verify', async (req, res) => {
         try {
             const token = extractAuthToken(req);
@@ -1233,57 +1492,153 @@ function registerLiveRoutes(app, liveSocket) {
                 return res.status(400).json({ error: 'This room is no longer active.' });
             }
 
-            const fName = String(authCheck.firstName).trim().toUpperCase();
-            const lName = String(authCheck.lastName).trim().toUpperCase();
+            const fName = String(authCheck.firstName || '').trim().toUpperCase();
+            const lName = String(authCheck.lastName || '').trim().toUpperCase();
             const cleanEmail = String(authCheck.email || '').trim().toLowerCase();
-            const studentName = formatLiveStudentIdentity(fName, lName, cleanEmail);
-            const newSessionId = crypto.randomBytes(6).toString('hex');
+            const fullName = (lName && lName !== '.') ? `${fName} ${lName}`.trim() : (fName || 'STUDENT');
 
-            await updateBoardSecurely(cleanId, (board) => {
-                if (!board[studentName]) {
-                    board[studentName] = { joinedAt: Date.now(), answers: {}, muted: false, kicked: false, email: cleanEmail };
-                }
-                board[studentName].email = cleanEmail;
-                board[studentName].activeSessionId = newSessionId;
-                board[studentName].disconnected = false;
-                board[studentName].hiddenAway = false;
-                board[studentName].kicked = false; 
-                board[studentName].lastSeenAt = Date.now();
-                return board;
-            });
+            if (state.locked) {
+                const reqData = await getJoinRequestsData(cleanId);
+                const decision = reqData.decisions[cleanEmail];
+                const isExplicitlyAdmitted = Boolean(decision && decision.status === 'admitted');
 
-            // Kick any previous device/browser session for this same email in real time
-            const presenceKey = `${cleanId}:::${studentName}`;
-            liveBackgroundedStudents.delete(presenceKey);
-            if (liveDisconnectTimers.has(presenceKey)) {
-                clearTimeout(liveDisconnectTimers.get(presenceKey));
-                liveDisconnectTimers.delete(presenceKey);
-            }
-            const existingSockets = liveStudentSockets.get(presenceKey);
-            if (existingSockets && existingSockets.size > 0) {
-                for (const oldSocketId of existingSockets) {
-                    io.to(oldSocketId).emit('session-replaced', {
-                        reason: 'You joined this room from another device or browser tab. Your previous session has been disconnected.'
-                    });
-                    const sObj = io.sockets.sockets.get(oldSocketId);
-                    if (sObj) {
-                        sObj.quizId = null;
-                        sObj.studentName = null;
-                        sObj.sessionId = null;
-                        sObj.leave(cleanId);
+                if (!isExplicitlyAdmitted) {
+                    if (!checkRamVelocity(cleanEmail || getClientIp(req), `live_join_req:${cleanId}`, 12, 60 * 1000)) {
+                        return res.status(429).json({ error: 'Too many join requests. Please wait a moment.' });
                     }
+                    if (decision && decision.status === 'denied' && (Date.now() - (Number(decision.decidedAt) || 0)) < 10000) {
+                        return res.status(403).json({
+                            success: false,
+                            denied: true,
+                            error: 'Your join request was declined by the instructor. Please wait a few seconds before trying again.'
+                        });
+                    }
+
+                    const studentName = formatLiveStudentIdentity(fName, lName, cleanEmail);
+                    await updateJoinRequestsSecurely(cleanId, (data) => {
+                        if (data.decisions[cleanEmail]?.status === 'denied') {
+                            delete data.decisions[cleanEmail];
+                        }
+                        if (!data.pending[cleanEmail]) {
+                            data.pending[cleanEmail] = {
+                                email: cleanEmail,
+                                fullName,
+                                firstName: fName,
+                                lastName: lName,
+                                studentName,
+                                requestedAt: Date.now()
+                            };
+                        } else {
+                            data.pending[cleanEmail].fullName = fullName;
+                            data.pending[cleanEmail].studentName = studentName;
+                        }
+                        return data;
+                    });
+
+                    await emitAdminBoard(cleanId);
+                    logSecurityEvent({
+                        event: 'LIVE_LOCKED_ROOM_JOIN_REQUEST',
+                        severity: 'info',
+                        req,
+                        actor: cleanEmail,
+                        details: { room: cleanId, fullName }
+                    });
+
+                    res.setHeader('Cache-Control', 'no-store');
+                    return res.json({
+                        success: false,
+                        pendingApproval: true,
+                        locked: true,
+                        roomName: state.roomName || cleanId,
+                        message: 'This room is locked. Your join request has been sent to the instructor.'
+                    });
                 }
-                existingSockets.clear();
             }
 
-            await emitAdminBoard(cleanId);
-
-            const tokenData = `LIVE|${cleanId}|${encodeURIComponent(fName)}|${encodeURIComponent(lName)}|${encodeURIComponent(cleanEmail)}|${newSessionId}|${Date.now()}`;
-            const signature = crypto.createHmac('sha256', SECRET).update(tokenData).digest('hex');
-
-            res.json({ success: true, token: `${tokenData}|||${signature}`, studentName });
+            const { token: liveRoomToken, studentName } = await issueLiveStudentJoinToken(cleanId, authCheck);
+            res.json({ success: true, token: liveRoomToken, studentName });
         } catch (err) {
             res.status(500).json({ error: 'Failed to join room.' });
+        }
+    });
+
+    // Student Poll: Check Waiting-Room Admission Status for a Locked Room
+    app.post('/api/live/student/join-status', async (req, res) => {
+        try {
+            const token = extractAuthToken(req);
+            const authCheck = await verifyAuthToken(token, null, false);
+            if (!authCheck.valid) return res.status(401).json({ error: 'Unauthorized. Please sign in globally first.' });
+
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ error: 'Invalid room ID.' });
+
+            const cleanEmail = String(authCheck.email || '').trim().toLowerCase();
+            if (!checkRamVelocity(cleanEmail || getClientIp(req), 'live_join_status', 60, 60 * 1000)) {
+                return res.status(429).json({ error: 'Too many status checks.' });
+            }
+
+            const stateStr = await stateStore.get(`live:state:${cleanId}`);
+            const state = stateStr ? (typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr) : null;
+            if (!state || state.status !== 'active') {
+                return res.json({ success: true, status: 'ended' });
+            }
+
+            const reqData = await getJoinRequestsData(cleanId);
+            const decision = reqData.decisions[cleanEmail];
+
+            if (!state.locked || (decision && decision.status === 'admitted')) {
+                const { token: liveRoomToken, studentName } = await issueLiveStudentJoinToken(cleanId, authCheck);
+                res.setHeader('Cache-Control', 'no-store');
+                return res.json({
+                    success: true,
+                    status: 'admitted',
+                    token: liveRoomToken,
+                    studentName
+                });
+            }
+
+            if (decision && decision.status === 'denied') {
+                res.setHeader('Cache-Control', 'no-store');
+                return res.json({ success: true, status: 'denied' });
+            }
+
+            if (reqData.pending[cleanEmail]) {
+                res.setHeader('Cache-Control', 'no-store');
+                return res.json({ success: true, status: 'pending', roomName: state.roomName || cleanId });
+            }
+
+            res.setHeader('Cache-Control', 'no-store');
+            return res.json({ success: true, status: 'none' });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to check join status.' });
+        }
+    });
+
+    // Student: Cancel Pending Waiting-Room Join Request
+    app.post('/api/live/student/cancel-join', async (req, res) => {
+        try {
+            const token = extractAuthToken(req);
+            const authCheck = await verifyAuthToken(token, null, false);
+            if (!authCheck.valid) return res.status(401).json({ error: 'Unauthorized.' });
+
+            const cleanId = validateRoomId(req.body?.quizId);
+            if (!cleanId) return res.status(400).json({ error: 'Invalid room ID.' });
+
+            const cleanEmail = String(authCheck.email || '').trim().toLowerCase();
+            let removed = false;
+            await updateJoinRequestsSecurely(cleanId, (data) => {
+                if (data.pending[cleanEmail]) {
+                    delete data.pending[cleanEmail];
+                    removed = true;
+                    return data;
+                }
+                return null;
+            });
+
+            if (removed) await emitAdminBoard(cleanId);
+            return res.json({ success: true });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to cancel join request.' });
         }
     });
 

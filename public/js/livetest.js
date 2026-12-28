@@ -23,7 +23,19 @@ let syncInterval;
 let testActive = _hasActiveRestoredSession;
 let lastSavedAnswer = null;
 
+let waitingApprovalRoomId = "";
+let waitingApprovalTimer = null;
+
+function stopWaitingApprovalPoll() {
+    if (waitingApprovalTimer) {
+        clearInterval(waitingApprovalTimer);
+        waitingApprovalTimer = null;
+    }
+    waitingApprovalRoomId = "";
+}
+
 async function loadAvailableRooms() {
+    if (waitingApprovalRoomId) return;
     const listBox = document.getElementById('live-rooms-list');
     if (!listBox) return;
 
@@ -38,16 +50,21 @@ async function loadAvailableRooms() {
         if (data.success && Array.isArray(data.rooms) && data.rooms.length > 0) {
             listBox.innerHTML = '';
             data.rooms.forEach(room => {
+                const isLocked = Boolean(room.locked);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.style.cssText = 'width: 100%; padding: 16px 20px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; color: #1e3a8a; transition: 0.2s;';
+                btn.style.cssText = isLocked
+                    ? 'width: 100%; padding: 16px 20px; background: #fffbeb; border: 2px solid #fbbf24; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; color: #92400e; transition: 0.2s;'
+                    : 'width: 100%; padding: 16px 20px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; color: #1e3a8a; transition: 0.2s;';
                 
                 const titleSpan = document.createElement('span');
-                titleSpan.textContent = `🟢 ${room.name}`;
+                titleSpan.textContent = isLocked ? `🔒 ${room.name}` : `🟢 ${room.name}`;
                 
                 const actionSpan = document.createElement('span');
-                actionSpan.style.cssText = 'background: #2563eb; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px;';
-                actionSpan.textContent = 'Join Room →';
+                actionSpan.style.cssText = isLocked
+                    ? 'background: #d97706; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px;'
+                    : 'background: #2563eb; color: white; padding: 6px 14px; border-radius: 6px; font-size: 13px;';
+                actionSpan.textContent = isLocked ? 'Request to Join →' : 'Join Room →';
 
                 btn.appendChild(titleSpan);
                 btn.appendChild(actionSpan);
@@ -159,22 +176,9 @@ async function joinLiveRoom(selectedRoomId, btnEl) {
 
         const data = await res.json();
         if (data.success) {
-            liveToken = data.token;
-            testActive = true;
-            localIndex = -1;
-            currentActiveQuizFile = "";
-
-            sessionStorage.setItem('live_student_session', JSON.stringify({
-                token: liveToken,
-                quizId: currentQuizId,
-                studentName: data.studentName || ''
-            }));
-            try { window.history.pushState({ inLiveRoom: true }, document.title, window.location.href); } catch (e) {}
-
-            document.getElementById('auth-screen').style.display = 'none';
-            document.getElementById('quiz-screen').style.display = 'block';
-            startSync();
-            startHeartbeat();
+            enterLiveRoomWithToken(data.token, data.studentName || '');
+        } else if (data.pendingApproval) {
+            startWaitingApprovalPoll(currentQuizId, data.roomName || currentQuizId);
         } else {
             alert(data.error || 'Could not join room.');
             if (btnEl) {
@@ -190,6 +194,124 @@ async function joinLiveRoom(selectedRoomId, btnEl) {
             btnEl.style.opacity = '1';
         }
     }
+}
+
+function enterLiveRoomWithToken(token, studentName) {
+    stopWaitingApprovalPoll();
+    liveToken = token;
+    testActive = true;
+    localIndex = -1;
+    currentActiveQuizFile = "";
+
+    sessionStorage.setItem('live_student_session', JSON.stringify({
+        token: liveToken,
+        quizId: currentQuizId,
+        studentName: studentName || ''
+    }));
+    try { window.history.pushState({ inLiveRoom: true }, document.title, window.location.href); } catch (e) {}
+
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    startSync();
+    startHeartbeat();
+}
+
+function renderWaitingApprovalUI(roomId, roomName) {
+    const listBox = document.getElementById('live-rooms-list');
+    if (!listBox) return;
+    listBox.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.style.cssText = 'padding: 22px 20px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; text-align: center; color: #78350f;';
+
+    const title = document.createElement('div');
+    title.style.cssText = 'font-size: 17px; font-weight: 800; color: #92400e; margin-bottom: 8px;';
+    title.textContent = `🔒 Room Locked: ${roomName || roomId}`;
+
+    const desc = document.createElement('div');
+    desc.id = 'waiting-approval-status-text';
+    desc.style.cssText = 'font-size: 14px; font-weight: 600; color: #78350f; line-height: 1.5; margin-bottom: 16px;';
+    desc.textContent = 'Your join request has been sent to the instructor. Please wait — you will enter automatically once admitted.';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.style.cssText = 'padding: 9px 18px; background: #475569; color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;';
+    cancelBtn.textContent = 'Cancel Request';
+    cancelBtn.addEventListener('click', async () => {
+        const targetId = waitingApprovalRoomId || roomId;
+        stopWaitingApprovalPoll();
+        try {
+            await fetch('/api/live/student/cancel-join', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quizId: targetId })
+            });
+        } catch (e) {}
+        loadAvailableRooms();
+    });
+
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(cancelBtn);
+    listBox.appendChild(card);
+}
+
+function startWaitingApprovalPoll(roomId, roomName) {
+    stopWaitingApprovalPoll();
+    waitingApprovalRoomId = roomId;
+    renderWaitingApprovalUI(roomId, roomName);
+
+    const checkStatus = async () => {
+        if (!waitingApprovalRoomId || testActive) {
+            stopWaitingApprovalPoll();
+            return;
+        }
+        try {
+            const res = await fetch('/api/live/student/join-status', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quizId: waitingApprovalRoomId })
+            });
+            if (res.status === 401) {
+                stopWaitingApprovalPoll();
+                handleExpiredSession();
+                return;
+            }
+            const data = await res.json().catch(() => ({}));
+            if (!data || !data.success) return;
+
+            if (data.status === 'admitted' && data.token) {
+                currentQuizId = waitingApprovalRoomId;
+                enterLiveRoomWithToken(data.token, data.studentName || '');
+            } else if (data.status === 'denied') {
+                stopWaitingApprovalPoll();
+                const listBox = document.getElementById('live-rooms-list');
+                if (listBox) {
+                    listBox.innerHTML = '';
+                    const box = document.createElement('div');
+                    box.style.cssText = 'padding: 20px; background: #fef2f2; border: 2px solid #fca5a5; border-radius: 10px; text-align: center; color: #991b1b; font-weight: 700;';
+                    const msg = document.createElement('div');
+                    msg.style.marginBottom = '12px';
+                    msg.textContent = 'Your request to join this locked room was declined by the instructor.';
+                    const backBtn = document.createElement('button');
+                    backBtn.type = 'button';
+                    backBtn.style.cssText = 'padding: 8px 16px; background: #2563eb; color: #ffffff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer;';
+                    backBtn.textContent = 'Back to Rooms';
+                    backBtn.addEventListener('click', loadAvailableRooms);
+                    box.appendChild(msg);
+                    box.appendChild(backBtn);
+                    listBox.appendChild(box);
+                }
+            } else if (data.status === 'ended' || data.status === 'none') {
+                stopWaitingApprovalPoll();
+                loadAvailableRooms();
+            }
+        } catch (e) {}
+    };
+
+    waitingApprovalTimer = setInterval(checkStatus, 2500);
 }
 
 let socket = null;

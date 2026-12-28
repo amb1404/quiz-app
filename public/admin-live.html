@@ -690,6 +690,7 @@
                 <div class="brand-heading">
                     <h2>Live Mock Control Center</h2>
                     <span id="otp-display"></span>
+                    <span id="room-lock-badge" style="display: none; color: #fbbf24; font-weight: 800; font-size: 11.5px; background: rgba(217, 119, 6, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); padding: 3px 10px; border-radius: 20px; white-space: nowrap;">🔒 LOCKED</span>
                 </div>
                 <div class="room-controls-row">
                     <input type="password" id="admin-key" autocomplete="current-password" readonly placeholder="Admin Secret Key" style="width: 185px;">
@@ -771,6 +772,7 @@
                         <!-- Room Action -->
                         <div class="control-right-actions">
                             <button id="btn-show-screen-2" type="button" style="display: none; background: #334155; color: #c4b5fd; border: 1px solid #475569;">➕ Show Screen 2</button>
+                            <button id="btn-toggle-room-lock" type="button" style="background: #334155; color: #ffffff; border: 1px solid #475569;">🔒 Lock Room</button>
                             <button id="end-test-btn" type="button" style="background: #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.35);">🛑 Close Room Now</button>
                         </div>
                     </div>
@@ -797,6 +799,18 @@
                             <div id="live-q-student-exp-box" style="display: none; margin-top: 10px; padding: 7px 9px; border-radius: 6px; background: rgba(59, 130, 246, 0.1); border-left: 3px solid #60a5fa; color: #bfdbfe; font-size: 11.5px; line-height: 1.45; white-space: pre-line;"></div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Waiting Room: Pending Student Join Requests (Auto-hidden when empty) -->
+                <div class="panel" id="admin-join-requests-panel" style="display: none; border-color: #f59e0b; background: linear-gradient(135deg, rgba(217, 119, 6, 0.14) 0%, #162033 100%);">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 13px; font-weight: 800; color: #fcd34d;">🔔 Join Requests (Locked Room)</span>
+                            <span id="join-requests-count-badge" style="font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 14px; background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45);">0 Waiting</span>
+                        </div>
+                        <button id="btn-admit-all-requests" type="button" style="display: none; background: #059669; color: #ffffff; border: 1px solid #34d399; padding: 4px 11px; font-size: 11.5px; font-weight: 700;">✅ Admit All</button>
+                    </div>
+                    <div id="join-requests-list" style="display: flex; flex-direction: column; gap: 7px;"></div>
                 </div>
 
                 <!-- High-Visibility Sticky Student Roster (Green Dot = Student Mic ON) -->
@@ -4005,6 +4019,281 @@ if (adminKeyInputEl) {
 
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(fetchCurrentQuestionPreview, 1000);
+        });
+    })();
+// --- 6. Live Room Lock / Unlock & Waiting Room Manual Admit Controller ---
+    (function initRoomLockAndJoinRequests() {
+        const lockBtn = document.getElementById('btn-toggle-room-lock');
+        const lockBadge = document.getElementById('room-lock-badge');
+        const reqPanel = document.getElementById('admin-join-requests-panel');
+        const reqCountBadge = document.getElementById('join-requests-count-badge');
+        const reqListEl = document.getElementById('join-requests-list');
+        const admitAllBtn = document.getElementById('btn-admit-all-requests');
+
+        let isRoomLocked = false;
+        let isTogglingLock = false;
+        let knownPendingEmails = new Set();
+        let lastSyncRoomId = '';
+        let reqPollTimer = null;
+        let syncInFlight = false;
+
+        function playGentleRequestChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 400);
+            } catch (e) {}
+        }
+
+        function isActiveRoomVisible() {
+            const cp = document.getElementById('control-panel');
+            return Boolean(cp && cp.style.display !== 'none' && window.isAdminAuthenticated);
+        }
+
+        function updateLockButtonUI(locked) {
+            isRoomLocked = Boolean(locked);
+            if (lockBtn) {
+                lockBtn.textContent = isRoomLocked ? '🔓 Unlock Room' : '🔒 Lock Room';
+                lockBtn.style.background = isRoomLocked ? '#d97706' : '#334155';
+                lockBtn.style.borderColor = isRoomLocked ? '#fbbf24' : '#475569';
+                lockBtn.style.color = '#ffffff';
+                lockBtn.title = isRoomLocked
+                    ? 'Room is locked — click to unlock so students can join freely'
+                    : 'Lock room so new students must request approval to enter';
+            }
+            if (lockBadge) {
+                lockBadge.style.display = isRoomLocked ? 'inline-flex' : 'none';
+            }
+        }
+
+        function formatElapsed(ts) {
+            const diffSec = Math.max(0, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+            if (diffSec < 10) return 'just now';
+            if (diffSec < 60) return `${diffSec}s ago`;
+            const mins = Math.floor(diffSec / 60);
+            return `${mins}m ago`;
+        }
+
+        function renderJoinRequestsList(requests) {
+            if (!reqPanel || !reqListEl) return;
+            const list = Array.isArray(requests) ? requests : [];
+
+            const nextEmails = new Set(list.map(r => r.email));
+            let hasBrandNew = false;
+            for (const em of nextEmails) {
+                if (!knownPendingEmails.has(em)) {
+                    hasBrandNew = true;
+                    break;
+                }
+            }
+            knownPendingEmails = nextEmails;
+            if (hasBrandNew) playGentleRequestChime();
+
+            if (!isActiveRoomVisible() || list.length === 0) {
+                reqPanel.style.display = 'none';
+                while (reqListEl.firstChild) reqListEl.removeChild(reqListEl.firstChild);
+                return;
+            }
+
+            reqPanel.style.display = 'block';
+            if (reqCountBadge) {
+                reqCountBadge.textContent = `${list.length} Waiting`;
+            }
+            if (admitAllBtn) {
+                admitAllBtn.style.display = list.length >= 2 ? 'inline-flex' : 'none';
+            }
+
+            while (reqListEl.firstChild) reqListEl.removeChild(reqListEl.firstChild);
+            const frag = document.createDocumentFragment();
+
+            list.forEach((item) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:8px 11px; background:#0f172a; border:1px solid rgba(251,191,36,0.35); border-radius:8px;';
+
+                const infoCol = document.createElement('div');
+                infoCol.style.cssText = 'display:flex; flex-direction:column; gap:2px; min-width:0;';
+
+                const nameEl = document.createElement('div');
+                nameEl.style.cssText = 'font-size:13.5px; font-weight:800; color:#f8fafc; letter-spacing:0.2px;';
+                nameEl.textContent = item.fullName || 'STUDENT';
+
+                const metaEl = document.createElement('div');
+                metaEl.style.cssText = 'font-size:11.5px; color:#94a3b8;';
+                metaEl.textContent = `${item.email} • requested ${formatElapsed(item.requestedAt)}`;
+
+                infoCol.appendChild(nameEl);
+                infoCol.appendChild(metaEl);
+
+                const btnGroup = document.createElement('div');
+                btnGroup.style.cssText = 'display:flex; align-items:center; gap:7px;';
+
+                const admitBtn = document.createElement('button');
+                admitBtn.type = 'button';
+                admitBtn.style.cssText = 'background:#059669; color:#ffffff; border:1px solid #34d399; padding:5px 12px; font-size:11.5px; font-weight:700; border-radius:6px; cursor:pointer;';
+                admitBtn.textContent = '✅ Admit';
+                admitBtn.addEventListener('click', () => handleRequestDecision(item.email, 'admit', admitBtn, denyBtn));
+
+                const denyBtn = document.createElement('button');
+                denyBtn.type = 'button';
+                denyBtn.style.cssText = 'background:#dc2626; color:#ffffff; border:1px solid #f87171; padding:5px 11px; font-size:11.5px; font-weight:700; border-radius:6px; cursor:pointer;';
+                denyBtn.textContent = '✕ Decline';
+                denyBtn.addEventListener('click', () => handleRequestDecision(item.email, 'deny', denyBtn, admitBtn));
+
+                btnGroup.appendChild(admitBtn);
+                btnGroup.appendChild(denyBtn);
+                row.appendChild(infoCol);
+                row.appendChild(btnGroup);
+                frag.appendChild(row);
+            });
+
+            reqListEl.appendChild(frag);
+        }
+
+        async function handleRequestDecision(email, action, clickedBtn, siblingBtn) {
+            if (!(await window.ensureAdminUnlocked())) return;
+            const { quizId } = getAdminCreds();
+            if (!quizId) return;
+
+            if (clickedBtn) {
+                clickedBtn.disabled = true;
+                clickedBtn.textContent = action === 'admit' ? 'Admitting...' : (action === 'admit_all' ? 'Admitting All...' : 'Declining...');
+            }
+            if (siblingBtn) siblingBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/live/admin/admit-request', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(action === 'admit_all' ? { quizId, action } : { quizId, email, action })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    updateLockButtonUI(data.locked);
+                    renderJoinRequestsList(data.requests || []);
+                } else {
+                    alert(data.error || 'Could not update join request.');
+                    await syncLockAndJoinRequests();
+                }
+            } catch (e) {
+                alert('Network error processing join request.');
+                await syncLockAndJoinRequests();
+            }
+        }
+
+        async function syncLockAndJoinRequests() {
+            if (syncInFlight) return;
+            if (!isActiveRoomVisible()) {
+                updateLockButtonUI(false);
+                knownPendingEmails.clear();
+                renderJoinRequestsList([]);
+                lastSyncRoomId = '';
+                return;
+            }
+            const { quizId } = getAdminCreds();
+            if (!quizId) return;
+
+            if (quizId !== lastSyncRoomId) {
+                lastSyncRoomId = quizId;
+                knownPendingEmails.clear();
+            }
+
+            syncInFlight = true;
+            try {
+                const res = await fetch('/api/live/admin/join-requests', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quizId })
+                });
+                if (!res.ok) return;
+                const data = await res.json().catch(() => ({}));
+                if (data && data.success) {
+                    updateLockButtonUI(Boolean(data.locked));
+                    renderJoinRequestsList(data.requests || []);
+                }
+            } catch (e) {} finally {
+                syncInFlight = false;
+            }
+        }
+        window.syncAdminRoomLockState = syncLockAndJoinRequests;
+
+        lockBtn?.addEventListener('click', async () => {
+            if (isTogglingLock) return;
+            if (!(await window.ensureAdminUnlocked())) return;
+            const { quizId } = getAdminCreds();
+            if (!quizId) return alert('Please launch a room first.');
+
+            isTogglingLock = true;
+            const targetLocked = !isRoomLocked;
+            lockBtn.disabled = true;
+            lockBtn.textContent = targetLocked ? 'Locking...' : 'Unlocking...';
+
+            try {
+                const res = await fetch('/api/live/admin/lock', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quizId, locked: targetLocked })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    updateLockButtonUI(Boolean(data.locked));
+                    if (!data.locked) {
+                        knownPendingEmails.clear();
+                        renderJoinRequestsList([]);
+                    } else {
+                        await syncLockAndJoinRequests();
+                    }
+                } else {
+                    alert(data.error || 'Could not toggle room lock.');
+                    updateLockButtonUI(isRoomLocked);
+                }
+            } catch (e) {
+                alert('Network error toggling room lock.');
+                updateLockButtonUI(isRoomLocked);
+            } finally {
+                isTogglingLock = false;
+                lockBtn.disabled = false;
+            }
+        });
+
+        admitAllBtn?.addEventListener('click', () => handleRequestDecision('', 'admit_all', admitAllBtn, null));
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const cp = document.getElementById('control-panel');
+            if (cp) {
+                new MutationObserver(() => {
+                    setTimeout(syncLockAndJoinRequests, 120);
+                }).observe(cp, { attributes: true, attributeFilter: ['style'] });
+            }
+
+            if (typeof socket !== 'undefined' && socket) {
+                socket.on('admin-board', () => {
+                    if (isActiveRoomVisible()) syncLockAndJoinRequests();
+                });
+            }
+
+            if (reqPollTimer) clearInterval(reqPollTimer);
+            reqPollTimer = setInterval(() => {
+                if (isActiveRoomVisible() && isRoomLocked) {
+                    syncLockAndJoinRequests();
+                }
+            }, 3000);
+
+            setTimeout(syncLockAndJoinRequests, 900);
         });
     })();
 </script>
