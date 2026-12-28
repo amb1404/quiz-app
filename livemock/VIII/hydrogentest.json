@@ -1,0 +1,442 @@
+{
+  "title": "Hydrogen - Class VIII Chemistry Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "viii",
+  "subject": "Chemistry",
+  "unit": "",
+  "chapter": "Hydrogen",
+  "topic": "Complete Chapter ICSE Exam MCQs (Competency, HOTS, Analytical & Informative - 25 Questions)",
+  "duration": 1800,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Hydrogen is the most abundant element in the universe, yet it is rarely found in the free state on Earth. What is the primary reason for this?",
+      "marks": 1,
+      "options": [
+        "Hydrogen is highly reactive and readily combines to form water and hydrocarbons.",
+        "Hydrogen is heavier than nitrogen and sinks deep into the molten inner core of the Earth.",
+        "Hydrogen exists only inside living green plants and cannot form inorganic compounds anywhere on Earth.",
+        "Hydrogen is completely inert like helium and escapes into space before touching any other element."
+      ],
+      "answer": 0,
+      "explanation": "Because hydrogen is highly reactive, it rarely stays free on Earth and instead occurs mostly in combined forms such as water, acids, and hydrocarbons.",
+      "adminExplanation": "From Selina Class 8 Ch. 7 (pp. 118 & 121): Hydrogen makes up the bulk of stars and the sun (most abundant in the universe). On Earth, however, hydrogen is very reactive, so it readily combines with oxygen, carbon, and other elements to occur mainly in combined forms (water H2O, natural gas/hydrocarbons, acids, and organic matter). Why distractors fail: Hydrogen is the lightest element (not heavier than nitrogen), it is highly reactive (not inert like helium), and water is an abundant inorganic compound of hydrogen.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "A student tests four metals—Calcium, Magnesium, Iron, and Copper—by placing separate pieces of each into cold water, steam, and dilute hydrochloric acid. Which metal liberates hydrogen gas with COLD water, and which metal fails to liberate hydrogen with BOTH water and dilute acid?",
+      "marks": 1,
+      "options": [
+        "Cold water: Iron; Neither water nor acid: Magnesium.",
+        "Cold water: Copper; Neither water nor acid: Calcium.",
+        "Cold water: Calcium; Neither water nor acid: Copper.",
+        "Cold water: Magnesium; Neither water nor acid: Iron."
+      ],
+      "answer": 2,
+      "explanation": "Calcium sits near the top of the reactivity series and reacts with cold water, whereas copper lies below hydrogen and does not displace hydrogen from water or dilute acids.",
+      "adminExplanation": "In the metal reactivity series (Selina Class 8, p. 118), the most reactive metals sit at the top and the least reactive sit at the bottom:\n- K, Na, Ca (top): React with COLD water to form hydroxides and H2 (e.g., Ca + 2H2O -> Ca(OH)2 + H2).\n- Mg, Al, Zn, Fe (middle): React with boiling water or STEAM to form metal oxides and H2; also displace H2 from dilute HCl/H2SO4.\n- Cu, Hg, Ag, Au (below hydrogen): Cannot displace hydrogen from water OR dilute acids.\nCommon Class 8 trap: Students often pick Magnesium for cold water, forgetting that Mg reacts noticeably only with boiling water or steam.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "When steam is passed over heated magnesium ribbon in a combustion tube, a white solid is formed along with hydrogen gas. Identify the white solid and the correct balanced equation.",
+      "marks": 1,
+      "options": [
+        "Magnesium hydroxide; Mg + 2H2O -> Mg(OH)2 + H2",
+        "Magnesium oxide; Mg + H2O (steam) -> MgO + H2",
+        "Magnesium chloride; Mg + 2HCl -> MgCl2 + H2",
+        "Magnesium hydride; Mg + H2O -> MgH2 + O2"
+      ],
+      "answer": 1,
+      "explanation": "Heated magnesium reacts with steam to form white magnesium oxide (MgO) and hydrogen gas: Mg + H2O -> MgO + H2.",
+      "adminExplanation": "Metals like Na, K, and Ca react with cold water to produce metal HYDROXIDES (NaOH, KOH, Ca(OH)2) + H2. In contrast, heated metals like Mg, Al, Zn, and Fe react with STEAM to produce metal OXIDES + H2:\nMg + H2O (steam) -> MgO (white solid) + H2↑.\nCommon Class 8 trap: Writing Mg(OH)2 instead of MgO for the steam reaction—note that Mg(OH)2 forms only very slowly with boiling liquid water, whereas steam yields MgO (directly tested in Exercise 1(ii), p. 118).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "In the reaction of steam passed over red-hot iron: a Fe + b H2O (steam) ⇌ Fe3O4 + c H2, what are the stoichiometric coefficients a, b, and c, and what does the double-headed arrow (⇌) signify?",
+      "marks": 1,
+      "options": [
+        "a = 4, b = 3, c = 4; hydrogen gas cannot reduce iron oxide back to iron.",
+        "a = 3, b = 4, c = 4; the reaction is reversible.",
+        "a = 2, b = 3, c = 3; the reaction occurs irreversibly at room temperature.",
+        "a = 3, b = 4, c = 2; the iron melts completely before touching steam."
+      ],
+      "answer": 1,
+      "explanation": "The balanced equation is 3Fe + 4H2O ⇌ Fe3O4 + 4H2, and the symbol ⇌ shows it is a reversible reaction (hydrogen can reduce Fe3O4 back to iron and steam).",
+      "adminExplanation": "Step-by-step balancing of Fe + H2O ⇌ Fe3O4 + H2 (Exercise 8(e), p. 120):\n- Balance Fe: 3 Fe atoms in Fe3O4 -> put 3 before Fe.\n- Balance O: 4 O atoms in Fe3O4 -> put 4 before H2O.\n- Balance H: 4 H2O has 8 H atoms -> put 4 before H2.\nFinal balanced equation: 3Fe + 4H2O (steam) ⇌ Fe3O4 + 4H2 (a = 3, b = 4, c = 4).\nSignificance of ⇌: Unlike K, Na, Ca, or Mg, the reaction between red-hot iron and steam is REVERSIBLE—if hydrogen is not removed, it reduces magnetic oxide of iron (Fe3O4) right back to iron and steam.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "In the school laboratory, hydrogen is prepared by reacting granulated zinc with dilute hydrochloric acid (or dilute sulphuric acid). Why is granulated zinc preferred over pure zinc, and which other medium besides water and acid allows zinc to liberate hydrogen?",
+      "marks": 1,
+      "options": [
+        "Trace copper impurity in granulated zinc speeds up the reaction; zinc also reacts with alkalis.",
+        "Pure zinc explodes violently in dilute acids; zinc also liberates hydrogen from cold kerosene.",
+        "Granulated zinc is cheaper because it contains pure gold; zinc cannot react with any alkali solution.",
+        "Pure zinc lies below hydrogen in the reactivity series; zinc reacts exclusively with concentrated nitric acid."
+      ],
+      "answer": 0,
+      "explanation": "Granulated zinc contains a trace of copper impurity that acts as a catalyst to speed up the reaction; zinc can liberate hydrogen from steam, dilute acids, and hot alkali solutions.",
+      "adminExplanation": "Combines two key Selina Class 8 concepts (p. 118 Q2(ii), p. 119 Q4(e), p. 120 C5):\n1. Lab reaction: Zn + 2HCl (dil.) -> ZnCl2 + H2↑ (or Zn + H2SO4 (dil.) -> ZnSO4 + H2↑).\n2. Why granulated zinc? Chemically pure zinc reacts very slowly with dilute acids. Granulated zinc contains minute traces of copper as an impurity, which acts as a catalyst to make hydrogen evolution brisk and steady.\n3. Versatility of zinc: Because zinc is an active amphoteric metal, it liberates H2 from steam (Zn + H2O -> ZnO + H2), dilute acids (Zn + 2HCl -> ZnCl2 + H2), AND hot alkali solutions (Zn + 2NaOH -> Na2ZnO2 + H2).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "A student attempts to prepare hydrogen gas in the laboratory by pouring dilute nitric acid (HNO3) over zinc granules in a flask, yet practically no hydrogen gas is collected. What is the chemical reason for this failure?",
+      "marks": 1,
+      "options": [
+        "Nitric acid converts all liberated hydrogen gas directly into solid ammonium chloride crystals.",
+        "Nitric acid freezes around the zinc granules, sealing them off from the water trough.",
+        "Zinc granules do not react at all with nitric acid at any temperature or concentration.",
+        "Nitric acid is a strong oxidising agent that immediately oxidises the hydrogen produced into water."
+      ],
+      "answer": 3,
+      "explanation": "Nitric acid is a strong oxidising agent; as soon as hydrogen is formed, nitric acid oxidises it into water while itself reducing to oxides of nitrogen.",
+      "adminExplanation": "Frequently tested Class 8 Give Reason & True/False question (p. 119 Q4(c), p. 120 B3(e)): Although nitric acid (HNO3) contains replaceable hydrogen, it is a powerful oxidising agent. Instead of letting H2 escape as gas, HNO3 oxidises the nascent hydrogen formed into water (H2O) and gets reduced to nitrogen oxides (like NO2/NO). Hence dilute HCl or dilute H2SO4—not HNO3—is used in the laboratory.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Hydrogen is much lighter than air, yet in the laboratory it is collected by the downward displacement of water rather than the downward displacement of air. Which pair of reasons explains this choice?",
+      "marks": 1,
+      "options": [
+        "Hydrogen reacts chemically with glass jars filled with air, but turns into liquid oxygen under water.",
+        "Hydrogen is practically insoluble in water, and it forms a dangerously explosive mixture with air.",
+        "Hydrogen dissolves rapidly in cold water, and it is completely non-flammable in atmospheric air.",
+        "Hydrogen is denser than dry air, so it sinks downward only when bubbled through warm water."
+      ],
+      "answer": 1,
+      "explanation": "Hydrogen is virtually insoluble in water (so it can be collected over water) and forms an explosive mixture with air (so collecting it in air is unsafe).",
+      "adminExplanation": "Directly covers Selina Class 8 p. 120 B3(b) & C5(d):\n1. Why over water (downward displacement of water)? Hydrogen is practically insoluble (very slightly soluble) in water and lighter than water, so it bubbles up cleanly into an inverted water-filled gas jar.\n2. Why NOT by downward displacement of air? Even though H2 is the lightest gas (lighter than air), collecting it in an air-filled jar mixes H2 with atmospheric O2, creating a highly explosive mixture that can detonate violently upon encountering a spark.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "In the apparatus for electrolysis of acidulated water, two inverted graduated test tubes are placed over electrodes connected to a DC battery. Tube A (over the negative electrode) collects twice as much gas as Tube B (over the positive electrode). Identify the electrode and gas in Tube A and Tube B respectively.",
+      "marks": 1,
+      "options": [
+        "Tube A: Cathode collecting Hydrogen | Tube B: Anode collecting Oxygen.",
+        "Tube A: Cathode collecting Oxygen | Tube B: Anode collecting Hydrogen.",
+        "Tube A: Anode collecting Oxygen | Tube B: Cathode collecting Hydrogen.",
+        "Tube A: Anode collecting Hydrogen | Tube B: Cathode collecting Sulphur dioxide."
+      ],
+      "answer": 0,
+      "explanation": "The negative electrode is the cathode where 2 volumes of hydrogen (H2) collect; the positive electrode is the anode where 1 volume of oxygen (O2) collects.",
+      "adminExplanation": "Based directly on the electrolysis diagram on page 120 (Q6) and p. 118 Q1(iii):\n- Reaction: 2H2O (acidulated) --(electric current)--> 2H2 (at cathode) + O2 (at anode).\n- Negative electrode = CATHODE: attracts positively charged hydrogen ions (H+, cations), liberating HYDROGEN gas (2 volumes).\n- Positive electrode = ANODE: attracts negatively charged hydroxide ions (OH-, anions), liberating OXYGEN gas (1 volume).\n- Therefore, the tube with the LARGER gas volume (double volume) is ALWAYS hydrogen at the cathode.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "During the electrolysis of acidulated water, 24 cm^3 of oxygen gas is collected at the anode. What volume of hydrogen gas is collected at the cathode in the same time, and why are a few drops of dilute sulphuric acid added to pure water?",
+      "marks": 1,
+      "options": [
+        "12 cm^3 of hydrogen; to decrease the conductivity of pure water.",
+        "72 cm^3 of hydrogen; to freeze the water around the platinum electrodes.",
+        "24 cm^3 of hydrogen; to supply extra sulphur atoms needed to form oxygen.",
+        "48 cm^3 of hydrogen; to make pure water a good conductor of electricity."
+      ],
+      "answer": 3,
+      "explanation": "Hydrogen and oxygen are liberated in a 2 : 1 volume ratio, so H2 volume = 2 × 24 = 48 cm^3; dilute H2SO4 adds ions to make poor-conducting pure water a good conductor.",
+      "adminExplanation": "Given: Volume of oxygen (O2) collected at anode = 24 cm^3.\nEquation: 2H2O --(electrolysis)--> 2H2 (cathode) + O2 (anode).\nStep 1 (Volume ratio): From the balanced equation, Volume of H2 : Volume of O2 = 2 : 1.\nStep 2 (Calculate H2 volume):\nVolume of H2 = 2 × Volume of O2 = 2 × 24 cm^3 = 48 cm^3.\nStep 3 (Role of dilute H2SO4 — Page 120 Q6(b)): Pure distilled water is a very poor conductor (non-electrolyte) of electricity because it contains almost no free ions. Adding a few drops of dilute H2SO4 (acidulating the water) provides free ions, making it a strong electrolyte/good conductor.\nFinal Answer: 48 cm^3 of hydrogen; to make pure water a good conductor of electricity.\nCommon Class 8 trap: Halving 24 to get 12 cm^3 by reversing the 2:1 ratio of H2:O2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Which statement correctly differentiates a CATION from an ANION during the electrolysis of an aqueous electrolyte?",
+      "marks": 1,
+      "options": [
+        "Cations are neutral solid metal rods dipping into the liquid; anions are dissolved sugar molecules.",
+        "Both cations and anions carry positive charges and migrate together toward the negative cathode.",
+        "A cation is positively charged and migrates to the cathode; an anion is negatively charged and migrates to the anode.",
+        "A cation is negatively charged and migrates to the anode; an anion is positively charged and migrates to the cathode."
+      ],
+      "answer": 2,
+      "explanation": "Cations are positively charged ions that move to the negative electrode (cathode), whereas anions are negatively charged ions that move to the positive electrode (anode).",
+      "adminExplanation": "Directly covers Page 120 C4(a)–(b) & Page 119 Q6(d):\n- Electrolyte: A chemical compound in aqueous solution or molten state that conducts electric current and decomposes into ions (e.g., acidulated water, aqueous NaCl).\n- Ions: Charged particles present in an electrolyte.\n- Cations: Positively charged ions (e.g., H+, Na+) -> attracted to the negatively charged electrode (CATHODE).\n- Anions: Negatively charged ions (e.g., OH-, Cl-) -> attracted to the positively charged electrode (ANODE).\nEasy memory hook for Class 8 students: CATion has a '+' (t looks like +) -> goes to CAThode; ANion is A Negative ion -> goes to ANode.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "What is the solid conductor through which electric current enters or leaves an electrolyte called, and which inert material is commonly used to make it during water electrolysis?",
+      "marks": 1,
+      "options": [
+        "Catalyst; made of dry finely powdered magnesium oxide.",
+        "Electrode; made of platinum or graphite (carbon).",
+        "Cation; made of liquid mercury poured over the battery key.",
+        "Electrolyte; made of solid sodium chloride crystals."
+      ],
+      "answer": 1,
+      "explanation": "An electrode is a solid conductor (such as platinum or graphite) through which electric current enters or leaves the electrolyte.",
+      "adminExplanation": "Covers Page 119 Q6(c) and Page 120 Q7(e): An ELECTRODE is a solid electrical conductor through which current enters or leaves an electrolyte. In the electrolysis of water, chemically inert conductors such as PLATINUM (metal) or GRAPHITE (carbon) are used so the electrodes themselves do not react with the acidulated water or the oxygen liberated at the anode.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "In the industrial manufacture of hydrogen by the Bosch Process, steam is first passed over white-hot coke at about 1000°C to produce 'water gas'. What is the chemical composition of water gas?",
+      "marks": 1,
+      "options": [
+        "A mixture of pure hydrogen and nitrogen (H2 + N2).",
+        "A mixture of liquid water droplets and dissolved chlorine gas.",
+        "A mixture of carbon monoxide and hydrogen (CO + H2).",
+        "A mixture of carbon dioxide and oxygen (CO2 + O2)."
+      ],
+      "answer": 2,
+      "explanation": "Water gas is an equimolar mixture of carbon monoxide and hydrogen (CO + H2), formed by passing steam over white-hot coke: C + H2O -> CO + H2.",
+      "adminExplanation": "Covers Page 118 Q1(ix), Page 119 Q6(b), and Page 120 C1(a)–(b):\nBosch Process reactions:\nStep 1: C (white-hot coke) + H2O (steam) --(1000°C)--> CO + H2 (Water gas).\nStep 2: (CO + H2) + H2O (excess steam) --(450°C, Fe2O3 catalyst)--> CO2 + 2H2.\nCommon Class 8 trap: Thinking 'water gas' is a mixture of hydrogen and oxygen (the elements of water)—in fact, it is carbon MONOXIDE and hydrogen (CO + H2)!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "After the second step of the Bosch Process, the outgoing gas contains hydrogen mixed with carbon dioxide (CO2) and small traces of unreacted carbon monoxide (CO). How are CO2 and CO respectively removed to obtain pure hydrogen?",
+      "marks": 1,
+      "options": [
+        "CO2 is absorbed by burning in oxygen; CO is removed by passing through solid magnesium.",
+        "Both CO2 and CO are separated simply by passing the outgoing gas through ordinary filter paper.",
+        "CO2: cold water under pressure (or KOH); CO: ammoniacal cuprous chloride.",
+        "CO2 is frozen into dry ice at room temperature; CO is absorbed by pure distilled water."
+      ],
+      "answer": 2,
+      "explanation": "CO2 is removed by passing the mixture through cold water under pressure (or caustic potash solution), and unreacted CO is absorbed by ammoniacal cuprous chloride solution.",
+      "adminExplanation": "Directly addresses Page 120 C1(c):\n1. Removing CO2: Pass the gas mixture through cold water under high pressure (~30 atm)—CO2 dissolves readily while H2 does not—or pass through caustic potash (KOH) solution (2KOH + CO2 -> K2CO3 + H2O).\n2. Removing trace CO: Pass the remaining gas through ammoniacal cuprous chloride (CuCl) solution, which chemically absorbs carbon monoxide, leaving pure hydrogen gas behind.\nWhy distractors fail: Gases cannot be separated by ordinary filter paper, and CO is insoluble in pure water.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Which combination of statements about the physical properties and molecular nature of hydrogen gas is COMPLETELY CORRECT?",
+      "marks": 1,
+      "options": [
+        "It has a pungent rotten-egg odour, liquefies immediately at 0°C, and exists strictly as single free H atoms.",
+        "It turns moist blue litmus red, is easily liquefied at room temperature, and has a monovalent molecule.",
+        "It turns moist red litmus blue, dissolves very easily in cold water, and is denser than atmospheric air.",
+        "It is neutral to litmus, very hard to liquefy, and exists as a diatomic molecule (H2)."
+      ],
+      "answer": 3,
+      "explanation": "Hydrogen is colourless, odourless, neutral to litmus paper, very hard to liquefy, practically insoluble in water, and exists as a diatomic molecule (H2).",
+      "adminExplanation": "Synthesizes Page 119 Q3(a–b), Q4(a, g) and Page 120 B2:\n- Neutrality test: Introducing moist blue and moist red litmus paper into a jar of H2 produces NO colour change on either strip, proving hydrogen is neutral.\n- Liquefaction: Hydrogen is VERY DIFFICULT to liquefy (not easily liquefiable—Page 119 Q4(g) is False!).\n- Molecularity vs. Valency: A hydrogen ATOM is monovalent (valency 1), whereas a hydrogen MOLECULE is diatomic (H2)—so Page 119 Q4(a) 'Hydrogen molecule is monovalent' is False!\n- Odour note: Rotten-egg odour belongs to H2S, not H2.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "A teacher holds a gas jar full of pure hydrogen upside-down and pushes a lighted wooden splinter deep inside the jar. What exact observation is made, and what two properties of hydrogen does it prove?",
+      "marks": 1,
+      "options": [
+        "Neither the gas nor the splinter burns anywhere inside or outside, proving hydrogen is completely non-combustible.",
+        "The splinter burns much brighter inside the jar, proving hydrogen is a strong supporter of combustion.",
+        "Gas burns with a pale blue flame at the mouth while the splinter goes out inside (combustible, non-supporter).",
+        "The entire jar fills with green smoke and turns fresh lime water milky, proving hydrogen contains dissolved carbon."
+      ],
+      "answer": 2,
+      "explanation": "At the mouth (where air/O2 is present), hydrogen burns with a pale blue flame; deeper inside (no oxygen), the splinter extinguishes—proving H2 is combustible but NOT a supporter of combustion.",
+      "adminExplanation": "Classic ICSE Class 8 HOTS demonstration covering Page 118 Q1(viii) and Page 119 Q4(f):\n- Combustible: Hydrogen itself catches fire at the jar mouth where it contacts atmospheric oxygen, burning with a pale blue flame (2H2 + O2 -> 2H2O).\n- Non-supporter of combustion: Once the burning splinter enters the interior of the inverted jar filled purely with H2 (and no O2), the flame on the splinter immediately goes out.\nContrast: Oxygen is a non-combustible gas that supports combustion; carbon dioxide is neither combustible nor a supporter; hydrogen is combustible but a non-supporter!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Pure hydrogen burns quietly in air with a pale blue flame, whereas a mixture of hydrogen and air burns with a sharp 'pop' sound.\nReason (R): Hydrogen mixes with oxygen in air to form a highly explosive mixture that detonates upon ignition.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Pure hydrogen burns smoothly at the jet with a pale blue flame, whereas hydrogen mixed with air ignites explosively with a characteristic 'pop' sound.",
+      "adminExplanation": "Improvised directly from Page 118 Q2(iii) and Page 120 B3(c): Note the subtle textbook trap! On p. 118 Q2(iii), the book states 'Pure hydrogen burns with a pop sound in air'—which is FALSE (code 4) because PURE hydrogen burns quietly with a pale blue flame. It is an H2–air mixture (impure hydrogen mixed with oxygen) that produces the explosive 'pop' sound. Here, Assertion A accurately contrasts both behaviours, and Reason R directly explains why the pop sound happens -> Answer (0).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Identify the row in which ALL THREE reactions of hydrogen with non-metals—Chlorine (in diffused sunlight), Sulphur (heated), and Nitrogen (under catalyst/pressure)—are matched with their exact products and nature.",
+      "marks": 1,
+      "options": [
+        "With Cl2: Hydrogen chloride gas (HCl) | With S: Hydrogen sulphide (H2S) | With N2: Nitrogen dioxide (NO2, reversible).",
+        "With Cl2: Hydrogen chloride gas (HCl) | With S: Hydrogen sulphide (H2S) | With N2: Ammonia (NH3, reversible).",
+        "With Cl2: Liquid hydrochloric acid | With S: Sulphur dioxide (SO2) | With N2: Nitric acid (HNO3, irreversible).",
+        "With Cl2: Sodium chloride (NaCl) | With S: Sulphuric acid (H2SO4) | With N2: Ammonia (NH3, irreversible)."
+      ],
+      "answer": 1,
+      "explanation": "H2 + Cl2 (diffused sunlight) -> 2HCl gas (hydrogen chloride); H2 + S -> H2S (hydrogen sulphide); N2 + 3H2 ⇌ 2NH3 (ammonia, reversible).",
+      "adminExplanation": "Integrates Page 118 Q1(iv), Page 119 Q4(d), and Page 120 Q8(a–b):\n1. H2 + Cl2 --(diffused sunlight)--> 2HCl (Hydrogen chloride GAS—NOT hydrochloric acid, which is an aqueous solution! Notice p. 118 Q1(iv) specifically traps students between option (a) hydrogen chloride and (d) hydrochloric acid).\n2. H2 + S (molten) -> H2S (Hydrogen sulphide, rotten-egg smell).\n3. N2 + 3H2 ⇌ 2NH3 (Ammonia—Haber process, reversible reaction, used to make fertilizers).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Dry hydrogen gas is passed over heated black copper(II) oxide (CuO) inside a glass combustion tube. Which pair of visible observations confirms that a chemical reduction has taken place?",
+      "marks": 1,
+      "options": [
+        "Black CuO turns snowy white, and blue litmus paper held at the tube mouth turns dark crimson red.",
+        "Black CuO turns bright yellow, and dense brown fumes quickly fill the combustion tube.",
+        "Black CuO stays completely unchanged in colour, while hydrogen gas turns into solid black carbon powder.",
+        "Black CuO turns reddish-brown (copper), and colourless water droplets form on the cool walls."
+      ],
+      "answer": 3,
+      "explanation": "Hydrogen removes oxygen from black copper(II) oxide (CuO + H2 -> Cu + H2O), leaving reddish-brown copper metal and forming colourless water vapour that condenses as droplets.",
+      "adminExplanation": "Covers Page 120 Q8(d) & C2 (Hydrogen as a reducing agent):\nEquation: CuO (black) + H2 --(heat)--> Cu (reddish-brown) + H2O (colourless liquid droplets on cooler walls).\nBecause hydrogen removes oxygen from CuO, CuO is REDUCED to reddish-brown copper metal and H2 is OXIDISED to water (H2O), proving hydrogen is a strong reducing agent used to extract less reactive metals like Cu and Pb from their oxides.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Examine the redox equation: PbO (Lead monoxide) + H2 -> Pb (Lead) + H2O. Which option correctly identifies the reactant REDUCED, the reactant OXIDISED, and the OXIDISING AGENT respectively?",
+      "marks": 1,
+      "options": [
+        "Reduced: PbO | Oxidised: H2 | Oxidising agent: H2",
+        "Reduced: H2 | Oxidised: PbO | Oxidising agent: H2",
+        "Reduced: Pb | Oxidised: H2O | Oxidising agent: Pb",
+        "Reduced: PbO | Oxidised: H2 | Oxidising agent: PbO"
+      ],
+      "answer": 3,
+      "explanation": "PbO loses oxygen (so PbO is reduced and supplies oxygen, making PbO the oxidising agent), while H2 gains oxygen to form H2O (so H2 is oxidised).",
+      "adminExplanation": "Directly based on Page 120 B4:\nReaction: PbO + H2 -> Pb + H2O.\n- PbO -> Pb: Removal of oxygen => PbO is REDUCED.\n- H2 -> H2O: Addition of oxygen => H2 is OXIDISED.\n- Oxidising agent (substance that supplies oxygen / gets reduced itself): PbO.\n- Reducing agent (substance that removes oxygen / gets oxidised itself): H2.\nClassic Class 8 trap: Students often pick a PRODUCT (Pb or H2O) or think the oxidising agent is the substance that gets oxidised (confusing Option 4 with Option 3!). Remember: Oxidising agent ALWAYS gets reduced, and Reducing agent ALWAYS gets oxidised.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "Which of the following statements about oxidation, reduction, and redox reactions is INCORRECT?",
+      "marks": 1,
+      "options": [
+        "The removal of hydrogen from a chemical compound is classified as reduction.",
+        "Reduction is defined as the addition of hydrogen or the removal of oxygen from a substance.",
+        "Oxidation is defined as the addition of oxygen or the removal of hydrogen from a substance.",
+        "In every redox reaction, oxidation and reduction always take place simultaneously."
+      ],
+      "answer": 0,
+      "explanation": "Removal of hydrogen from a substance is OXIDATION, not reduction (reduction is the addition of hydrogen or removal of oxygen).",
+      "adminExplanation": "Directly tests Page 119 Q3(f–g), Q4(b), Q5(d–e), and Page 120 B1(b–d):\n- Oxidation = Addition of oxygen OR Removal of hydrogen.\n- Reduction = Addition of hydrogen OR Removal of oxygen.\n- Redox reaction = A chemical reaction in which oxidation and reduction occur SIMULTANEOUSLY (one cannot occur without the other).\nTherefore, claiming 'removal of hydrogen is reduction' (Page 119 Q4(b)) is FALSE—it is actually oxidation (e.g., H2S -> S).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Case-Study Based",
+      "question": "Case Study (Uses of Hydrogen): Hydrogen is widely regarded as a potential 'clean fuel of the future' and is used as liquid rocket fuel. Which two features justify calling hydrogen a clean fuel?",
+      "marks": 1,
+      "options": [
+        "It releases high heat energy and forms only harmless water on burning.",
+        "It has a very low calorific value and never catches fire even when sparked in pure oxygen.",
+        "It burns without needing any oxygen and produces pure solid carbon ash that enriches soil.",
+        "It releases dense carbon dioxide clouds that cool the atmosphere and absorbs harmful smoke."
+      ],
+      "answer": 0,
+      "explanation": "Hydrogen has a very high calorific value (releases abundant heat energy) and burns cleanly in oxygen to form only water (H2O), producing zero smoke or toxic polluting gases.",
+      "adminExplanation": "Directly based on Page 121 Case Study (a) and Page 120 B3(a):\nCombustion equation: 2H2 + O2 -> 2H2O + large amount of heat.\nUnlike coal or petrol (which emit CO2, CO, SO2, and soot causing air pollution and global warming), burning hydrogen produces ONLY pure water vapour while delivering very high heat energy per gram—making it a clean, non-polluting fuel of the future and ideal rocket propellant.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Case-Study Based",
+      "question": "Case Study (Uses of Hydrogen): In the food industry, liquid vegetable oils are converted into semi-solid vanaspati ghee by passing hydrogen gas through heated oil. What is this chemical process called, and which catalyst is used?",
+      "marks": 1,
+      "options": [
+        "Distillation; solid potassium hydroxide pellets as a dry catalyst.",
+        "Catalytic hydrogenation; finely divided nickel catalyst.",
+        "Electrolysis; finely divided iron(III) oxide catalyst.",
+        "Bosch reduction; concentrated sulphuric acid as a liquid catalyst."
+      ],
+      "answer": 1,
+      "explanation": "Passing hydrogen through liquid vegetable oil in the presence of a finely divided nickel (or platinum) catalyst to form solid vanaspati ghee is called catalytic hydrogenation.",
+      "adminExplanation": "Directly based on Page 121 Case Study (b), Page 119 Q5(c), and Page 120 B1(a):\nCatalytic hydrogenation is the process of adding hydrogen to unsaturated liquid vegetable oils at ~150–200°C in the presence of a finely divided NICKEL (or platinum/palladium) catalyst to convert them into saturated solid fats (vanaspati ghee / margarine). Why distractors fail: Iron(III) oxide is used in the Bosch process; electrolysis splits water using electricity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Case-Study Based",
+      "question": "Case Study (Uses of Hydrogen): Earlier, hydrogen was used to fill meteorological (weather forecasting) balloons, but today another gas has replaced it. Identify the replacement gas and why it is preferred over hydrogen.",
+      "marks": 1,
+      "options": [
+        "Helium; because it is almost as light as hydrogen and is non-combustible (inert).",
+        "Nitrogen; because it is much lighter than hydrogen and reacts rapidly with clouds.",
+        "Oxygen; because it supports combustion and keeps the balloon warm at high altitudes.",
+        "Carbon dioxide; because it is lighter than air and dissolves in high-altitude rainwater."
+      ],
+      "answer": 0,
+      "explanation": "Helium has replaced hydrogen in weather balloons because helium is very light (lighter than air) AND completely non-combustible, eliminating the risk of fire or explosion.",
+      "adminExplanation": "Directly based on Page 121 Case Study (d–e) and Page 120 B3(d):\nAlthough hydrogen is the lightest gas (best lifting power), it is extremely inflammable and can explode violently on contact with air/sparks (e.g., historic airship fires). HELIUM is the second lightest gas (also much lighter than air) and is chemically inert and NON-COMBUSTIBLE, making it safe for weather balloons and airships.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each process or term in Column I with its correct application or description in Column II:\nP. Bosch Process — (i) Producing very high temperature to cut and weld metals\nQ. Oxy-hydrogen flame — (ii) Removing oxygen from heated metallic oxides like CuO\nR. Reducing agent — (iii) Large-scale industrial manufacture of hydrogen gas\nS. Hydrogenation — (iv) Preparing solid vanaspati ghee from liquid vegetable oils",
+      "marks": 1,
+      "options": [
+        "P-(iii), Q-(ii), R-(i), S-(iv)",
+        "P-(iv), Q-(i), R-(ii), S-(iii)",
+        "P-(i), Q-(iii), R-(ii), S-(iv)",
+        "P-(iii), Q-(i), R-(ii), S-(iv)"
+      ],
+      "answer": 3,
+      "explanation": "Bosch Process manufactures H2 industrially (iii), oxy-hydrogen flame cuts/welds metals (i), a reducing agent removes oxygen from oxides (ii), and hydrogenation makes vanaspati ghee (iv).",
+      "adminExplanation": "Step-by-step match verification from Pages 119–121:\n- P (Bosch Process) -> (iii) Industrial manufacture of hydrogen from coke and steam.\n- Q (Oxy-hydrogen flame) -> (i) Burning H2 in pure O2 generates a very high temperature (~2800°C) used for cutting and welding metals.\n- R (Reducing agent) -> (ii) A substance (like H2) that removes oxygen from a compound such as CuO or PbO.\n- S (Hydrogenation) -> (iv) Catalytic addition of H2 to vegetable oils to make vanaspati ghee.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): An oxy-hydrogen flame is widely used for cutting and welding thick sheets of metal.\nReason (R): Cutting and welding metals requires a very low temperature so that the metal stays solid throughout the process.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is false: cutting and welding metals requires a VERY HIGH temperature (~2800°C), which the oxy-hydrogen flame provides to melt and fuse metals.",
+      "adminExplanation": "Directly adapted from Page 119 Q2(v) and Page 121 Case Study (c): Assertion A is TRUE—an oxy-hydrogen flame (produced by burning hydrogen in pure oxygen) is used for cutting and welding metals. Reason R is FALSE—cutting and welding metals requires an extremely HIGH temperature (about 2800°C) to melt and join the metal edges, NOT a low temperature. Therefore, A is true but R is false -> Answer (2).",
+      "diagram_required": false
+    }
+  ]
+}
