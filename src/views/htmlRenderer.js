@@ -1649,7 +1649,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
 
                 var studentId = getActiveStudentId(studentIdOverride);
                 var cloneHost = document.createElement('div');
-                cloneHost.style.cssText = 'position:fixed;left:-100000px;top:0;width:820px;background:#ffffff;padding:12px 16px;box-sizing:border-box;z-index:-1;pointer-events:none;';
+                cloneHost.style.cssText = 'position:fixed;left:-100000px;top:0;width:900px;background:#ffffff;padding:12px 16px;box-sizing:border-box;z-index:-1;pointer-events:none;';
 
                 var clone = sourceRootEl.cloneNode(true);
                 clone.style.maxWidth = 'none';
@@ -1669,6 +1669,9 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         d.style.overflowX = 'visible';
                     }
                 });
+                clone.querySelectorAll('td, th').forEach(function(cell) {
+                    cell.style.border = '1px solid #cbd5e1';
+                });
 
                 cloneHost.appendChild(clone);
                 document.body.appendChild(cloneHost);
@@ -1677,7 +1680,7 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                     await new Promise(function(r) { setTimeout(r, 60); });
 
                     var hostRect = cloneHost.getBoundingClientRect();
-                    var totalCssW = Math.max(cloneHost.scrollWidth || 820, 820);
+                    var totalCssW = Math.max(cloneHost.scrollWidth || 900, 900);
                     var totalCssH = Math.max(cloneHost.scrollHeight || hostRect.height || 100, 100);
 
                     // Row-safe vertical break points (never slices a table row or orphans a table header)
@@ -1765,12 +1768,12 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         var renderH = srcH * pxToMm;
                         pdf.addImage(sliceImgData, 'JPEG', marginLeft, marginTop, contentW, renderH, undefined, 'FAST');
 
-                        // Stamp unique Student ID on top-left of every page OUTSIDE the margin
+                        // Stamp unique Student ID on top-right of every page OUTSIDE the margin
                         if (studentId) {
                             pdf.setFont('courier', 'bold');
                             pdf.setFontSize(8.5);
                             pdf.setTextColor(71, 85, 105);
-                            pdf.text('ID: ' + studentId, 5, 7);
+                            pdf.text('ID: ' + studentId, pageW - 5, 7, { align: 'right' });
                         }
 
                         curCssY = nextCssY;
@@ -1868,28 +1871,28 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                         }).join('');
                     }
 
+                    var ppStudentFn = String((window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || (data && data.firstName) || '').trim();
+                    var ppStudentLn = String((window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || (data && data.lastName) || '').trim();
+                    var ppLiveFull = (ppStudentLn && ppStudentLn !== '.') ? (ppStudentFn + ' ' + ppStudentLn) : ppStudentFn;
+                    var ppStudentNameDisplay = String(ppLiveFull || (data && data.studentName) || '').replace(/\\s+\\.$/, '').trim().toUpperCase() || 'STUDENT';
+                    var ppStudentEmailDisplay = String((window.__PP_USER && window.__PP_USER.email) || localStorage.getItem('pp_email') || (data && data.email) || '').trim().toLowerCase();
+                    var ppMockDateText = new Date((data && data.timestamp) || Date.now()).toLocaleString('en-IN');
+                    var ppMockContextLabel = 'Mock Test • ' + escHtml(data.chapterTitle || 'Mock Assessment') + ' • ' + escHtml(ppMockDateText);
+
                     resultScreen.innerHTML =
-                        '<div id="pp-scorecard-report-root" style="max-width:920px;margin:0 auto;padding:20px;font-family:sans-serif;background:#fff;border-radius:12px;text-align:left;">' +
-                            '<div class="print-only-header" style="display:none;text-align:center;margin-bottom:20px;">' +
-                                '<h1 style="color:#1e3a8a;margin:0;">Pioneers Prep — Official Performance Report</h1>' +
-                                '<p style="color:#475569;margin-top:4px;">' + escHtml(data.chapterTitle || 'Mock Assessment') + '</p>' +
+                        '<div id="pp-scorecard-report-root" style="max-width:900px;margin:0 auto;padding:20px;font-family:sans-serif;background:#fff;border-radius:12px;text-align:left;color:#0f172a;">' +
+                            '<div class="print-only-header" style="display:none;text-align:center;margin-bottom:25px;">' +
+                                '<h1 style="color:#1e3a8a;margin:0;">Pioneers Prep - Mock Test Report</h1>' +
+                                '<p style="color:#64748b;margin-top:5px;">Candidate Performance Breakdown</p>' +
                             '</div>' +
                             '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:22px;">' +
                                 '<button id="btn-return-home" type="button" style="padding:10px 18px;background:#1e293b;color:#ffffff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;">&larr; Return to Homepage</button>' +
                                 '<button id="btn-download-report-pdf" type="button" disabled style="padding:10px 20px;background:#2563eb;color:#ffffff;border:none;border-radius:6px;cursor:wait;font-weight:bold;font-size:14px;opacity:0.75;box-shadow:0 4px 6px rgba(37,99,235,0.2);">⏳ Preparing PDF...</button>' +
                             '</div>' +
-                            '<div data-pp-pdf-block="summary" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:26px;text-align:center;margin-bottom:28px;">' +
-                                dateBanner +
-                                (function() {
-                                    var fn = String((window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || (data && data.firstName) || '').trim();
-                                    var ln = String((window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || (data && data.lastName) || '').trim();
-                                    var liveFull = (ln && ln !== '.') ? (fn + ' ' + ln) : fn;
-                                    var fullN = String(liveFull || (data && data.studentName) || '').trim().toUpperCase();
-                                    return (fullN && fullN !== '.')
-                                        ? '<div style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:0.4px;margin:0 0 6px 0;text-transform:uppercase;">' + escHtml(fullN) + '</div>'
-                                        : '';
-                                })() +
-                                '<h2 style="margin:0 0 6px 0;color:#1e293b;font-size:22px;">' + escHtml(data.chapterTitle || 'Final Scorecard') + '</h2>' +
+                            '<div data-pp-pdf-block="summary" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:26px;text-align:center;margin-bottom:30px;box-shadow:0 4px 6px rgba(0,0,0,0.02);">' +
+                                '<div style="font-size:14px;font-weight:700;color:#1e3a8a;margin-bottom:4px;">' + escHtml(ppStudentNameDisplay) + (ppStudentEmailDisplay ? ' • ' + escHtml(ppStudentEmailDisplay) : '') + '</div>' +
+                                '<div style="font-size:13px;color:#64748b;margin-bottom:14px;">' + ppMockContextLabel + '</div>' +
+                                '<h2 style="margin:0 0 10px 0;color:#334155;">Final Scorecard</h2>' +
                                 '<div style="font-size:50px;font-weight:800;color:#2563eb;line-height:1.1;margin:8px 0;">' + scorePct + '%</div>' +
                                 '<div style="font-size:17px;font-weight:bold;color:#0f172a;margin-bottom:18px;">Score: ' + correct + ' / ' + total + '</div>' +
                                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:680px;margin:0 auto 18px auto;">' +
@@ -1976,7 +1979,9 @@ async function serveDynamicHtml(req, res, fileName, canonicalBaseRoute) {
                             dlPdfBtn.style.opacity = '0.75';
                             dlPdfBtn.textContent = '⏳ Preparing PDF...';
 
-                            buildAutoScorecardPdf(reportRoot, (data.chapterTitle || 'Scorecard') + '_Report', data.studentId)
+                            var safePdfStudent = ppStudentNameDisplay.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Student';
+                            var safePdfQuiz = String(data.chapterTitle || 'MockTest').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'MockTest';
+                            buildAutoScorecardPdf(reportRoot, 'PioneersPrep_' + safePdfStudent + '_' + safePdfQuiz, data.studentId)
                                 .then(function(pdfResult) {
                                     ppScorecardPdfBlobUrl = URL.createObjectURL(pdfResult.blob);
                                     readyFileName = pdfResult.fileName;

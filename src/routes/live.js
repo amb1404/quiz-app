@@ -1224,6 +1224,7 @@ function registerLiveRoutes(app, liveSocket) {
                     }
                 }
                 state.status = 'ended';
+                state.endedAt = new Date().toISOString();
                 await stateStore.set(`live:state:${cleanId}`, state, 60 * 60 * 8);
             }
 
@@ -2106,8 +2107,48 @@ function registerLiveRoutes(app, liveSocket) {
             const conductedIndices = collectConductedQuestionIndices(board, ansField);
             const { scorecard, breakdown } = buildLiveStudentScorecard(realQuestions, ansMap, conductedIndices);
 
+            const cleanEmail = String(liveCheck.email || studentRecord.email || '').trim().toLowerCase();
+            let displayStudentName = String(studentName || '')
+                .replace(/\s*\([^)]*·[a-f0-9]{3}\)\s*$/i, '')
+                .replace(/\s+\.$/, '')
+                .trim()
+                .toUpperCase();
+            let resolvedStudentId = '';
+
+            if (cleanEmail) {
+                try {
+                    const rawProf = await stateStore.get(`user:profile:${cleanEmail}`);
+                    if (rawProf) {
+                        const prof = typeof rawProf === 'string' ? JSON.parse(rawProf) : rawProf;
+                        if (prof && prof.firstName) {
+                            const fn = String(prof.firstName).trim().toUpperCase();
+                            const ln = String(prof.lastName || '').trim().toUpperCase();
+                            displayStudentName = (ln && ln !== '.') ? `${fn} ${ln}`.trim() : fn;
+                        }
+                        if (prof && prof.studentId) {
+                            resolvedStudentId = String(prof.studentId).trim().toUpperCase();
+                        }
+                    }
+                } catch {}
+            }
+
+            const baseRoomName = (state && state.roomName) || cleanId;
+            const roomNameLabel = useScreen === 2 ? `${baseRoomName} (Screen 2)` : baseRoomName;
+            const quizTitleLabel = content?.title || activeSlot.activeQuizFile;
+            const endedAtIso = (state && state.endedAt) ? state.endedAt : new Date().toISOString();
+
             res.json({
                 success: true,
+                reportMeta: {
+                    roomName: roomNameLabel,
+                    quizId: cleanId,
+                    quizFile: activeSlot.activeQuizFile,
+                    quizTitle: quizTitleLabel,
+                    studentName: displayStudentName,
+                    email: cleanEmail,
+                    studentId: resolvedStudentId,
+                    endedAt: endedAtIso
+                },
                 scorecard,
                 breakdown
             });

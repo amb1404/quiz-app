@@ -761,7 +761,7 @@ if (typeof io !== 'undefined') {
             .then(res => res.json())
             .then(result => {
                 if (result.success && typeof renderLiveMockResults === 'function') {
-                    renderLiveMockResults(result.scorecard, result.breakdown);
+                    renderLiveMockResults(result.scorecard, result.breakdown, result.reportMeta || null);
                     if (typeof triggerCelebration === 'function') triggerCelebration();
                 } else {
                     alert("The instructor has ended the live session.");
@@ -1384,45 +1384,69 @@ function renderQuestion(data) {
 
 let _liveScorecardPdfBlobUrl = null;
 
-function renderLiveMockResults(scorecard, breakdown) {
+function renderLiveMockResults(scorecard, breakdown, reportMeta = null) {
+    const meta = (reportMeta && typeof reportMeta === 'object') ? reportMeta : {};
     const percentage = scorecard.total > 0 ? ((scorecard.correct / scorecard.total) * 100).toFixed(1) : '0.0';
 
-    // Fallback escaper
     const esc = str => {
         const div = document.createElement('div');
-        div.textContent = String(str);
+        div.textContent = String(str === null || str === undefined ? '' : str);
         return div.innerHTML;
     };
 
     const fbFn = String((window.__PP_USER && window.__PP_USER.firstName) || localStorage.getItem('pp_fname') || '').trim();
     const fbLn = String((window.__PP_USER && window.__PP_USER.lastName) || localStorage.getItem('pp_lname') || '').trim();
     const fbFull = (fbLn && fbLn !== '.') ? `${fbFn} ${fbLn}`.trim() : fbFn;
-    const rawStudentName = String((scorecard && scorecard.studentName) || (typeof getMyStudentName === 'function' ? getMyStudentName() : '') || fbFull).trim();
-    const studentNameDisplay = rawStudentName.replace(/\s+\.$/, '').trim().toUpperCase();
-    const studentNameHtml = (studentNameDisplay && studentNameDisplay !== '.')
-        ? `<div style="font-size: 16px; font-weight: 800; color: #0f172a; letter-spacing: 0.4px; margin: 0 0 6px 0; text-transform: uppercase;">${esc(studentNameDisplay)}</div>`
-        : '';
+    const rawStudentName = String(
+        meta.studentName ||
+        (scorecard && scorecard.studentName) ||
+        fbFull ||
+        (typeof getMyStudentName === 'function' ? getMyStudentName() : '')
+    ).trim();
+    const studentNameDisplay = rawStudentName
+        .replace(/\s*\([^)]*·[a-f0-9]{3}\)\s*$/i, '')
+        .replace(/\s+\.$/, '')
+        .trim()
+        .toUpperCase() || 'STUDENT';
+
+    const studentEmailDisplay = String(
+        meta.email ||
+        (window.__PP_USER && window.__PP_USER.email) ||
+        localStorage.getItem('pp_email') ||
+        ''
+    ).trim().toLowerCase();
+
+    const roomNameDisplay = String(meta.roomName || currentQuizId || '').trim();
+    const quizTitleDisplay = String(meta.quizTitle || currentActiveQuizFile || '').replace(/\.json$/i, '').trim();
+    const endedDateText = new Date(meta.endedAt || Date.now()).toLocaleString('en-IN');
+
+    const contextParts = [];
+    if (roomNameDisplay) contextParts.push(`Room: ${esc(roomNameDisplay)}`);
+    if (quizTitleDisplay) contextParts.push(esc(quizTitleDisplay));
+    if (endedDateText) contextParts.push(esc(endedDateText));
+    const contextLabelHtml = contextParts.join(' • ');
 
     let html = `
-        <div id="pp-live-scorecard-report-root" style="max-width: 900px; margin: 0 auto; padding: 20px; font-family: sans-serif; background: #fff;">
+        <div id="pp-live-scorecard-report-root" style="max-width: 900px; margin: 0 auto; padding: 20px; font-family: sans-serif; background: #fff; color: #0f172a;">
             
-            <!-- Print Header (Hidden on screen, visible on PDF) -->
+            <!-- Print Header (Hidden on screen, visible on PDF — matches Admin PDF) -->
             <div class="print-only-header" style="display: none; text-align: center; margin-bottom: 25px;">
                 <h1 style="color: #1e3a8a; margin: 0;">Pioneers Prep - Live Mock Report</h1>
                 <p style="color: #64748b; margin-top: 5px;">Candidate Performance Breakdown</p>
             </div>
 
             <!-- Action Bar (Hidden on PDF) -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;" class="no-print">
-                <button id="btn-exit-dashboard" style="padding: 10px 18px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: #475569;">&larr; Exit Dashboard</button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 10px;" class="no-print">
+                <button id="btn-exit-dashboard" style="padding: 10px 18px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: #334155;">&larr; Exit Dashboard</button>
                 <button id="btn-download-live-pdf" type="button" disabled style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: wait; opacity: 0.75; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                     ⏳ Preparing PDF...
                 </button>
             </div>
 
-            <!-- Scorecard -->
-            <div data-pp-pdf-block="summary" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 35px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
-                ${studentNameHtml}
+            <!-- Scorecard (Matches Admin PDF 1-to-1) -->
+            <div data-pp-pdf-block="summary" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 26px; text-align: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                <div style="font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">${esc(studentNameDisplay)}${studentEmailDisplay ? ' • ' + esc(studentEmailDisplay) : ''}</div>
+                ${contextLabelHtml ? `<div style="font-size: 13px; color: #64748b; margin-bottom: 14px;">${contextLabelHtml}</div>` : ''}
                 <h2 style="margin: 0 0 10px 0; color: #334155;">Final Scorecard</h2>
                 <h1 style="font-size: 54px; margin: 0; color: #2563eb; line-height: 1;">${percentage}%</h1>
                 <p style="font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 8px;">${scorecard.correct} / ${scorecard.total} Correct</p>
@@ -1437,19 +1461,20 @@ function renderLiveMockResults(scorecard, breakdown) {
             <h3 style="color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 0;">Detailed Question Breakdown</h3>
             
             <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: left;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; text-align: left; color: #0f172a;">
                     <tr style="background: #1e293b; color: white;">
-                        <th style="padding: 14px; border-radius: 6px 0 0 0; width: 5%;">#</th>
-                        <th style="padding: 14px; width: 45%;">Question</th>
-                        <th style="padding: 14px; width: 20%;">Your Answer</th>
-                        <th style="padding: 14px; width: 20%;">Correct Answer</th>
-                        <th style="padding: 14px; border-radius: 0 6px 0 0; width: 10%; text-align: center;">Status</th>
+                        <th style="padding: 14px; border-radius: 6px 0 0 0; width: 5%; color: white;">#</th>
+                        <th style="padding: 14px; width: 45%; color: white;">Question</th>
+                        <th style="padding: 14px; width: 20%; color: white;">Your Answer</th>
+                        <th style="padding: 14px; width: 20%; color: white;">Correct Answer</th>
+                        <th style="padding: 14px; border-radius: 0 6px 0 0; width: 10%; text-align: center; color: white;">Status</th>
                     </tr>
     `;
 
     breakdown.forEach(item => {
-        let statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : '#eab308');
-        let statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : '#fef9c3');
+        const isNotAsked = item.status === 'Not Asked';
+        let statusColor = item.status === 'Correct' ? '#10b981' : (item.status === 'Incorrect' ? '#ef4444' : (isNotAsked ? '#64748b' : '#eab308'));
+        let statusBg = item.status === 'Correct' ? '#dcfce7' : (item.status === 'Incorrect' ? '#fee2e2' : (isNotAsked ? '#f1f5f9' : '#fef9c3'));
         let selColor = item.status === 'Correct' ? '#15803d' : (item.status === 'Incorrect' ? '#991b1b' : '#64748b');
         const expText = (item.explanation || item.exp || item.solution || '').trim();
 
@@ -1460,12 +1485,12 @@ function renderLiveMockResults(scorecard, breakdown) {
                         <div style="color: #1e293b; font-weight: 500; font-size: 15px;">${esc(item.question)}</div>
                         ${expText ? `<div style="margin-top: 10px; font-size: 13px; color: #15803d; background: #f0fdf4; padding: 10px; border-radius: 6px; border-left: 4px solid #16a34a;"><strong>Explanation:</strong> ${esc(expText)}</div>` : ''}
                     </td>
-                        <td style="padding: 16px; vertical-align: top; color: ${selColor}; font-weight: ${item.status === 'Skipped' ? 'normal' : '600'};">${esc(item.selectedText)}</td>
-                        <td style="padding: 16px; vertical-align: top; color: #15803d; font-weight: 600;">${esc(item.correctText)}</td>
-                        <td style="padding: 16px; vertical-align: top; text-align: center;">
-                            <span style="background: ${statusBg}; color: ${statusColor}; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; border: 1px solid ${statusColor}40;">${item.status}</span>
-                        </td>
-                    </tr>
+                    <td style="padding: 16px; vertical-align: top; color: ${selColor}; font-weight: ${(item.status === 'Skipped' || isNotAsked) ? 'normal' : '600'};">${esc(item.selectedText)}</td>
+                    <td style="padding: 16px; vertical-align: top; color: #15803d; font-weight: 600;">${esc(item.correctText)}</td>
+                    <td style="padding: 16px; vertical-align: top; text-align: center;">
+                        <span style="background: ${statusBg}; color: ${statusColor}; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; border: 1px solid ${statusColor}40;">${esc(item.status)}</span>
+                    </td>
+                </tr>
         `;
     });
 
@@ -1475,16 +1500,13 @@ function renderLiveMockResults(scorecard, breakdown) {
         </div>
     `;
 
-    // Inject and display
     const quizScreen = document.getElementById('quiz-screen');
     const resultScreen = document.createElement('div');
     resultScreen.id = 'result-screen';
     resultScreen.innerHTML = html;
 
-    // Replace the quiz screen with the result screen seamlessly
     quizScreen.replaceWith(resultScreen);
 
-    // Add Event Listeners for the Action Buttons
     document.getElementById('btn-exit-dashboard').addEventListener('click', () => {
         window.location.href = '/';
     });
@@ -1498,8 +1520,14 @@ function renderLiveMockResults(scorecard, breakdown) {
             _liveScorecardPdfBlobUrl = null;
         }
 
-        const rawTitle = String(currentActiveQuizFile || currentQuizId || 'Live_Mock').replace(/\.json$/i, '');
-        let readyFileName = `${rawTitle}_Scorecard.pdf`;
+        const safeFileStudent = studentNameDisplay.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Student';
+        const safeFileQuiz = String(quizTitleDisplay || meta.quizFile || currentActiveQuizFile || currentQuizId || 'LiveTest')
+            .replace(/\.json$/i, '')
+            .replace(/[^a-z0-9]+/gi, '_')
+            .replace(/^_+|_+$/g, '')
+            .slice(0, 40) || 'LiveTest';
+        const fileBaseName = `PioneersPrep_${safeFileStudent}_${safeFileQuiz}`;
+        let readyFileName = `${fileBaseName}.pdf`;
 
         const triggerDownload = () => {
             if (!_liveScorecardPdfBlobUrl) return;
@@ -1528,7 +1556,7 @@ function renderLiveMockResults(scorecard, breakdown) {
             dlBtn.style.opacity = '0.75';
             dlBtn.textContent = '⏳ Preparing PDF...';
 
-            window.__ppBuildScorecardPdf(reportRoot, `${rawTitle}_Live_Report`, scorecard && scorecard.studentId)
+            window.__ppBuildScorecardPdf(reportRoot, fileBaseName, meta.studentId || (scorecard && scorecard.studentId))
                 .then(pdfResult => {
                     _liveScorecardPdfBlobUrl = URL.createObjectURL(pdfResult.blob);
                     readyFileName = pdfResult.fileName;
@@ -1559,7 +1587,6 @@ function renderLiveMockResults(scorecard, breakdown) {
             }
         });
 
-        // Auto-generate the readymade PDF immediately after Live Mock scorecard renders
         setTimeout(() => prepareLivePdf(false), 180);
     }
 }
