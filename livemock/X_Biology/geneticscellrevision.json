@@ -1,0 +1,442 @@
+{
+  "title": "Chromosomes, Cell Division & Genetics - ICSE Class X Board Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "x",
+  "subject": "Biology",
+  "unit": "Basic Biology",
+  "chapter": "Structure of Chromosomes, Cell Cycle and Cell Division & Genetics - Some Basic Fundamentals",
+  "topic": "Chapters 2 & 3 Complete ICSE Board Exam MCQs (CBQ, HOTS, Analytical & Informative - 25 Questions)",
+  "duration": 1800,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "In a eukaryotic chromosome, chromatin fibres are chemically composed of DNA and histone proteins. What is their approximate percentage composition, and how is a nucleosome structurally organised?",
+      "marks": 1,
+      "options": [
+        "40% DNA and 60% histones; DNA strand wound around a core of eight histone molecules.",
+        "50% RNA and 50% histones; RNA coiled tightly around four non-histone centromere rings.",
+        "60% DNA and 40% histones; eight DNA strands coiled around a single globular histone.",
+        "20% DNA and 80% cellulose; DNA wound around a hollow cylinder of six protein tubules."
+      ],
+      "answer": 0,
+      "explanation": "Chromatin consists of about 40% DNA and 60% histone proteins; a nucleosome is formed when a DNA strand coils around a core of eight histone molecules (histone octamer).",
+      "adminExplanation": "Selina Class X Ch. 2 key structural facts:\n- Chromatin chemical composition: ~40% DNA (Deoxyribonucleic acid) and ~60% histone proteins.\n- Nucleosome: The fundamental repeating packaging unit of chromatin—a DNA strand winds around a bead-like core of 8 histone molecules (histone octamer), appearing like 'beads on a string' under an electron microscope. Further supercoiling of nucleosomes produces chromatin fibres, which condense into thick visible chromosomes during cell division.\nCommon ICSE trap: Reversing the 40% DNA / 60% histone ratio (Option 2 is the classic exam distractor).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "A double-stranded DNA segment contains 30% Adenine (A). Using the complementary base-pairing rule, what is the percentage of Cytosine (C), and how many hydrogen bonds hold each A–T and G–C pair together respectively?",
+      "marks": 1,
+      "options": [
+        "Cytosine = 40%; both A–T and G–C pairs are linked by 2 hydrogen bonds.",
+        "Cytosine = 30%; A–T has 3 hydrogen bonds, G–C has 2 hydrogen bonds.",
+        "Cytosine = 20%; A–T has 2 hydrogen bonds, G–C has 3 hydrogen bonds.",
+        "Cytosine = 20%; A–T has 3 hydrogen bonds, G–C has 2 hydrogen bonds."
+      ],
+      "answer": 2,
+      "explanation": "Since A pairs with T (30% each = 60%), the remaining 40% is split equally between G and C (20% each); A=T has 2 hydrogen bonds and G≡C has 3 hydrogen bonds.",
+      "adminExplanation": "Given: Percentage of Adenine (A) = 30% in double-stranded DNA.\nStep 1 (Apply base-pairing rule): In DNA, Adenine (A) always pairs with Thymine (T), and Guanine (G) always pairs with Cytosine (C). Therefore, %A = %T and %G = %C.\n=> %T = 30%.\nStep 2 (Find %G + %C):\n%A + %T + %G + %C = 100%\n30% + 30% + %G + %C = 100%  =>  %G + %C = 40%.\nStep 3 (Find %C):\nSince %G = %C, %C = 40% / 2 = 20%.\nStep 4 (Hydrogen bonds): Adenine pairs with Thymine via TWO hydrogen bonds (A=T), whereas Guanine pairs with Cytosine via THREE hydrogen bonds (G≡C).\nFinal Answer: Cytosine = 20%; A–T has 2 H-bonds, G–C has 3 H-bonds.\nCommon ICSE trap: Swapping the H-bond counts (3 for A–T vs. 2 for G–C) or forgetting DNA bases include Thymine (not Uracil).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "During a biology practical exam, a student mixes up the roles of 'Centromere' and 'Centrosome'. Which option correctly distinguishes their exact location and function in a dividing animal cell?",
+      "marks": 1,
+      "options": [
+        "Centromere joins sister chromatids and spindle fibres; centrosome initiates spindle fibres.",
+        "Centromere forms asters; centrosome holds sister chromatids.",
+        "Both centromere and centrosome initiate plant cell plate growth.",
+        "Centromere replicates DNA; centrosome makes ribosomal RNA."
+      ],
+      "answer": 0,
+      "explanation": "The centromere is the constricted region on a chromosome joining sister chromatids (and attaching spindle fibres), while the centrosome (with centrioles) lies in the cytoplasm and initiates spindle formation in animal cells.",
+      "adminExplanation": "One of the highest-frequency CISCE confusion traps! Compare cleanly:\n- Centromere: A small constricted point on a chromosome where the two sister chromatids are held together and where spindle fibres attach during metaphase/anaphase. Present in BOTH plant and animal chromosomes.\n- Centrosome: A cytoplasmic organelle (containing two centrioles) found ONLY in animal cells (absent in higher plant cells) that duplicates and moves to opposite poles to radiate asters and initiate spindle fibre formation during cell division.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Although Interphase was historically called the 'resting phase', the cell is actually metabolically very active. During which exact sub-phase of Interphase does DNA replicate so that each chromosome becomes duplicated into two chromatids?",
+      "marks": 1,
+      "options": [
+        "Synthesis Phase (S)",
+        "Cytokinesis Phase (C)",
+        "Second Growth Phase (G2)",
+        "First Growth Phase (G1)"
+      ],
+      "answer": 0,
+      "explanation": "DNA replication and chromosome duplication occur strictly during the Synthesis (S) phase of Interphase.",
+      "adminExplanation": "Three sub-phases of Interphase (Selina Ch. 2):\n1. G1 (First Growth Phase): Synthesis of RNA and proteins, increase in cytoplasm volume, and duplication of cell organelles (mitochondria/chloroplasts).\n2. S (Synthesis Phase): Synthesis/replication of DNA; each chromosome duplicates into two identical sister chromatids joined at the centromere.\n3. G2 (Second Growth Phase): Synthesis of remaining RNA and proteins required for mitosis.\nNote: Permanently specialised cells like mature human nerve cells (neurons) exit the cell cycle into a non-dividing resting state (G0) and do not divide again.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "A diploid somatic cell of an organism has 16 chromosomes (2n = 16) in its G1 phase. After completing the S-phase and aligning at Metaphase of mitosis, how many chromosomes and sister chromatids are present in that cell, and how many chromosomes will each daughter cell receive?",
+      "marks": 1,
+      "options": [
+        "Metaphase: 16 chromosomes, 16 chromatids; each daughter cell receives 8 chromosomes.",
+        "Metaphase: 16 chromosomes, 32 chromatids; each daughter cell receives 16 chromosomes.",
+        "Metaphase: 32 chromosomes, 32 chromatids; each daughter cell receives 32 chromosomes.",
+        "Metaphase: 8 chromosomes, 16 chromatids; each daughter cell receives 8 chromosomes."
+      ],
+      "answer": 1,
+      "explanation": "DNA replication doubles chromatids (16 -> 32) without doubling centromere/chromosome count (stays 16 at metaphase); after anaphase separation, each daughter cell gets 16 chromosomes.",
+      "adminExplanation": "Classic HOTS chromosome-counting problem:\nGiven: Diploid somatic cell at G1 has 2n = 16 chromosomes (each single-stranded -> 16 chromatids).\nStep 1 (After S-phase -> Metaphase): Every chromosome replicates its DNA so it now consists of 2 sister chromatids held by 1 centromere. Because chromosome count equals the number of centromeres, chromosome number REMAINS 16, while chromatid count DOUBLES to 16 × 2 = 32.\nStep 2 (Anaphase -> Telophase/Cytokinesis): Each centromere splits so the 32 chromatids separate into two equal groups of 16 daughter chromosomes moving to opposite poles. After cytokinesis, each of the two daughter cells receives exactly 16 chromosomes (maintaining 2n = 16).\nCommon ICSE trap: Thinking DNA replication in S-phase doubles the chromosome number from 16 to 32!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Under a compound microscope, a student observes a dividing onion root tip cell where centromeres have split and V-shaped and J-shaped daughter chromosomes are being pulled toward opposite poles by shortening spindle fibres. Which mitotic stage is this, and which stage immediately precedes it?",
+      "marks": 1,
+      "options": [
+        "Telophase; immediately preceded by Prophase.",
+        "Metaphase; immediately preceded by Anaphase.",
+        "Prophase; immediately preceded by Telophase.",
+        "Anaphase; immediately preceded by Metaphase."
+      ],
+      "answer": 3,
+      "explanation": "Centromere splitting and poleward movement of daughter chromosomes characterize Anaphase, which immediately follows Metaphase (where chromosomes line up on the equator).",
+      "adminExplanation": "Exact chronological sequence of karyokinesis (PMAT):\n1. Prophase: Chromatin condenses into visible chromosomes, nuclear membrane & nucleolus disappear, spindle forms.\n2. Metaphase: Chromosomes align along the equatorial plane (metaphase plate); best stage to study chromosome number/shape.\n3. Anaphase: Centromere divides, sister chromatids separate into daughter chromosomes pulled to opposite poles by contracting spindle fibres (creating V, J, L, or I shapes depending on centromere position).\n4. Telophase: Chromosomes uncoil back into chromatin, nuclear membrane & nucleolus reappear around two daughter nuclei.\nICSE diagram tip: Always check whether chromosomes are still joined at the equator (Metaphase) or separated and moving toward poles (Anaphase).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Which combination accurately differentiates mitosis in a higher PLANT cell from mitosis in an ANIMAL cell?",
+      "marks": 1,
+      "options": [
+        "Plant cell: spindle fibres completely absent; chromosomes split directly without a metaphase plate.",
+        "Plant cell: no asters formed; cytokinesis by cell plate from centre to periphery.",
+        "Plant cell: asters formed by centrioles; cleavage furrow.",
+        "Plant cell: nuclear membrane stays intact; forms four haploid cells."
+      ],
+      "answer": 1,
+      "explanation": "Plant cells lack centrosomes/asters and divide their cytoplasm via a cell plate growing outward from the centre, whereas animal cells form asters and divide via an inward cleavage furrow.",
+      "adminExplanation": "Direct CISCE 3-mark distinction table (Plant vs. Animal Mitosis):\n1. Asters & Centrosome: Animal cells have centrosomes/centrioles and form asters (amphiastral); higher plant cells lack centrosomes and form no asters (anastral).\n2. Cytokinesis: Animal cells divide by a furrow (constriction) in the cell membrane deepening from periphery toward the centre; plant cells have a rigid cell wall, so a cell plate forms at the equator and grows outward from the centre to the periphery.\n3. Occurrence: Plant mitosis occurs mainly at growing tips (meristems); animal mitosis occurs in most somatic tissues throughout the body.\nNote: Spindle fibres ARE present in both plant and animal cells!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "Starting from a single diploid meristematic root tip cell, how many successive cycles of mitotic cell division are required to produce 64 genetically identical daughter cells?",
+      "marks": 1,
+      "options": [
+        "32 mitotic divisions",
+        "63 mitotic divisions",
+        "8 mitotic divisions",
+        "6 mitotic divisions"
+      ],
+      "answer": 3,
+      "explanation": "Each mitotic generation doubles the cell count (2^n). Since 2^6 = 64, exactly 6 successive mitotic generations are required.",
+      "adminExplanation": "Given: Initial cell count = 1; Final cell count = 64.\nFormula: Number of cells after n successive generations of mitosis = 2^n.\nStep-by-step calculation:\n2^n = 64\nSince 2^1 = 2, 2^2 = 4, 2^3 = 8, 2^4 = 16, 2^5 = 32, 2^6 = 64:\n=> n = 6 successive mitotic generations.\nFinal Answer: 6 mitotic divisions.\nCommon ICSE trap: Confusing 'number of successive generations/cycles' (2^n = 64 => 6) with 'total individual binary splits across all cells' (N − 1 = 63) or dividing 64 by 2 (32). Standard Selina Class 10 Board phrasing uses 2^n for successive mitotic generations.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "During Meiosis I, homologous chromosomes pair closely side by side and exchange corresponding segments of non-sister chromatids at X-shaped points of contact. What are this exchange process and those X-shaped points respectively called?",
+      "marks": 1,
+      "options": [
+        "Crossing over; Chiasmata.",
+        "Mutation; Chromonemata.",
+        "Replication; Nucleosomes.",
+        "Cytokinesis; Centromeres."
+      ],
+      "answer": 0,
+      "explanation": "The exchange of genetic segments between non-sister chromatids of homologous chromosomes is called crossing over, occurring at X-shaped sites called chiasmata.",
+      "adminExplanation": "Crucial Selina Class X Meiosis terminology:\n- Homologous chromosomes: Matching pair of chromosomes (one maternal, one paternal) of the same size and shape carrying genes for the same traits.\n- Crossing over: Exchange of chromatid material between maternal and paternal (non-sister) chromatids of a homologous pair during Prophase I.\n- Chiasma (pl. Chiasmata): The exact X-shaped point of crossing/attachment where crossing over occurs.\n- Biological significance: Produces new gene combinations (genetic recombination/variation), explaining why siblings from the same parents differ.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Which row accurately contrasts Mitosis with Meiosis across site of occurrence, daughter cell yield, and chromosome number?",
+      "marks": 1,
+      "options": [
+        "Mitosis: somatic cells, 2 diploid (2n) identical cells | Meiosis: reproductive cells, 4 haploid (n) varied cells.",
+        "Mitosis: reproductive organs, 4 haploid (n) cells | Meiosis: somatic cells, 2 diploid (2n) identical cells.",
+        "Mitosis: somatic cells, 4 diploid (2n) cells with crossing over | Meiosis: gonads, 2 haploid (n) identical cells.",
+        "Mitosis: occurs once in a lifetime for gamete formation | Meiosis: occurs continuously for wound healing and growth."
+      ],
+      "answer": 0,
+      "explanation": "Mitosis occurs in somatic cells yielding 2 genetically identical diploid (2n) cells for growth/repair; meiosis occurs in reproductive organs yielding 4 genetically varied haploid (n) gametes.",
+      "adminExplanation": "Complete Mitosis vs. Meiosis board comparison:\n- Site: Mitosis = body (somatic) cells; Meiosis = reproductive organs (testes/ovaries in animals; anthers/ovules in plants).\n- Purpose: Mitosis = growth, replacement, repair, asexual reproduction; Meiosis = gamete formation.\n- Divisions: Mitosis = 1 nuclear division; Meiosis = 2 sequential divisions (Meiosis I reductional, Meiosis II equational).\n- Yield: Mitosis = 2 identical diploid (2n) daughter cells; Meiosis = 4 genetically different haploid (n) daughter cells (due to crossing over and independent assortment).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each structure in Column I with its exact biological role in Column II:\nP. Nucleosome — (i) X-shaped point of exchange between homologous chromatids\nQ. Centromere — (ii) DNA wrapped around an eight-histone protein core\nR. Chiasmata — (iii) Equatorial partition initiating cytokinesis in plant cells\nS. Cell plate — (iv) Constriction joining sister chromatids and spindle fibres",
+      "marks": 1,
+      "options": [
+        "P-(iv), Q-(ii), R-(i), S-(iii)",
+        "P-(ii), Q-(iv), R-(i), S-(iii)",
+        "P-(ii), Q-(i), R-(iv), S-(iii)",
+        "P-(iii), Q-(iv), R-(i), S-(ii)"
+      ],
+      "answer": 1,
+      "explanation": "Nucleosome is DNA + 8 histones (ii), centromere joins chromatids/spindle fibres (iv), chiasmata are crossing-over points (i), and cell plate divides plant cells (iii).",
+      "adminExplanation": "Direct Ch. 2 vocabulary check:\n- P (Nucleosome) -> (ii) Structural unit of chromatin made of DNA coiled around 8 histone proteins.\n- Q (Centromere) -> (iv) Point of attachment of sister chromatids and spindle fibres.\n- R (Chiasmata) -> (i) X-shaped contact points during crossing over in Meiosis I.\n- S (Cell plate) -> (iii) Formed at the equator of a dividing plant cell and grows outward to complete cytokinesis.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Meiosis is essential in sexually reproducing organisms to keep the chromosome number of a species constant from generation to generation.\nReason (R): Meiosis halves the diploid chromosome number (2n) to haploid (n) in gametes, so that fusion of male and female gametes at fertilisation restores the diploid (2n) number in the zygote.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Without meiotic reduction (2n -> n) in gametes, fertilisation would double the chromosome number every generation; thus meiosis maintains species chromosome constancy.",
+      "adminExplanation": "If human gametes were formed by mitosis instead of meiosis, each sperm and egg would carry 46 chromosomes, producing a zygote with 92 chromosomes, then 184 in the next generation, destabilising the species. Because meiosis reduces 46 (2n) to 23 (n) in each gamete, fertilisation (23 + 23 = 46) faithfully restores the diploid number 2n = 46 every generation. Both A and R are true and R directly explains A.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Which option accurately represents the normal chromosomal complement (karyotype) of a human somatic cell and a human sperm cell respectively?",
+      "marks": 1,
+      "options": [
+        "Somatic: 23 pairs autosomes + XY (48) | Sperm: 23 autosomes + XY (25).",
+        "Somatic: 22 autosomes + XX/XY (24) | Sperm: 44 autosomes + X or Y (45).",
+        "Somatic: 44 autosomes + XX only (46) | Sperm: 22 autosomes + Y only (23).",
+        "Somatic cell: 22 pairs autosomes + 1 pair sex chromosomes (46) | Sperm: 22 autosomes + X or Y (23)."
+      ],
+      "answer": 3,
+      "explanation": "A human somatic cell has 46 chromosomes (22 pairs of autosomes + 1 pair of sex chromosomes: XX or XY), whereas a haploid sperm carries 23 chromosomes (22 autosomes + either X or Y).",
+      "adminExplanation": "Key Selina Ch. 3 chromosome counts:\n- Human somatic cell (diploid, 2n = 46): 44 autosomes (22 pairs controlling body traits) + 2 allosomes/sex chromosomes (XX in female, XY in male).\n- Human egg/ovum (haploid, n = 23): ALWAYS 22 autosomes + 1 X chromosome.\n- Human sperm (haploid, n = 23): 50% carry 22 autosomes + X, and 50% carry 22 autosomes + Y.\nCommon ICSE trap: Writing '22 autosomes + XX' for a somatic cell (forgetting pairs vs. individual chromosomes—22 PAIRS = 44 autosomes!).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Which statement correctly distinguishes Genotype, Phenotype, and Alleles in Mendelian genetics?",
+      "marks": 1,
+      "options": [
+        "Genotype: genetic makeup; phenotype: visible trait; alleles: alternate gene forms.",
+        "Genotype is visible look; phenotype is DNA strands; alleles are chromosomes.",
+        "Genotype and phenotype are identical in heterozygotes; alleles are DNA-digesting enzymes.",
+        "Genotype is recessive only; phenotype is dominant only; alleles occur only in gametes."
+      ],
+      "answer": 0,
+      "explanation": "Genotype is an organism's genetic makeup (e.g., Tt), phenotype is its observable expression (e.g., tall), and alleles are alternative forms of the same gene (e.g., T and t) on homologous chromosomes.",
+      "adminExplanation": "Core ICSE definitions word-for-word from Selina Ch. 3:\n- Alleles: Alternative forms of a gene occupying the same position (locus) on a pair of homologous chromosomes and affecting the same characteristic in contrasting ways (e.g., T for tallness, t for dwarfness).\n- Genotype: The set of genes present in the cells of an organism (e.g., TT, Tt, tt).\n- Phenotype: The observable characteristics which are genetically controlled (e.g., Tall, Dwarf). Note that TT and Tt have DIFFERENT genotypes but the SAME phenotype (Tall) because T is dominant over t.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "In garden peas, axial flower position (A) is dominant over terminal flower position (a). When a pure-breeding axial plant (AA) is crossed with a terminal plant (aa) and the F1 plants are self-pollinated, what are the F2 phenotypic and genotypic ratios?",
+      "marks": 1,
+      "options": [
+        "Phenotypic ratio = 1 Axial : 1 Terminal | Genotypic ratio = 1 AA : 1 aa.",
+        "Phenotypic ratio = 2 Axial : 2 Terminal | Genotypic ratio = 3 Aa : 1 aa.",
+        "Phenotypic ratio = 9 Axial : 3 Terminal : 1 Hybrid | Genotypic ratio = 1 AA : 3 Aa.",
+        "Phenotypic ratio = 3 Axial : 1 Terminal | Genotypic ratio = 1 AA : 2 Aa : 1 aa."
+      ],
+      "answer": 3,
+      "explanation": "Selfing F1 hybrids (Aa × Aa) gives F2 genotypes 1 AA : 2 Aa : 1 aa, which expresses phenotypically as 3 Axial (AA, Aa, Aa) : 1 Terminal (aa).",
+      "adminExplanation": "Step-by-step monohybrid cross:\n- Parental (P1): AA (Axial) × aa (Terminal)\n- Gametes: A and a\n- F1 generation: 100% Aa (all phenotypically Axial, heterozygous).\n- F1 Selfing: Aa × Aa -> Gametes: (A, a) × (A, a)\n- F2 Punnett Square: AA (Axial), Aa (Axial), Aa (Axial), aa (Terminal).\n- F2 Phenotypic ratio = 3 Axial : 1 Terminal (3 : 1).\n- F2 Genotypic ratio = 1 AA : 2 Aa : 1 aa (1 : 2 : 1).\nICSE tip: Always keep the ratio labels matched to the exact alleles named in the question (A/a here, not T/t).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "A gardener crosses a heterozygous tall pea plant (Tt) with a homozygous dwarf pea plant (tt). What percentage of the resulting progeny will be tall and dwarf respectively?",
+      "marks": 1,
+      "options": [
+        "25% tall and 75% dwarf",
+        "100% tall and 0% dwarf",
+        "50% tall and 50% dwarf",
+        "75% tall and 25% dwarf"
+      ],
+      "answer": 2,
+      "explanation": "Crossing Tt (gametes T, t) with tt (gametes t, t) produces Tt and tt in a 1 : 1 ratio, i.e., 50% tall and 50% dwarf.",
+      "adminExplanation": "Step-by-step Test Cross (Tt × tt):\n- Gametes from Tt: T (50%) and t (50%)\n- Gametes from tt: t (100%)\n- Offspring combinations:\n  1. T + t -> Tt (Heterozygous Tall)\n  2. t + t -> tt (Homozygous Dwarf)\n- Phenotypic ratio = 1 Tall : 1 Dwarf (50% : 50%).\n- Genotypic ratio = 1 Tt : 1 tt (50% : 50%).\nCommon ICSE trap: Reflexively picking 75% : 25% (3:1) without noticing the cross is Tt × tt (NOT Tt × Tt)!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "In Mendel's dihybrid cross between pure Round Yellow (RRYY) and Wrinkled Green (rryy) pea plants, self-pollination of F1 (RrYy) produces 320 seeds in the F2 generation. Using the dihybrid ratio 9 : 3 : 3 : 1, how many seeds are expected to be Round Green and Wrinkled Green respectively?",
+      "marks": 1,
+      "options": [
+        "Round Green = 80; Wrinkled Green = 20",
+        "Round Green = 60; Wrinkled Green = 40",
+        "Round Green = 180; Wrinkled Green = 60",
+        "Round Green = 60; Wrinkled Green = 20"
+      ],
+      "answer": 3,
+      "explanation": "In a 9 : 3 : 3 : 1 ratio (16 parts), Round Green = (3/16) × 320 = 60 seeds, and Wrinkled Green = (1/16) × 320 = 20 seeds.",
+      "adminExplanation": "Given: Total F2 seeds = 320; Dihybrid F2 phenotypic ratio for RrYy × RrYy:\n- Round Yellow (R_Y_): 9/16\n- Round Green (R_yy): 3/16  [new recombinant phenotype]\n- Wrinkled Yellow (rrY_): 3/16  [new recombinant phenotype]\n- Wrinkled Green (rryy): 1/16\nTotal parts = 9 + 3 + 3 + 1 = 16.\nStep-by-step calculation:\n- Round Green seeds = (3 / 16) × 320 = 3 × 20 = 60 seeds.\n- Wrinkled Green seeds = (1 / 16) × 320 = 1 × 20 = 20 seeds.\n(Verification: Round Yellow = 180, Round Green = 60, Wrinkled Yellow = 60, Wrinkled Green = 20; Sum = 180 + 60 + 60 + 20 = 320.)\nFinal Answer: Round Green = 60; Wrinkled Green = 20.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Which of Mendel's Laws of Inheritance states that the two alleles of a contrasting pair separate cleanly during gamete formation so that every gamete receives only ONE allele of that pair?",
+      "marks": 1,
+      "options": [
+        "Law of Criss-Cross Sex-Linked Inheritance",
+        "Law of Segregation",
+        "Law of Dominance (First Mendelian Law)",
+        "Law of Independent Assortment"
+      ],
+      "answer": 1,
+      "explanation": "The Law of Segregation (Purity of Gametes) states that paired alleles separate during meiosis so each gamete carries only one allele for each trait.",
+      "adminExplanation": "Summary of Mendel's three laws (Selina Ch. 3):\n1. Law of Dominance: Out of a pair of contrasting alleles present together, only the dominant allele expresses itself while the recessive allele stays suppressed.\n2. Law of Segregation (Purity of Gametes): The two members of a pair of factors (alleles) separate during the formation of gametes; they do not blend, and each gamete receives only one factor—hence gametes are always pure for a trait.\n3. Law of Independent Assortment: When two pairs of traits are combined in a dihybrid cross, the distribution of alleles of one pair into gametes is independent of the other pair (gives 9:3:3:1).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Red-green colour blindness is an X-linked recessive disorder (X^c). A woman who is a carrier for colour blindness (X^C X^c) marries a man with normal colour vision (X^C Y). What are the expected chances among their children?",
+      "marks": 1,
+      "options": [
+        "0% of sons are colour-blind; 100% of daughters are colour-blind (0% carriers).",
+        "100% of sons are colour-blind; 50% of daughters are colour-blind.",
+        "50% of sons are colour-blind; 0% of daughters are colour-blind (50% carriers).",
+        "25% of sons are colour-blind; 25% of daughters are colour-blind (50% completely normal)."
+      ],
+      "answer": 2,
+      "explanation": "The cross X^C X^c × X^C Y produces X^C X^C (normal girl), X^C X^c (carrier girl), X^C Y (normal boy), and X^c Y (colour-blind boy)—so half of the sons are colour-blind and no daughter is colour-blind.",
+      "adminExplanation": "Step-by-step Punnett Square for X^C X^c (Carrier mother) × X^C Y (Normal father):\n- Mother's ova: X^C, X^c\n- Father's sperms: X^C, Y\nFour equally likely offspring (25% each):\n1. X^C X^C -> Normal vision daughter\n2. X^C X^c -> Carrier daughter (normal vision phenotype)\n3. X^C Y -> Normal vision son\n4. X^c Y -> Colour-blind son\nSummary by sex:\n- Among daughters (2 outcomes): 0% colour-blind, 50% carrier, 50% completely normal.\n- Among sons (2 outcomes): 50% colour-blind, 50% normal.\n- Overall among all children: 25% colour-blind.\nCommon ICSE trap: Confusing '% of all children' (25%) with '% of sons' (50%)—read the wording carefully!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "A colour-blind man (X^c Y) marries a homozygous normal woman (X^C X^C). What will be the phenotype of their sons and daughters, and why do X-linked recessive disorders like haemophilia occur much more frequently in males than in females?",
+      "marks": 1,
+      "options": [
+        "All sons colour-blind, all daughters normal; males get X from father.",
+        "All children colour-blind; Y carries a second defective allele.",
+        "Half sons and daughters affected; females destroy defective X chromosomes.",
+        "All sons normal, all daughters carriers; males have only one X chromosome so a single recessive allele expresses."
+      ],
+      "answer": 3,
+      "explanation": "All sons get X^C from the mother (normal), all daughters get X^c from the father (carriers); males suffer X-linked disorders far more often because they have only one X chromosome with no second normal allele to mask it.",
+      "adminExplanation": "Cross: X^c Y (colour-blind father) × X^C X^C (homozygous normal mother):\n- Sons receive Y from father and X^C from mother -> 100% X^C Y (normal vision).\n- Daughters receive X^c from father and X^C from mother -> 100% X^C X^c (normal phenotype, 100% carriers).\nNotice criss-cross inheritance: a father NEVER passes an X-linked gene to his sons; he passes it to all his daughters, who can then pass it to their sons (his grandsons).\nWhy males are affected far more often: Males have only ONE X chromosome (XY, hemizygous); a single recessive allele (X^c or X^h) expresses immediately because the Y chromosome lacks the corresponding dominant allele. Females (XX) must inherit TWO defective copies (X^c X^c) to express the disorder.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "Haemophilia ('bleeder's disease') is an X-linked recessive genetic disorder where blood fails to clot properly. Under which parental combination ONLY can a haemophilic daughter (X^h X^h) be born?",
+      "marks": 1,
+      "options": [
+        "Normal father (X^H Y) and carrier mother (X^H X^h).",
+        "Haemophilic father (X^h Y) and homozygous normal mother (X^H X^H).",
+        "Haemophilic father (X^h Y) and carrier/affected mother (X^H X^h or X^h X^h).",
+        "Normal father (X^H Y) and homozygous normal mother (X^H X^H) with no haemophilia allele."
+      ],
+      "answer": 2,
+      "explanation": "To be X^h X^h, a daughter must inherit one defective X^h from her father (so father must be haemophilic, X^h Y) and one X^h from her mother (so mother must be a carrier or haemophilic).",
+      "adminExplanation": "A female develops an X-linked recessive trait (haemophilia or colour blindness) ONLY when she is homozygous recessive (X^h X^h). Since one X chromosome comes from each parent:\n- Paternal X must be X^h -> Father MUST be haemophilic (X^h Y).\n- Maternal X must be X^h -> Mother MUST carry at least one X^h allele (either carrier X^H X^h or affected X^h X^h).\nIn options 1, 2, and 4, at least one parent can donate ONLY X^H to a daughter, making an X^h X^h daughter genetically impossible.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "What is a 'Mutation' in genetics, and which human blood disorder is cited in Selina ICSE Biology as a classic example caused by a gene mutation?",
+      "marks": 1,
+      "options": [
+        "Reversible root hair plasmolysis in brine; Diabetes insipidus.",
+        "Sudden heritable change in one or more genes or chromosome number/structure; Sickle-cell anaemia.",
+        "Seasonal leaf shedding in deciduous trees; Rickets.",
+        "Acquired skin tanning in bright sunlight; Night blindness."
+      ],
+      "answer": 1,
+      "explanation": "Mutation is a sudden change in one or more genes or in chromosome number/structure that alters traits; sickle-cell anaemia is a classic human disease caused by a gene mutation.",
+      "adminExplanation": "Selina Ch. 3 definition & textbook examples:\n- Mutation: A sudden change in one or more genes, or in the number or structure of chromosomes, which alters the hereditary material of an organism's cells and brings about new variations (changes in phenotype).\n- Classic Selina examples: (1) Sickle-cell anaemia—a human blood disorder caused by a gene mutation altering haemoglobin so RBCs become sickle-shaped; (2) Radioactive radiations (such as the atomic bombings in Japan) inducing severe genetic mutations in exposed populations.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "According to the Law of Independent Assortment, how many genetically DIFFERENT types of gametes are formed by a pea plant of genotype TTYy, and how many by a plant of genotype TtYy respectively?",
+      "marks": 1,
+      "options": [
+        "TTYy forms only 1 type (TY); TtYy forms exactly 2 types (TY, ty).",
+        "TTYy: 4 types; TtYy: 2 types.",
+        "TTYy: 2 types (TY, Ty); TtYy: 4 types (TY, Ty, tY, ty).",
+        "Both TTYy and TtYy form 4 distinct gamete types."
+      ],
+      "answer": 2,
+      "explanation": "Number of gamete types = 2^n (where n = number of heterozygous gene pairs). TTYy has n = 1 -> 2^1 = 2 types (TY, Ty); TtYy has n = 2 -> 2^2 = 4 types (TY, Ty, tY, ty).",
+      "adminExplanation": "Formula for distinct gamete types = 2^n, where n = number of heterozygous allele pairs:\n1. For TTYy: 'TT' is homozygous (contributes only T), while 'Yy' is heterozygous (contributes Y or y). Here n = 1 => 2^1 = 2 distinct gamete types: TY and Ty.\n2. For TtYy: Both 'Tt' and 'Yy' are heterozygous (n = 2) => 2^2 = 4 distinct gamete types: TY, Ty, tY, and ty.\nThis is a very popular 1-mark and 2-mark CISCE analytical question!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "In Mendel's seven pairs of contrasting traits in garden pea (Pisum sativum), match each DOMINANT trait in Column I with its exact RECESSIVE counterpart in Column II:\nP. Inflated pod shape — (i) Green seed (cotyledon) colour\nQ. Green pod colour — (ii) Terminal flower position\nR. Yellow seed (cotyledon) colour — (iii) Yellow pod colour\nS. Axial flower position — (iv) Constricted pod shape",
+      "marks": 1,
+      "options": [
+        "P-(iv), Q-(i), R-(iii), S-(ii)",
+        "P-(iv), Q-(iii), R-(i), S-(ii)",
+        "P-(ii), Q-(iii), R-(i), S-(iv)",
+        "P-(iii), Q-(iv), R-(i), S-(ii)"
+      ],
+      "answer": 1,
+      "explanation": "Dominant -> Recessive pairs: Inflated -> Constricted pod (iv); Green pod -> Yellow pod (iii); Yellow seed -> Green seed (i); Axial -> Terminal flower (ii).",
+      "adminExplanation": "High-yield ICSE trap check! Students frequently mix up POD colour vs. SEED colour in Pisum sativum:\n- Pod colour: GREEN is dominant, YELLOW is recessive (Q -> iii).\n- Seed (cotyledon) colour: YELLOW is dominant, GREEN is recessive (R -> i).\n- Pod shape: Inflated is dominant, Constricted is recessive (P -> iv).\n- Flower position: Axial is dominant, Terminal is recessive (S -> ii).\nOther 3 pairs: Tall/Dwarf stem, Purple/White flower, Round/Wrinkled seed.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): In human beings, the biological sex of an unborn child is determined entirely by the father's gamete at fertilisation, not by the mother's gamete.\nReason (R): Human females produce two different types of ova (X and Y), whereas human males produce only one type of sperm carrying the X chromosome.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 2,
+      "explanation": "Assertion A is true, but Reason R is reversed and false: females (XX) produce ONLY X-bearing ova, whereas males (XY) produce two types of sperms (50% X and 50% Y).",
+      "adminExplanation": "Sex determination in humans (Selina Ch. 3):\n- Assertion A is TRUE: Mother (XX) contributes ONLY an X chromosome via every ovum. Father (XY) produces two types of sperms—half carrying X and half carrying Y. If an X-sperm fertilises the ovum -> XX (daughter); if a Y-sperm fertilises the ovum -> XY (son). Thus, the father's sperm determines the child's sex.\n- Reason R is FALSE: It reverses the gametes—females are homogametic (all ova carry X), while males are heterogametic (sperms carry either X or Y). Therefore, A is true, R is false -> Answer (2).",
+      "diagram_required": false
+    }
+  ]
+}
