@@ -650,6 +650,16 @@
             body.printing-live-report .print-only-header {
                 display: block !important;
             }
+            body.printing-live-report .admin-print-id-head {
+                display: table-header-group !important;
+            }
+            body.printing-live-report .admin-print-frame,
+            body.printing-live-report .admin-print-frame > thead > tr > td,
+            body.printing-live-report .admin-print-frame > tbody > tr > td {
+                border: none !important;
+                padding: 0 !important;
+                background: transparent !important;
+            }
             body.printing-live-report #admin-live-pdf-sheet table {
                 page-break-inside: auto;
             }
@@ -3121,7 +3131,19 @@
             : `Room: ${escReportHtml(report.roomName || report.quizId)} • ${escReportHtml(report.quizTitle || report.quizFile)}${dateText ? ' • ' + escReportHtml(dateText) : ''}`;
         const safeFileStudent = String(report.studentName || 'Student').replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40);
 
+        const safeStudentId = report.studentId ? escReportHtml(report.studentId) : '';
+
         let html = `
+            <table class="admin-print-frame" style="width: 100%; border-collapse: collapse; margin: 0;">
+                ${safeStudentId ? `
+                <thead class="admin-print-id-head" style="display: none;">
+                    <tr>
+                        <td style="text-align: right; font-family: monospace; font-size: 11px; font-weight: 700; color: #475569; padding: 0 0 8px 0 !important; border: none !important;">ID: ${safeStudentId}</td>
+                    </tr>
+                </thead>` : ''}
+                <tbody>
+                    <tr>
+                        <td style="border: none !important; padding: 0 !important;">
             <div style="max-width: 900px; margin: 0 auto; font-family: sans-serif; background: #fff; color: #0f172a;">
                 <div class="print-only-header" style="display: none; text-align: center; margin-bottom: 25px;">
                     <h1 style="color: #1e3a8a; margin: 0;">${reportHeaderTitle}</h1>
@@ -3220,6 +3242,10 @@
                     </table>
                 </div>
             </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         `;
 
         sheet.innerHTML = html;

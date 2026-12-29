@@ -1020,6 +1020,16 @@ function registerAdminRoutes(app) {
                 const latestName = nameMap.get(String(report.email).trim().toLowerCase());
                 if (latestName) report.studentName = latestName;
             }
+            if (report.email) {
+                const cleanEm = String(report.email).trim().toLowerCase();
+                const prof = await getRegisteredStudentProfile(cleanEm);
+                if (prof && prof.studentId) {
+                    report.studentId = String(prof.studentId).trim().toUpperCase();
+                } else {
+                    const cleanName = String(report.studentName || '').replace(/\s*\([^)]*·[a-f0-9]{3}\)\s*$/i, '').trim();
+                    report.studentId = generateStudentId(cleanName, cleanEm);
+                }
+            }
             res.json({ success: true, report });
         } catch (err) {
             res.status(500).json({ error: 'Failed to load report details.' });
