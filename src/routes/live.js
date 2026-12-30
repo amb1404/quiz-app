@@ -2259,6 +2259,32 @@ function registerLiveRoutes(app, liveSocket) {
     // ============================================================================
     // CLOUDFLARE REALTIME SFU SIGNALING & TRACK ROUTES (ZERO MINUTE CAP)
     // ============================================================================
+    if (io && !io._ppCfSfuBindRegistered) {
+        io._ppCfSfuBindRegistered = true;
+        io.on('connection', (socket) => {
+            socket.on('cf-sfu-bind', async (payload) => {
+                try {
+                    const cleanId = validateRoomId(payload?.quizId);
+                    if (!cleanId) return;
+                    const role = String(payload?.role || 'student').trim().toLowerCase();
+                    if (role === 'admin') {
+                        const adminAuth = await verifyAdminSessionCookieFromHeader(socket.handshake?.headers?.cookie);
+                        if (!adminAuth || !adminAuth.valid) return;
+                        if (socket._ppCfSfuRoom) socket.leave(socket._ppCfSfuRoom);
+                        socket._ppCfSfuRoom = `cf-sfu:admin:${cleanId}`;
+                        socket.join(socket._ppCfSfuRoom);
+                    } else {
+                        const liveCheck = verifyLiveRoomToken(String(payload?.token || ''));
+                        if (!liveCheck || liveCheck.quizId !== cleanId) return;
+                        if (socket._ppCfSfuRoom) socket.leave(socket._ppCfSfuRoom);
+                        socket._ppCfSfuRoom = `cf-sfu:student:${cleanId}`;
+                        socket.join(socket._ppCfSfuRoom);
+                    }
+                } catch {}
+            });
+        });
+    }
+
     async function isAdminRequestAuthorized(req) {
         const cookieCheck = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
         if (cookieCheck && cookieCheck.valid) return true;
@@ -2325,6 +2351,17 @@ function registerLiveRoutes(app, liveSocket) {
             if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
 
             const nonce = actor.role === 'admin' ? (String(req.body?.adminNonce || '').trim() || generateNonce()) : '';
+            let pubSessionId = '';
+            let subSessionId = '';
+            if (req.body?.prewarm) {
+                const [pubId, subId] = await Promise.all([
+                    createCfSession().catch(() => ''),
+                    createCfSession().catch(() => '')
+                ]);
+                pubSessionId = pubId;
+                subSessionId = subId;
+            }
+
             const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
                 if (actor.role === 'admin') {
                     roomData.adminNonce = nonce;
@@ -2332,8 +2369,8 @@ function registerLiveRoutes(app, liveSocket) {
                 const prev = roomData.participants[actor.identity];
                 roomData.participants[actor.identity] = {
                     role: actor.role,
-                    pubSessionId: prev?.pubSessionId || '',
-                    tracks: prev?.tracks || {},
+                    pubSessionId: pubSessionId || prev?.pubSessionId || '',
+                    tracks: pubSessionId ? {} : (prev?.tracks || {}),
                     lastSeen: Date.now()
                 };
                 roomData.version = (Number(roomData.version) || 1) + 1;
@@ -2344,6 +2381,8 @@ function registerLiveRoutes(app, liveSocket) {
             return res.json({
                 success: true,
                 adminNonce: nonce,
+                pubSessionId,
+                subSessionId,
                 snapshot: buildPublicTracksSnapshot(updated, actor.role)
             });
         } catch (err) {
@@ -2434,7 +2473,7 @@ function registerLiveRoutes(app, liveSocket) {
                 return res.status(403).json({ error: 'You are muted by the instructor.' });
             }
 
-            const { sessionId, sessionDescription, tracks } = req.body;
+            const { sessionId, sessionDescription, tracks, announceNow } = req.body;
             if (!sessionId || !sessionDescription || !Array.isArray(tracks) || tracks.length === 0) {
                 return res.status(400).json({ error: 'Invalid publish payload.' });
             }
@@ -2448,6 +2487,34 @@ function registerLiveRoutes(app, liveSocket) {
                 trackName: String(t.trackName)
             }));
             const cfRes = await publishTracksToCf(sessionId, sessionDescription, cfTracks);
+
+            if (announceNow) {
+                const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                    if (!roomData.participants[actor.identity]) {
+                        roomData.participants[actor.identity] = { role: actor.role, pubSessionId: sessionId, tracks: {}, lastSeen: Date.now() };
+                    }
+                    const p = roomData.participants[actor.identity];
+                    p.pubSessionId = sessionId;
+                    p.lastSeen = Date.now();
+                    for (const t of tracks) {
+                        p.tracks[t.trackName] = {
+                            trackName: String(t.trackName),
+                            logicalName: String(t.logicalName || t.trackName),
+                            kind: String(t.kind || 'video'),
+                            source: String(t.source || 'unknown'),
+                            sessionId: String(sessionId),
+                            mid: String(t.mid),
+                            muted: false,
+                            publishedAt: Date.now()
+                        };
+                    }
+                    roomData.version = (Number(roomData.version) || 1) + 1;
+                    return roomData;
+                });
+                // Brief 100ms cushion so publisher completes setRemoteDescription right before subscribers pull the track
+                setTimeout(() => broadcastCfRoomTracks(io, actor.cleanId, updated), 100);
+            }
+
             return res.json({
                 success: true,
                 sessionDescription: cfRes.sessionDescription,

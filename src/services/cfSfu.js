@@ -1,12 +1,14 @@
-// src/services/cfSfu.js — Cloudflare Realtime SFU & TURN Backend Service
+// src/services/cfSfu.js — Cloudflare Realtime SFU & TURN Backend Service (Low-Latency Edition)
 const crypto = require('crypto');
 const { stateStore } = require('./stateStore');
 
 const CF_SFU_BASE = 'https://rtc.live.cloudflare.com/v1';
 const ROOM_STATE_TTL_SEC = 60 * 60 * 8;
 const PARTICIPANT_STALE_MS = 35 * 1000;
+const TURN_CACHE_TTL_MS = 60 * 60 * 1000; // Cache 24h TURN credentials for 1 hour to make /token instant
 
 const roomMutationQueues = new Map();
+const turnIceCache = new Map();
 
 function getCfConfig() {
     return {
@@ -55,10 +57,15 @@ async function generateTurnIceServers(customIdentifier = '') {
     const { turnKeyId, turnApiToken } = getCfConfig();
     if (!turnKeyId || !turnApiToken) return fallback;
 
+    const cleanTag = String(customIdentifier || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'default';
+    const cached = turnIceCache.get(cleanTag);
+    if (cached && (Date.now() - cached.createdAt) < TURN_CACHE_TTL_MS) {
+        return cached.iceServers;
+    }
+
     try {
         const payload = { ttl: 86400 };
-        const cleanTag = String(customIdentifier || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
-        if (cleanTag) payload.customIdentifier = cleanTag;
+        if (cleanTag && cleanTag !== 'default') payload.customIdentifier = cleanTag;
 
         const res = await fetch(
             `${CF_SFU_BASE}/turn/keys/${encodeURIComponent(turnKeyId)}/credentials/generate-ice-servers`,
@@ -72,11 +79,16 @@ async function generateTurnIceServers(customIdentifier = '') {
             }
         );
         const data = await res.json().catch(() => ({}));
+        let iceServers = null;
         if (res.ok && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
-            return data.iceServers;
+            iceServers = data.iceServers;
+        } else if (res.ok && data.iceServers && !Array.isArray(data.iceServers)) {
+            iceServers = [data.iceServers];
         }
-        if (res.ok && data.iceServers && !Array.isArray(data.iceServers)) {
-            return [data.iceServers];
+        if (iceServers) {
+            if (turnIceCache.size > 200) turnIceCache.clear();
+            turnIceCache.set(cleanTag, { iceServers, createdAt: Date.now() });
+            return iceServers;
         }
     } catch (err) {
         console.warn('[CF TURN] Credential generation failed, using STUN fallback:', err?.message || err);
@@ -202,7 +214,9 @@ function broadcastCfRoomTracks(io, cleanId, roomData) {
     if (!io || !cleanId || !roomData) return;
     const adminSnap = buildPublicTracksSnapshot(roomData, 'admin');
     const studentSnap = buildPublicTracksSnapshot(roomData, 'student');
+    io.to(`cf-sfu:admin:${cleanId}`).emit('cf-sfu-tracks', { quizId: cleanId, ...adminSnap });
     io.to(`admin:${cleanId}`).emit('cf-sfu-tracks', { quizId: cleanId, ...adminSnap });
+    io.to(`cf-sfu:student:${cleanId}`).emit('cf-sfu-tracks', { quizId: cleanId, ...studentSnap });
     io.to(cleanId).emit('cf-sfu-tracks', { quizId: cleanId, ...studentSnap });
 }
 

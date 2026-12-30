@@ -1,6 +1,19 @@
-// public/js/cf-sfu-client.js — Drop-In Cloudflare Realtime SFU Client (LivekitClient-compatible API)
+// public/js/cf-sfu-client.js — Drop-In Cloudflare Realtime SFU Client (Low-Latency Edition)
 (function (global) {
     'use strict';
+
+    // Automatically capture the page's Socket.IO instance (even when declared with const/let inside livetest.js or admin-live.js)
+    if (typeof global.io === 'function' && !global.io._ppCfWrapped) {
+        const origIo = global.io;
+        const wrappedIo = function (...args) {
+            const sock = origIo.apply(this, args);
+            if (sock) global.__PP_SHARED_SOCKET = sock;
+            return sock;
+        };
+        try { Object.assign(wrappedIo, origIo); } catch (e) {}
+        wrappedIo._ppCfWrapped = true;
+        global.io = wrappedIo;
+    }
 
     const RoomEvent = {
         Connected: 'connected',
@@ -68,8 +81,13 @@
         return out.join('\r\n');
     }
 
-    function waitForIceGathering(pc, timeoutMs = 1500) {
-        if (!pc || pc.iceGatheringState === 'complete') return Promise.resolve();
+    // Fast ICE gather for Cloudflare ICE-Lite: 0ms when already connected, max 120ms (or first non-host candidate) on fresh PC
+    function waitForIceGatheringFast(pc, timeoutMs = 120) {
+        if (!pc) return Promise.resolve();
+        const iceSt = pc.iceConnectionState || pc.connectionState;
+        if (iceSt === 'connected' || iceSt === 'completed' || pc.iceGatheringState === 'complete') {
+            return Promise.resolve();
+        }
         return new Promise((resolve) => {
             let done = false;
             const finish = () => {
@@ -84,7 +102,11 @@
                 if (pc.iceGatheringState === 'complete') finish();
             };
             const onCand = (ev) => {
-                if (!ev.candidate) finish();
+                if (!ev.candidate) {
+                    finish();
+                } else if (ev.candidate.candidate && /typ (srflx|relay)/i.test(ev.candidate.candidate)) {
+                    finish();
+                }
             };
             const timer = setTimeout(finish, timeoutMs);
             pc.addEventListener('icegatheringstatechange', onChange);
@@ -92,7 +114,7 @@
         });
     }
 
-    function waitForPcConnected(pc, timeoutMs = 6000) {
+    function waitForPcConnected(pc, timeoutMs = 2500) {
         if (!pc) return Promise.resolve(false);
         const st = pc.iceConnectionState || pc.connectionState;
         if (st === 'connected' || st === 'completed') return Promise.resolve(true);
@@ -181,13 +203,13 @@
         async mute() {
             this.isMuted = true;
             if (this.track?.mediaStreamTrack) this.track.mediaStreamTrack.enabled = false;
-            await this._room._setLocalTrackMuted(this.cfTrackName, true);
+            this._room._setLocalTrackMuted(this.cfTrackName, true);
         }
 
         async unmute() {
             this.isMuted = false;
             if (this.track?.mediaStreamTrack) this.track.mediaStreamTrack.enabled = true;
-            await this._room._setLocalTrackMuted(this.cfTrackName, false);
+            this._room._setLocalTrackMuted(this.cfTrackName, false);
         }
     }
 
@@ -289,12 +311,15 @@
 
             this._pubQueue = Promise.resolve();
             this._subQueue = Promise.resolve();
+            this._pendingSubBatch = [];
+            this._subBatchTimer = null;
 
             this._lastSnapshotVersion = 0;
             this._pollTimer = null;
             this._heartbeatTimer = null;
             this._socketBound = null;
             this._boundSocketHandler = null;
+            this._boundSocketConnectHandler = null;
             this._disconnecting = false;
             this._pubRecoverTimer = null;
             this._subRecoverTimer = null;
@@ -414,10 +439,25 @@
                 quizId: this._quizId,
                 role: this._role,
                 identity: this.localParticipant.identity,
-                adminNonce: this._adminNonce
+                adminNonce: this._adminNonce,
+                prewarm: true
             });
 
             if (joinRes.adminNonce) this._adminNonce = joinRes.adminNonce;
+
+            // Use pre-allocated Cloudflare sessions returned by /join so first publish & subscribe need 0 extra session calls
+            if (joinRes.pubSessionId) {
+                this._pubSessionId = joinRes.pubSessionId;
+                if (this._pubPc) { try { this._pubPc.close(); } catch (e) {} }
+                this._pubPc = this._createPeerConnection('pub');
+            }
+            if (joinRes.subSessionId) {
+                this._subSessionId = joinRes.subSessionId;
+                if (this._subPc) { try { this._subPc.close(); } catch (e) {} }
+                this._subMidMap.clear();
+                this._subPc = this._createPeerConnection('sub');
+            }
+
             this.state = 'connected';
             this._lastSnapshotVersion = 0;
 
@@ -430,30 +470,59 @@
             this._emit(RoomEvent.Connected);
         }
 
+        _getSharedSocket() {
+            if (typeof global.socket !== 'undefined' && global.socket) return global.socket;
+            if (global.__PP_SHARED_SOCKET) return global.__PP_SHARED_SOCKET;
+            return null;
+        }
+
+        _emitSocketBind(sock) {
+            if (!sock || !this._quizId || this.state !== 'connected') return;
+            try {
+                sock.emit('cf-sfu-bind', {
+                    quizId: this._quizId,
+                    role: this._role,
+                    token: this._role === 'admin' ? '' : (this._liveAuthToken || '')
+                });
+            } catch (e) {}
+        }
+
         _bindSocketUpdates() {
-            const sock = (typeof global.socket !== 'undefined' && global.socket) ? global.socket : null;
+            const sock = this._getSharedSocket();
             if (!sock || this._socketBound === sock) return;
             this._unbindSocketUpdates();
             this._boundSocketHandler = (payload) => {
                 if (!payload || payload.quizId !== this._quizId || this.state !== 'connected') return;
                 this._applyRoomSnapshot(payload);
             };
+            this._boundSocketConnectHandler = () => {
+                this._emitSocketBind(sock);
+            };
             sock.on('cf-sfu-tracks', this._boundSocketHandler);
+            sock.on('connect', this._boundSocketConnectHandler);
             this._socketBound = sock;
+            this._emitSocketBind(sock);
         }
 
         _unbindSocketUpdates() {
-            if (this._socketBound && this._boundSocketHandler) {
-                try { this._socketBound.off('cf-sfu-tracks', this._boundSocketHandler); } catch (e) {}
+            if (this._socketBound) {
+                if (this._boundSocketHandler) {
+                    try { this._socketBound.off('cf-sfu-tracks', this._boundSocketHandler); } catch (e) {}
+                }
+                if (this._boundSocketConnectHandler) {
+                    try { this._socketBound.off('connect', this._boundSocketConnectHandler); } catch (e) {}
+                }
             }
             this._socketBound = null;
             this._boundSocketHandler = null;
+            this._boundSocketConnectHandler = null;
         }
 
         _startBackgroundLoops() {
             if (this._pollTimer) clearInterval(this._pollTimer);
             if (this._heartbeatTimer) clearInterval(this._heartbeatTimer);
 
+            // Socket.IO pushes updates in ~30ms; this 3.5s poll is a lightweight backup only
             this._pollTimer = setInterval(async () => {
                 if (this.state !== 'connected' || !this._quizId) return;
                 this._bindSocketUpdates();
@@ -558,8 +627,8 @@
             }, delayMs);
         }
 
-        async _ensurePubSession() {
-            if (this._pubPc && this._pubSessionId && this._pubPc.connectionState !== 'closed' && this._pubPc.connectionState !== 'failed') {
+        async _ensurePubSession(forceNew = false) {
+            if (!forceNew && this._pubPc && this._pubSessionId && this._pubPc.connectionState !== 'closed' && this._pubPc.connectionState !== 'failed') {
                 return;
             }
             if (this._pubPc) { try { this._pubPc.close(); } catch (e) {} }
@@ -573,8 +642,8 @@
             this._pubPc = this._createPeerConnection('pub');
         }
 
-        async _ensureSubSession() {
-            if (this._subPc && this._subSessionId && this._subPc.connectionState !== 'closed' && this._subPc.connectionState !== 'failed') {
+        async _ensureSubSession(forceNew = false) {
+            if (!forceNew && this._subPc && this._subSessionId && this._subPc.connectionState !== 'closed' && this._subPc.connectionState !== 'failed') {
                 return;
             }
             if (this._subPc) { try { this._subPc.close(); } catch (e) {} }
@@ -608,83 +677,103 @@
                 if (this.state !== 'connected' || !mediaStreamTrack) {
                     throw new Error('Room is not connected.');
                 }
-                await this._ensurePubSession();
 
                 const logicalName = opts.name || (mediaStreamTrack.kind === 'audio' ? 'mic' : 'camera');
                 const source = opts.source || (
                     logicalName === 'screen' ? Track.Source.ScreenShare :
                     (mediaStreamTrack.kind === 'audio' ? Track.Source.Microphone : Track.Source.Camera)
                 );
-                const cfTrackName = `${logicalName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-                const transceiver = this._pubPc.addTransceiver(mediaStreamTrack, { direction: 'sendonly' });
-                await this._applySenderEncoding(transceiver.sender, opts);
+                const attemptPublish = async (forceFreshSession) => {
+                    await this._ensurePubSession(forceFreshSession);
 
-                const offer = await this._pubPc.createOffer();
-                const tunedSdp = mediaStreamTrack.kind === 'audio' ? enforceOpusNoDtx(offer.sdp) : offer.sdp;
-                await this._pubPc.setLocalDescription({ type: offer.type, sdp: tunedSdp });
-                await waitForIceGathering(this._pubPc, 1400);
+                    const alreadyConnected = (
+                        this._pubPc.iceConnectionState === 'connected' ||
+                        this._pubPc.iceConnectionState === 'completed'
+                    );
+                    const cfTrackName = `${logicalName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
-                const mid = String(transceiver.mid);
-                const localDesc = this._pubPc.localDescription;
-                const finalSdp = mediaStreamTrack.kind === 'audio' ? enforceOpusNoDtx(localDesc.sdp) : localDesc.sdp;
+                    const transceiver = this._pubPc.addTransceiver(mediaStreamTrack, { direction: 'sendonly' });
+                    const offer = await this._pubPc.createOffer();
+                    const tunedSdp = mediaStreamTrack.kind === 'audio' ? enforceOpusNoDtx(offer.sdp) : offer.sdp;
+                    await this._pubPc.setLocalDescription({ type: offer.type, sdp: tunedSdp });
+                    await waitForIceGatheringFast(this._pubPc, 120);
 
-                const pubRes = await this._api('/api/cf-sfu/publish', 'POST', {
-                    quizId: this._quizId,
-                    role: this._role,
-                    identity: this.localParticipant.identity,
-                    sessionId: this._pubSessionId,
-                    sessionDescription: { type: localDesc.type, sdp: finalSdp },
-                    tracks: [{
-                        location: 'local',
-                        mid,
-                        trackName: cfTrackName,
+                    const mid = String(transceiver.mid);
+                    const localDesc = this._pubPc.localDescription;
+                    const finalSdp = mediaStreamTrack.kind === 'audio' ? enforceOpusNoDtx(localDesc.sdp) : localDesc.sdp;
+
+                    // If ICE is already connected on this PeerConnection, announce in the exact same HTTP round-trip!
+                    const pubRes = await this._api('/api/cf-sfu/publish', 'POST', {
+                        quizId: this._quizId,
+                        role: this._role,
+                        identity: this.localParticipant.identity,
+                        sessionId: this._pubSessionId,
+                        announceNow: alreadyConnected,
+                        sessionDescription: { type: localDesc.type, sdp: finalSdp },
+                        tracks: [{
+                            location: 'local',
+                            mid,
+                            trackName: cfTrackName,
+                            logicalName,
+                            kind: mediaStreamTrack.kind,
+                            source
+                        }]
+                    });
+
+                    if (pubRes.sessionDescription) {
+                        await this._pubPc.setRemoteDescription(pubRes.sessionDescription);
+                    }
+                    await this._applySenderEncoding(transceiver.sender, opts);
+
+                    if (!alreadyConnected) {
+                        // First track on a fresh PC: wait for ICE to settle (~150-250ms) then announce immediately
+                        await waitForPcConnected(this._pubPc, 2500);
+                        await this._api('/api/cf-sfu/announce', 'POST', {
+                            quizId: this._quizId,
+                            role: this._role,
+                            identity: this.localParticipant.identity,
+                            sessionId: this._pubSessionId,
+                            tracks: [{
+                                trackName: cfTrackName,
+                                logicalName,
+                                kind: mediaStreamTrack.kind,
+                                source,
+                                mid,
+                                muted: false
+                            }]
+                        });
+                    }
+
+                    const pub = new CfLocalTrackPublication(this, mediaStreamTrack, {
                         logicalName,
-                        kind: mediaStreamTrack.kind,
-                        source
-                    }]
-                });
-
-                if (pubRes.sessionDescription) {
-                    await this._pubPc.setRemoteDescription(pubRes.sessionDescription);
-                }
-
-                // Wait briefly for ICE to connect so subscribers never hit Cloudflare empty_track_error
-                await waitForPcConnected(this._pubPc, 5000);
-                await new Promise((r) => setTimeout(r, 180));
-
-                await this._api('/api/cf-sfu/announce', 'POST', {
-                    quizId: this._quizId,
-                    role: this._role,
-                    identity: this.localParticipant.identity,
-                    sessionId: this._pubSessionId,
-                    tracks: [{
-                        trackName: cfTrackName,
-                        logicalName,
-                        kind: mediaStreamTrack.kind,
+                        cfTrackName,
                         source,
                         mid,
-                        muted: false
-                    }]
-                });
+                        transceiver,
+                        publishOpts: opts
+                    });
 
-                const pub = new CfLocalTrackPublication(this, mediaStreamTrack, {
-                    logicalName,
-                    cfTrackName,
-                    source,
-                    mid,
-                    transceiver,
-                    publishOpts: opts
-                });
+                    this.localParticipant.trackPublications.set(cfTrackName, pub);
+                    if (mediaStreamTrack.kind === 'audio') {
+                        this.localParticipant.audioTrackPublications.set(cfTrackName, pub);
+                    } else {
+                        this.localParticipant.videoTrackPublications.set(cfTrackName, pub);
+                    }
+                    return pub;
+                };
 
-                this.localParticipant.trackPublications.set(cfTrackName, pub);
-                if (mediaStreamTrack.kind === 'audio') {
-                    this.localParticipant.audioTrackPublications.set(cfTrackName, pub);
-                } else {
-                    this.localParticipant.videoTrackPublications.set(cfTrackName, pub);
+                try {
+                    return await attemptPublish(false);
+                } catch (err) {
+                    // If an idle pre-warmed session expired on Cloudflare (0 active tracks), refresh session & retry once
+                    const canRetryFresh = this.localParticipant.trackPublications.size === 0 &&
+                        (err?.status === 400 || err?.status === 404 || err?.status === 410 || err?.status === 500);
+                    if (canRetryFresh) {
+                        return await attemptPublish(true);
+                    }
+                    throw err;
                 }
-
-                return pub;
             });
         }
 
@@ -774,55 +863,69 @@
         }
 
         _requestSubscribe(pub, participant) {
+            if (this.state !== 'connected' || pub.isSubscribed || pub._subInFlight) return;
+            if (!participant.trackPublications.has(pub.trackSid)) return;
+
             pub._subInFlight = true;
+            this._pendingSubBatch.push({ pub, participant });
+            if (!this._subBatchTimer) {
+                this._subBatchTimer = setTimeout(() => {
+                    this._subBatchTimer = null;
+                    const batch = this._pendingSubBatch.splice(0, this._pendingSubBatch.length);
+                    if (batch.length > 0) {
+                        this._flushSubscribeBatch(batch);
+                    }
+                }, 20);
+            }
+        }
+
+        _flushSubscribeBatch(batch) {
             return this._enqueueSub(async () => {
-                if (this.state !== 'connected' || pub.isSubscribed || !participant.trackPublications.has(pub.trackSid)) {
-                    pub._subInFlight = false;
-                    return;
-                }
+                const validItems = batch.filter(({ pub, participant }) =>
+                    this.state === 'connected' &&
+                    !pub.isSubscribed &&
+                    participant.trackPublications.has(pub.trackSid)
+                );
+                if (validItems.length === 0) return;
 
-                try {
-                    await this._ensureSubSession();
-
+                const executeBatch = async (forceFreshSession) => {
+                    await this._ensureSubSession(forceFreshSession);
                     const subRes = await this._api('/api/cf-sfu/subscribe', 'POST', {
                         quizId: this._quizId,
                         role: this._role,
                         identity: this.localParticipant.identity,
                         subscriberSessionId: this._subSessionId,
-                        tracks: [{
+                        tracks: validItems.map(({ pub }) => ({
                             location: 'remote',
                             sessionId: pub.publisherSessionId,
                             trackName: pub.cfTrackName
-                        }]
+                        }))
                     });
 
-                    const trackResult = Array.isArray(subRes.tracks) ? subRes.tracks[0] : null;
-                    if (!trackResult || trackResult.errorCode || !trackResult.mid) {
-                        pub._subInFlight = false;
-                        // Retry empty_track_error up to 5 times while publisher ICE settles
-                        if (trackResult?.errorCode === 'empty_track_error') {
-                            const tries = (this._subRetryCounters.get(pub.trackSid) || 0) + 1;
-                            if (tries <= 5) {
-                                this._subRetryCounters.set(pub.trackSid, tries);
-                                setTimeout(() => {
-                                    if (this.state === 'connected' && !pub.isSubscribed && participant.trackPublications.has(pub.trackSid)) {
-                                        this._requestSubscribe(pub, participant);
-                                    }
-                                }, 550 * tries);
+                    const results = Array.isArray(subRes.tracks) ? subRes.tracks : [];
+                    const retryLater = [];
+                    let anyAdded = false;
+
+                    validItems.forEach(({ pub, participant }, idx) => {
+                        const r = results[idx];
+                        if (!r || r.errorCode || !r.mid) {
+                            pub._subInFlight = false;
+                            if (r?.errorCode === 'empty_track_error') {
+                                retryLater.push({ pub, participant });
                             }
+                            return;
                         }
-                        return;
-                    }
+                        this._subRetryCounters.delete(pub.trackSid);
+                        pub.subMid = String(r.mid);
+                        this._subMidMap.set(pub.subMid, { pub, participant });
+                        anyAdded = true;
+                    });
 
-                    this._subRetryCounters.delete(pub.trackSid);
-                    pub.subMid = String(trackResult.mid);
-                    this._subMidMap.set(pub.subMid, { pub, participant });
-
-                    if (subRes.requiresImmediateRenegotiation && subRes.sessionDescription) {
+                    if (anyAdded && subRes.requiresImmediateRenegotiation && subRes.sessionDescription) {
                         await this._subPc.setRemoteDescription(subRes.sessionDescription);
                         const answer = await this._subPc.createAnswer();
                         await this._subPc.setLocalDescription(answer);
-                        await waitForIceGathering(this._subPc, 1200);
+                        await waitForIceGatheringFast(this._subPc, 120);
 
                         await this._api('/api/cf-sfu/renegotiate', 'POST', {
                             quizId: this._quizId,
@@ -835,9 +938,38 @@
                             }
                         });
                     }
-                    pub._subInFlight = false;
+
+                    validItems.forEach(({ pub }) => {
+                        if (!pub.isSubscribed) pub._subInFlight = false;
+                    });
+
+                    // Fast exponential backoff for any track whose first RTP frame is still in flight
+                    const retryDelays = [180, 260, 400, 650, 1000];
+                    retryLater.forEach(({ pub, participant }) => {
+                        const tries = (this._subRetryCounters.get(pub.trackSid) || 0) + 1;
+                        if (tries <= retryDelays.length) {
+                            this._subRetryCounters.set(pub.trackSid, tries);
+                            setTimeout(() => {
+                                if (this.state === 'connected' && !pub.isSubscribed && participant.trackPublications.has(pub.trackSid)) {
+                                    this._requestSubscribe(pub, participant);
+                                }
+                            }, retryDelays[tries - 1]);
+                        }
+                    });
+                };
+
+                try {
+                    await executeBatch(false);
                 } catch (err) {
-                    pub._subInFlight = false;
+                    const canRetryFresh = this._subMidMap.size === 0 &&
+                        (err?.status === 400 || err?.status === 404 || err?.status === 410 || err?.status === 500);
+                    if (canRetryFresh) {
+                        try {
+                            await executeBatch(true);
+                            return;
+                        } catch (e) {}
+                    }
+                    validItems.forEach(({ pub }) => { pub._subInFlight = false; });
                 }
             });
         }
@@ -980,6 +1112,8 @@
             if (this._heartbeatTimer) { clearInterval(this._heartbeatTimer); this._heartbeatTimer = null; }
             if (this._pubRecoverTimer) { clearTimeout(this._pubRecoverTimer); this._pubRecoverTimer = null; }
             if (this._subRecoverTimer) { clearTimeout(this._subRecoverTimer); this._subRecoverTimer = null; }
+            if (this._subBatchTimer) { clearTimeout(this._subBatchTimer); this._subBatchTimer = null; }
+            this._pendingSubBatch = [];
             this._unbindSocketUpdates();
 
             if (stopTracks) {
