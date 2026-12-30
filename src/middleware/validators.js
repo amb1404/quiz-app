@@ -385,6 +385,56 @@ const EXACT_ROUTE_VALIDATORS = {
         }
         return null;
     },
+    'GET /api/cf-sfu/tracks': (req) => {
+        if (!validateRoomId(String(req.query.quizId || ''))) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/join': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/heartbeat': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/session': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/publish': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        if (typeof req.body.sessionId !== 'string' || req.body.sessionId.length < 8) return ['sessionId', 'Invalid session ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/announce': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/unpublish': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/mute-state': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/subscribe': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        if (typeof req.body.subscriberSessionId !== 'string' || req.body.subscriberSessionId.length < 8) return ['subscriberSessionId', 'Invalid session ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/renegotiate': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/close-sub': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
+    'POST /api/cf-sfu/leave': (req) => {
+        if (!isPlainObject(req.body) || !validateRoomId(req.body.quizId)) return ['quizId', 'Invalid room ID.'];
+        return null;
+    },
 
     // --- Admin Control Center ---
     'POST /api/admin/decode-leak': (req) => {

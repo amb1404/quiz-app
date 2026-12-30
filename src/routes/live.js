@@ -17,6 +17,22 @@ const {
 } = require('../services/stateStore');
 
 const { logSecurityEvent } = require('../services/securityLogger');
+const {
+    isCfSfuConfigured,
+    generateTurnIceServers,
+    createCfSession,
+    publishTracksToCf,
+    subscribeTracksFromCf,
+    renegotiateCfSession,
+    closeTracksOnCf,
+    getCfRoomState,
+    updateCfRoomState,
+    buildPublicTracksSnapshot,
+    broadcastCfRoomTracks,
+    enforceCfSfuModeration,
+    clearCfRoomState,
+    generateNonce
+} = require('../services/cfSfu');
 
 let cachedLivekitRoomService = null;
 function getLivekitRoomService() {
@@ -145,7 +161,6 @@ function resolveLiveMockPdfPath(rawId) {
     return allPdfs.find(fp => path.basename(fp).toLowerCase() === base) || null;
 }
 
-
 const LIVE_ROOMS_REDIS_KEY = 'live:active_rooms:registry';
 
 async function syncActiveRoomsToRedis() {
@@ -167,7 +182,6 @@ async function loadActiveRoomsFromRedis() {
         }
     } catch {}
 }
-
 
 function formatLiveStudentIdentity(firstName, lastName, email) {
     const baseName = `${String(firstName || '').trim().toUpperCase()} ${String(lastName || '').trim().toUpperCase()}`.trim() || 'STUDENT';
@@ -689,7 +703,7 @@ function formatPendingJoinRequestsList(reqData) {
 }
 
 // ============================================================================
-// 2. LIVE ROOM & LIVEKIT SFU HTTP ROUTES
+// 2. LIVE ROOM & SFU HTTP ROUTES
 // ============================================================================
 function registerLiveRoutes(app, liveSocket) {
     const {
@@ -841,8 +855,10 @@ function registerLiveRoutes(app, liveSocket) {
                 });
             }
 
-            // 1. Authoritative LiveKit SFU enforcement (cannot be bypassed by client DevTools)
-            const sfuResult = await enforceLivekitModeration(cleanId, targetName, action);
+            // 1. Authoritative SFU enforcement (Cloudflare Realtime SFU when configured, else LiveKit)
+            const sfuResult = isCfSfuConfigured()
+                ? await enforceCfSfuModeration(io, cleanId, targetName, action)
+                : await enforceLivekitModeration(cleanId, targetName, action);
 
             // 2. Notify room and forcibly sever kicked student sockets server-side
             io.to(cleanId).emit('student-moderated', { studentName: targetName, action });
@@ -882,7 +898,7 @@ function registerLiveRoutes(app, liveSocket) {
                     studentName: targetName,
                     action,
                     sfuEnforced: sfuResult.enforced,
-                    tracksMuted: sfuResult.tracksMuted
+                    tracksMuted: sfuResult.tracksMuted ?? sfuResult.closedTracks ?? 0
                 }
             });
 
@@ -1232,6 +1248,7 @@ function registerLiveRoutes(app, liveSocket) {
             activeLiveRooms.delete(cleanId);
             await syncActiveRoomsToRedis();
             await stateStore.del(`live:otp:${cleanId}`);
+            await clearCfRoomState(cleanId);
             await stateStore.del(`live:requests:${cleanId}`);
 
             const roomPrefix = `${cleanId}:::`;
@@ -1262,6 +1279,7 @@ function registerLiveRoutes(app, liveSocket) {
             res.json({ success: true });
         } catch (err) { res.status(500).json({ error: 'Failed to end room.' }); }
     });
+
     // Admin: Change Question Index (Screen 1 or Screen 2)
     app.post('/api/live/admin/set-index', async (req, res) => {
         try {
@@ -2160,7 +2178,7 @@ function registerLiveRoutes(app, liveSocket) {
     app.get('/api/livekit/token', async (req, res) => {
         try {
             const { quizId, studentName } = req.query;
-            if (!process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET) {
+            if (!isCfSfuConfigured() && (!process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET)) {
                 return res.status(500).json({ error: "Missing SFU keys." });
             }
 
@@ -2172,7 +2190,7 @@ function registerLiveRoutes(app, liveSocket) {
                 const adminSession = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
                 if (!adminSession || !adminSession.valid) {
                     logSecurityEvent({ event: 'LIVEKIT_ADMIN_TOKEN_DENIED', severity: 'critical', req, details: { room: cleanId } });
-                    return res.status(403).json({ error: "Unauthorized Admin LiveKit token request." });
+                    return res.status(403).json({ error: "Unauthorized Admin SFU token request." });
                 }
             }
 
@@ -2205,6 +2223,21 @@ function registerLiveRoutes(app, liveSocket) {
             const randSuffix = crypto.randomBytes(2).toString('hex');
             const identity = isAdmin ? 'admin' : `${resolvedStudentName}_${randSuffix}`;
 
+            if (isCfSfuConfigured()) {
+                const role = isAdmin ? 'admin' : 'student';
+                const iceServers = await generateTurnIceServers(isAdmin ? `admin_${cleanId}` : `st_${cleanId}`);
+                const cfDescriptor = {
+                    provider: 'cloudflare',
+                    quizId: cleanId,
+                    role,
+                    identity,
+                    canPublish: isAdmin ? true : canStudentPublish,
+                    adminNonce: isAdmin ? generateNonce() : '',
+                    iceServers
+                };
+                return res.json({ token: JSON.stringify(cfDescriptor), provider: 'cloudflare' });
+            }
+
             const at = new AccessToken(process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET, {
                 identity,
                 ttl: '8h',
@@ -2220,6 +2253,412 @@ function registerLiveRoutes(app, liveSocket) {
             res.json({ token: await at.toJwt() });
         } catch (err) {
             res.status(500).json({ error: "Token generation failed." });
+        }
+    });
+
+    // ============================================================================
+    // CLOUDFLARE REALTIME SFU SIGNALING & TRACK ROUTES (ZERO MINUTE CAP)
+    // ============================================================================
+    async function isAdminRequestAuthorized(req) {
+        const cookieCheck = await verifyAdminSessionCookieFromHeader(req.headers['cookie']);
+        if (cookieCheck && cookieCheck.valid) return true;
+        return new Promise((resolve) => {
+            const fakeRes = {
+                setHeader: () => {},
+                status: () => ({ json: () => resolve(false), send: () => resolve(false) }),
+                json: () => resolve(false),
+                send: () => resolve(false)
+            };
+            Promise.resolve(requireAdminAuth(req, fakeRes, () => resolve(true))).catch(() => resolve(false));
+        });
+    }
+
+    async function verifyCfSfuActor(req) {
+        const rawQuizId = req.body?.quizId || req.query?.quizId || '';
+        const cleanId = validateRoomId(rawQuizId);
+        if (!cleanId) return { ok: false, status: 400, error: 'Invalid room ID.' };
+
+        const reqRole = String(req.body?.role || req.query?.role || 'student').trim().toLowerCase();
+        if (reqRole === 'admin') {
+            const adminOk = await isAdminRequestAuthorized(req);
+            if (!adminOk) return { ok: false, status: 403, error: 'Unauthorized Admin SFU request.' };
+            return { ok: true, cleanId, role: 'admin', identity: 'admin', email: 'admin', muted: false };
+        }
+
+        const liveCheck = verifyLiveRoomToken(extractAuthToken(req));
+        if (!liveCheck || liveCheck.quizId !== cleanId) {
+            return { ok: false, status: 401, error: 'Unauthorized live room session.' };
+        }
+
+        const rawBoard = await stateStore.get(`live:board:${cleanId}`);
+        const board = rawBoard ? (typeof rawBoard === 'string' ? JSON.parse(rawBoard) : rawBoard) : {};
+        const rec = board[liveCheck.studentName];
+        if (rec) {
+            if (rec.kicked) {
+                return { ok: false, status: 403, error: 'You have been removed from this live room.' };
+            }
+            if (rec.activeSessionId && liveCheck.sessionId && rec.activeSessionId !== liveCheck.sessionId) {
+                return { ok: false, status: 409, error: 'Session replaced by a newer login.' };
+            }
+        }
+
+        const reqIdentity = String(req.body?.identity || '').trim();
+        const safeIdentity = (reqIdentity && reqIdentity.startsWith(`${liveCheck.studentName}_`))
+            ? reqIdentity
+            : liveCheck.studentName;
+
+        return {
+            ok: true,
+            cleanId,
+            role: 'student',
+            identity: safeIdentity,
+            studentName: liveCheck.studentName,
+            email: liveCheck.email,
+            muted: Boolean(rec && rec.muted)
+        };
+    }
+
+    app.post('/api/cf-sfu/join', async (req, res) => {
+        try {
+            if (!isCfSfuConfigured()) return res.status(503).json({ error: 'Cloudflare SFU not configured.' });
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const nonce = actor.role === 'admin' ? (String(req.body?.adminNonce || '').trim() || generateNonce()) : '';
+            const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                if (actor.role === 'admin') {
+                    roomData.adminNonce = nonce;
+                }
+                const prev = roomData.participants[actor.identity];
+                roomData.participants[actor.identity] = {
+                    role: actor.role,
+                    pubSessionId: prev?.pubSessionId || '',
+                    tracks: prev?.tracks || {},
+                    lastSeen: Date.now()
+                };
+                roomData.version = (Number(roomData.version) || 1) + 1;
+                return roomData;
+            });
+
+            broadcastCfRoomTracks(io, actor.cleanId, updated);
+            return res.json({
+                success: true,
+                adminNonce: nonce,
+                snapshot: buildPublicTracksSnapshot(updated, actor.role)
+            });
+        } catch (err) {
+            return res.status(500).json({ error: err?.message || 'SFU join failed.' });
+        }
+    });
+
+    app.get('/api/cf-sfu/tracks', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const since = Number(req.query.since) || 0;
+            const roomData = await getCfRoomState(actor.cleanId);
+            if (since > 0 && roomData.version === since) {
+                return res.json({ success: true, unchanged: true, version: roomData.version });
+            }
+            return res.json({
+                success: true,
+                snapshot: buildPublicTracksSnapshot(roomData, actor.role)
+            });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to load SFU tracks.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/heartbeat', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            let duplicateAdmin = false;
+            const reqNonce = String(req.body?.adminNonce || '').trim();
+            await updateCfRoomState(actor.cleanId, (roomData) => {
+                if (actor.role === 'admin' && reqNonce && roomData.adminNonce && roomData.adminNonce !== reqNonce) {
+                    duplicateAdmin = true;
+                    return roomData;
+                }
+                if (roomData.participants[actor.identity]) {
+                    roomData.participants[actor.identity].lastSeen = Date.now();
+                } else {
+                    roomData.participants[actor.identity] = {
+                        role: actor.role,
+                        pubSessionId: '',
+                        tracks: {},
+                        lastSeen: Date.now()
+                    };
+                }
+                return roomData;
+            });
+
+            return res.json({ success: true, duplicateAdmin });
+        } catch (err) {
+            return res.status(500).json({ error: 'Heartbeat failed.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/session', async (req, res) => {
+        try {
+            if (!isCfSfuConfigured()) return res.status(503).json({ error: 'Cloudflare SFU not configured.' });
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const sessionId = await createCfSession();
+            if (req.body?.purpose === 'pub') {
+                await updateCfRoomState(actor.cleanId, (roomData) => {
+                    roomData.participants[actor.identity] = {
+                        role: actor.role,
+                        pubSessionId: sessionId,
+                        tracks: {},
+                        lastSeen: Date.now()
+                    };
+                    roomData.version = (Number(roomData.version) || 1) + 1;
+                    return roomData;
+                });
+            }
+            return res.json({ success: true, sessionId });
+        } catch (err) {
+            return res.status(500).json({ error: err?.message || 'Failed to create Cloudflare SFU session.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/publish', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+            if (actor.role === 'student' && actor.muted) {
+                return res.status(403).json({ error: 'You are muted by the instructor.' });
+            }
+
+            const { sessionId, sessionDescription, tracks } = req.body;
+            if (!sessionId || !sessionDescription || !Array.isArray(tracks) || tracks.length === 0) {
+                return res.status(400).json({ error: 'Invalid publish payload.' });
+            }
+            if (actor.role === 'student' && tracks.some((t) => t.kind !== 'audio')) {
+                return res.status(403).json({ error: 'Students can only publish audio.' });
+            }
+
+            const cfTracks = tracks.map((t) => ({
+                location: 'local',
+                mid: String(t.mid),
+                trackName: String(t.trackName)
+            }));
+            const cfRes = await publishTracksToCf(sessionId, sessionDescription, cfTracks);
+            return res.json({
+                success: true,
+                sessionDescription: cfRes.sessionDescription,
+                tracks: cfRes.tracks || [],
+                requiresImmediateRenegotiation: Boolean(cfRes.requiresImmediateRenegotiation)
+            });
+        } catch (err) {
+            return res.status(err?.status || 500).json({ error: err?.message || 'Failed to publish track.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/announce', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+            if (actor.role === 'student' && actor.muted) {
+                return res.status(403).json({ error: 'You are muted by the instructor.' });
+            }
+
+            const { sessionId, tracks } = req.body;
+            const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                if (!roomData.participants[actor.identity]) {
+                    roomData.participants[actor.identity] = { role: actor.role, pubSessionId: sessionId, tracks: {}, lastSeen: Date.now() };
+                }
+                const p = roomData.participants[actor.identity];
+                p.pubSessionId = sessionId;
+                p.lastSeen = Date.now();
+                for (const t of (tracks || [])) {
+                    p.tracks[t.trackName] = {
+                        trackName: String(t.trackName),
+                        logicalName: String(t.logicalName || t.trackName),
+                        kind: String(t.kind || 'video'),
+                        source: String(t.source || 'unknown'),
+                        sessionId: String(sessionId),
+                        mid: String(t.mid),
+                        muted: Boolean(t.muted),
+                        publishedAt: Date.now()
+                    };
+                }
+                roomData.version = (Number(roomData.version) || 1) + 1;
+                return roomData;
+            });
+
+            broadcastCfRoomTracks(io, actor.cleanId, updated);
+            return res.json({ success: true, version: updated.version });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to announce track.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/unpublish', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const { sessionId, tracks } = req.body;
+            const mids = (tracks || []).map((t) => t.mid).filter(Boolean);
+            if (sessionId && mids.length > 0) {
+                await closeTracksOnCf(sessionId, mids, true);
+            }
+
+            const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                const p = roomData.participants[actor.identity];
+                if (p && p.tracks) {
+                    for (const t of (tracks || [])) {
+                        delete p.tracks[t.trackName];
+                    }
+                    p.lastSeen = Date.now();
+                    roomData.version = (Number(roomData.version) || 1) + 1;
+                }
+                return roomData;
+            });
+
+            broadcastCfRoomTracks(io, actor.cleanId, updated);
+            return res.json({ success: true });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to unpublish track.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/mute-state', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const { trackName, muted } = req.body;
+            const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                const p = roomData.participants[actor.identity];
+                if (p && p.tracks && p.tracks[trackName]) {
+                    p.tracks[trackName].muted = Boolean(muted);
+                    p.lastSeen = Date.now();
+                    roomData.version = (Number(roomData.version) || 1) + 1;
+                }
+                return roomData;
+            });
+
+            broadcastCfRoomTracks(io, actor.cleanId, updated);
+            return res.json({ success: true });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to update mute state.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/subscribe', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const { subscriberSessionId, tracks } = req.body;
+            if (!subscriberSessionId || !Array.isArray(tracks) || tracks.length === 0) {
+                return res.status(400).json({ error: 'Invalid subscribe payload.' });
+            }
+
+            // Security: Enforce student-to-student isolation strictly on the server
+            if (actor.role !== 'admin') {
+                const roomData = await getCfRoomState(actor.cleanId);
+                const adminAllowed = new Set();
+                for (const p of Object.values(roomData.participants || {})) {
+                    if (p && p.role === 'admin') {
+                        for (const t of Object.values(p.tracks || {})) {
+                            adminAllowed.add(`${t.sessionId}:::${t.trackName}`);
+                        }
+                    }
+                }
+                for (const reqTrack of tracks) {
+                    if (!adminAllowed.has(`${reqTrack.sessionId}:::${reqTrack.trackName}`)) {
+                        return res.status(403).json({ error: 'Students can only subscribe to instructor media.' });
+                    }
+                }
+            }
+
+            const cfTracks = tracks.map((t) => ({
+                location: 'remote',
+                sessionId: String(t.sessionId),
+                trackName: String(t.trackName)
+            }));
+            const cfRes = await subscribeTracksFromCf(subscriberSessionId, cfTracks);
+            return res.json({
+                success: true,
+                sessionDescription: cfRes.sessionDescription || null,
+                tracks: cfRes.tracks || [],
+                requiresImmediateRenegotiation: Boolean(cfRes.requiresImmediateRenegotiation)
+            });
+        } catch (err) {
+            return res.status(err?.status || 500).json({ error: err?.message || 'Failed to subscribe.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/renegotiate', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const { sessionId, sessionDescription } = req.body;
+            if (!sessionId || !sessionDescription) {
+                return res.status(400).json({ error: 'Invalid renegotiate payload.' });
+            }
+            const cfRes = await renegotiateCfSession(sessionId, sessionDescription);
+            return res.json({ success: true, data: cfRes });
+        } catch (err) {
+            return res.status(err?.status || 500).json({ error: err?.message || 'Renegotiate failed.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/close-sub', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const { sessionId, mids } = req.body;
+            if (sessionId && Array.isArray(mids) && mids.length > 0) {
+                await closeTracksOnCf(sessionId, mids, true);
+            }
+            return res.json({ success: true });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to close subscription.' });
+        }
+    });
+
+    app.post('/api/cf-sfu/leave', async (req, res) => {
+        try {
+            const actor = await verifyCfSfuActor(req);
+            if (!actor.ok) return res.status(actor.status).json({ error: actor.error });
+
+            const reqNonce = String(req.body?.adminNonce || '').trim();
+            const midsToClose = [];
+            let pubSessionToClose = '';
+
+            const updated = await updateCfRoomState(actor.cleanId, (roomData) => {
+                if (actor.role === 'admin' && reqNonce && roomData.adminNonce && roomData.adminNonce !== reqNonce) {
+                    return roomData;
+                }
+                const p = roomData.participants[actor.identity];
+                if (p) {
+                    pubSessionToClose = p.pubSessionId || '';
+                    for (const t of Object.values(p.tracks || {})) {
+                        if (t.mid) midsToClose.push(t.mid);
+                    }
+                    delete roomData.participants[actor.identity];
+                    roomData.version = (Number(roomData.version) || 1) + 1;
+                }
+                return roomData;
+            });
+
+            if (pubSessionToClose && midsToClose.length > 0) {
+                await closeTracksOnCf(pubSessionToClose, midsToClose, true);
+            }
+            broadcastCfRoomTracks(io, actor.cleanId, updated);
+            return res.json({ success: true });
+        } catch (err) {
+            return res.status(500).json({ error: 'Leave cleanup failed.' });
         }
     });
 }
