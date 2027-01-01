@@ -1,0 +1,527 @@
+{
+  "title": "Current Electricity - ICSE Class IX Physics Exam Set",
+  "type": "student",
+  "category": "icse",
+  "classLevel": "ix",
+  "subject": "Physics",
+  "unit": "",
+  "chapter": "Current Electricity",
+  "topic": "Complete Chapter ICSE Exam MCQs & Numericals (CBQ, HOTS, Analytical & Informative - 30 Questions)",
+  "duration": 2400,
+  "isAvailable": true,
+  "isPremium": false,
+  "isUltra": false,
+  "price": 49,
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Which row accurately distinguishes Direct Current (d.c.) from Alternating Current (a.c.) and names one standard source of each?",
+      "marks": 1,
+      "options": [
+        "d.c.: changes polarity 100 times every second (torch cell) | a.c.: maintains zero voltage across terminals (dynamo).",
+        "d.c.: reverses direction periodically (electric cell) | a.c.: flows strictly in one fixed direction (mains).",
+        "d.c.: supplied solely by power stations (mains) | a.c.: supplied solely by dry cells and car batteries.",
+        "d.c.: constant magnitude & one direction (electric cell) | a.c.: reverses direction periodically (mains)."
+      ],
+      "answer": 3,
+      "explanation": "Direct current (e.g., from a cell or battery) flows steadily in one direction, whereas alternating current (e.g., from household mains) periodically reverses its direction and varies in magnitude.",
+      "adminExplanation": "Selina Class IX Ch. 9 Ex. 9(A) Q1–Q2:\n- Direct Current (d.c.): Current of constant magnitude flowing strictly in ONE direction (from positive to negative terminal in the external circuit). Sources: electric cell, battery, d.c. dynamo.\n- Alternating Current (a.c.): Current whose magnitude changes continuously and whose direction reverses periodically (in India, mains a.c. has frequency 50 Hz, reversing direction 100 times per second). Sources: household electric mains, a.c. generator.\nWhy distractors fail: Options 2 and 3 swap d.c. and a.c. properties/sources; Option 4 wrongly assigns a.c. polarity reversal to d.c.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q2",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "What are the essential constituents of a simple electric cell, and what energy transformation takes place when current is drawn from it during normal use?",
+      "marks": 1,
+      "options": [
+        "One copper rod dipped in pure distilled water; mechanical energy changes into electrical energy.",
+        "Two insulators wrapped around an iron magnet; electrical energy changes directly into chemical energy.",
+        "Two glass plates separated by dry air inside a jar; thermal energy changes into potential energy.",
+        "Two electrodes dipped in an electrolyte inside a vessel; chemical energy changes to electrical energy."
+      ],
+      "answer": 3,
+      "explanation": "An electric cell consists of two electrodes immersed in an electrolyte in a vessel, converting stored chemical energy into electrical energy when current is drawn.",
+      "adminExplanation": "Directly covers Selina Ex. 9(A) Q3–Q5:\n- Constituents of a cell: Two conducting rods/plates called ELECTRODES (one positive anode, one negative cathode) immersed in a chemical solution called an ELECTROLYTE inside a non-conducting vessel.\n- Energy conversion while discharging (drawing current): Chemical energy -> Electrical energy.\n- Extra board note: While RECHARGING a secondary cell (accumulator), the reverse happens: Electrical energy -> Chemical energy.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q3",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "Which combination of features accurately differentiates a PRIMARY cell (such as a dry cell or Leclanché cell) from a SECONDARY cell (such as a lead-acid accumulator)?",
+      "marks": 1,
+      "options": [
+        "Primary cell: reversible chemical reaction, rechargeable many times | Secondary cell: irreversible reaction, discarded after a single use.",
+        "Primary cell: converts electrical energy into chemical energy during discharge | Secondary cell: cannot deliver current once fully charged.",
+        "Primary: irreversible reaction, non-rechargeable, light | Secondary: reversible, rechargeable, high current.",
+        "Primary cell: has very low internal resistance and heavy lead plates | Secondary cell: uses dry zinc-carbon paste and cannot be recharged."
+      ],
+      "answer": 2,
+      "explanation": "Primary cells undergo irreversible chemical reactions and cannot be recharged (e.g., dry cell, Daniel cell), whereas secondary cells undergo reversible reactions and can be recharged (e.g., lead-acid battery).",
+      "adminExplanation": "Covers Selina Ex. 9(A) Q6–Q9 (3-mark board comparison):\n- Primary cell (e.g., Simple Voltaic, Leclanché, Daniel, Dry cell): (1) Irreversible chemical reaction; (2) Cannot be recharged once exhausted; (3) Provides weak current for short/intermittent periods (higher internal resistance); (4) Light and inexpensive.\n- Secondary cell / Accumulator (e.g., Lead-acid accumulator, Ni-Fe alkali cell): (1) Reversible chemical reaction; (2) Can be recharged by passing external d.c. in the reverse direction; (3) Provides large steady current (very low internal resistance); (4) Heavy and costlier.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q4",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "From the list: Copper wire, Silk thread, Pure distilled water, Acidulated water, Human body, and Glass — which set contains ONLY electrical conductors?",
+      "marks": 1,
+      "options": [
+        "Acidulated water, silk thread, and human body.",
+        "Copper wire, acidulated water, and human body.",
+        "Copper wire, pure distilled water, and glass.",
+        "Pure distilled water, copper wire, and silk thread."
+      ],
+      "answer": 1,
+      "explanation": "Copper wire, acidulated water (water with a few drops of acid), and the human body allow electric current to pass easily, whereas silk, glass, and pure distilled water are insulators.",
+      "adminExplanation": "Directly adapted from Selina Ex. 9(A) Q18–Q19 & MCQ 3:\n- Conductors: Copper wire (abundant free electrons), acidulated water (contains free H+ and SO4^2- ions), human body (contains moist tissues and dissolved mineral ions).\n- Insulators: Silk thread, glass, and PURE distilled water.\nClassic ICSE exam trap: Students often classify pure distilled water as a conductor! Pure distilled water contains virtually no free ions and is a poor conductor (insulator); adding a few drops of acid or salt turns it into a conductor (acidulated water).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q5",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "Why do metallic wires conduct electric current readily, whereas non-metallic insulators such as dry rubber and glass do not?",
+      "marks": 1,
+      "options": [
+        "Insulators have zero electrons inside their atoms, whereas metals create fresh electrons whenever a key is closed.",
+        "Metals have zero electrical resistance at all temperatures, whereas insulators block current because they are transparent.",
+        "Metals contain abundant free (delocalised) electrons; insulators have tightly bound electrons and almost no free charge carriers.",
+        "Metals contain freely moving positive atomic nuclei; insulators contain only uncharged neutrons inside their lattices."
+      ],
+      "answer": 2,
+      "explanation": "In metals, outer valence electrons detach easily and drift freely as charge carriers under a potential difference; in insulators, all electrons are tightly bound to their parent atoms.",
+      "adminExplanation": "Microscopic distinction between conductors and insulators (Selina Ex. 9(A) Q20):\n- Metallic conductors (Cu, Ag, Al): Atoms have loosely held valence electrons that detach to form a 'sea' of free electrons capable of drifting through the metal when a potential difference is applied. (Note: In liquid electrolytes, free mobile IONS carry current.)\n- Insulators (rubber, glass, dry wood, silk, ebonite): Electrons are tightly bound to their atomic nuclei, leaving virtually no free electrons to flow.\nTrap check: Positive metal ions remain FIXED in the crystal lattice—they vibrate in place and never flow through a solid wire.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q6",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "Which statement correctly defines electric current, its SI unit, and the relation between conventional current direction and electron flow in a metallic wire?",
+      "marks": 1,
+      "options": [
+        "Opposition to electron motion (I = V/R); SI unit ohm; conventional current flows from negative to positive terminal.",
+        "Total work done per unit charge (I = W/Q); SI unit volt; conventional current flows in the same direction as electrons.",
+        "Number of protons moving per second; SI unit coulomb; conventional current flows randomly without a fixed direction.",
+        "Rate of flow of charge (I = Q/t); SI unit ampere (1 A = 1 C s^-1); conventional current flows opposite to electrons."
+      ],
+      "answer": 3,
+      "explanation": "Electric current is the rate of flow of charge (I = Q/t) measured in amperes (1 A = 1 C/s), and by convention flows from positive to negative terminal—opposite to electron flow.",
+      "adminExplanation": "Covers Selina Ex. 9(A) Q10–Q12 & MCQ 2:\n- Definition: Electric current is the rate of flow of electric charge across any cross-section of a conductor: I = Q / t = ne / t (where e = 1.6 × 10^-19 C).\n- SI unit: Ampere (A). Current is 1 ampere if 1 coulomb of charge flows across a cross-section in 1 second (1 A = 1 C s^-1).\n- Direction: In an external circuit, electrons (negative charge) flow from the NEGATIVE terminal to the POSITIVE terminal of the cell, whereas conventional current is taken from POSITIVE to NEGATIVE—strictly OPPOSITE to electron flow.\n- Note: Current is a scalar quantity.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q7",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A total electric charge of 180 C flows uniformly through the cross-section of a copper conductor in 2 minutes. Calculate the magnitude of the electric current in the conductor.",
+      "marks": 1,
+      "options": [
+        "0.67 A",
+        "1.5 A",
+        "90 A",
+        "3.0 A"
+      ],
+      "answer": 1,
+      "explanation": "Converting time t = 2 min = 120 s, electric current I = Q / t = 180 / 120 = 1.5 A.",
+      "adminExplanation": "Given: Charge Q = 180 C; Time t = 2 minutes.\nStep 1 (Convert time to SI unit seconds):\nt = 2 × 60 = 120 s.\nStep 2 (Apply current formula):\nFormula: I = Q / t\nStep 3 (Substitute values):\nI = 180 C / 120 s = 3 / 2 = 1.5 A.\nFinal Answer: 1.5 A.\nCommon ICSE trap: Forgetting to convert minutes into seconds gives 180 / 2 = 90 A (planted as a distractor!). Always convert minutes/hours to seconds before using I = Q / t.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q8",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "An electric bulb draws a steady current of 0.4 A from a battery for 5 minutes. What total amount of electric charge passes through the filament of the bulb?",
+      "marks": 1,
+      "options": [
+        "750 C",
+        "120 C",
+        "2.0 C",
+        "20 C"
+      ],
+      "answer": 1,
+      "explanation": "Converting t = 5 min = 300 s, total charge Q = I × t = 0.4 × 300 = 120 C.",
+      "adminExplanation": "Given: Current I = 0.4 A; Time t = 5 minutes.\nStep 1 (Convert time to SI unit seconds):\nt = 5 × 60 = 300 s.\nStep 2 (Apply charge formula):\nFormula: I = Q / t  =>  Q = I × t\nStep 3 (Substitute values):\nQ = 0.4 A × 300 s = 120 C.\nFinal Answer: 120 C.\nCommon ICSE traps: (1) Multiplying 0.4 × 5 = 2.0 C without converting minutes to seconds; (2) Dividing 300 / 0.4 = 750 C instead of multiplying.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q9",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "Given that the magnitude of charge on one electron is e = 1.6 × 10^-19 C, how many electrons must pass through a cross-section of a conductor every second to constitute a current of 1 ampere?",
+      "marks": 1,
+      "options": [
+        "6.25 × 10^19 electrons",
+        "6.25 × 10^18 electrons",
+        "1.6 × 10^19 electrons",
+        "1.6 × 10^-19 electrons"
+      ],
+      "answer": 1,
+      "explanation": "Using Q = ne for 1 C (1 A × 1 s), n = Q / e = 1 / (1.6 × 10^-19) = 6.25 × 10^18 electrons per second.",
+      "adminExplanation": "One of the most frequently asked ICSE Class 9 Physics questions!\nGiven: Current I = 1 A; Time t = 1 s; Electronic charge e = 1.6 × 10^-19 C.\nStep 1 (Find charge flowing in 1 s):\nQ = I × t = 1 A × 1 s = 1 C.\nStep 2 (Apply quantisation formula Q = ne, or I = ne / t):\nFormula: n = (I × t) / e = Q / e\nStep 3 (Substitute and simplify carefully):\nn = 1 / (1.6 × 10^-19) = (10 / 16) × 10^19 = 0.625 × 10^19 = 6.25 × 10^18 electrons.\nFinal Answer: 6.25 × 10^18 electrons.\nCommon ICSE trap: Misplacing the power of 10 (writing 6.25 × 10^19 instead of 6.25 × 10^18 when shifting the decimal point in 0.625 × 10^19).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q10",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "If 5 × 10^19 electrons flow through a cross-section of a metallic wire in 4 seconds, calculate the electric current flowing in the wire. (Take e = 1.6 × 10^-19 C)",
+      "marks": 1,
+      "options": [
+        "2.0 A",
+        "32.0 A",
+        "8.0 A",
+        "0.5 A"
+      ],
+      "answer": 0,
+      "explanation": "Using I = ne / t = (5 × 10^19 × 1.6 × 10^-19) / 4 = 8.0 / 4 = 2.0 A.",
+      "adminExplanation": "Given: Number of electrons n = 5 × 10^19; Charge on each electron e = 1.6 × 10^-19 C; Time t = 4 s.\nStep 1 (Formula from Selina Ex. 9(A) Q12):\nI = Q / t = (n × e) / t\nStep 2 (Calculate total charge Q = n × e):\nQ = (5 × 10^19) × (1.6 × 10^-19) = 5 × 1.6 × 10^(19−19) = 8.0 C.\nStep 3 (Calculate current I):\nI = Q / t = 8.0 C / 4 s = 2.0 A.\nFinal Answer: 2.0 A.\nCommon ICSE trap: Reporting total charge Q = 8.0 C as the current without dividing by time t = 4 s (8.0 A distractor).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q11",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "In a standard electric circuit set up to verify Ohm's law (as in Selina Fig. 9.16), how are an AMMETER and a VOLTMETER respectively connected relative to a resistor D, and how do their internal resistances compare?",
+      "marks": 1,
+      "options": [
+        "Ammeter in parallel across D (very high resistance); Voltmeter in series (very low resistance).",
+        "Ammeter in series (very low resistance); Voltmeter in parallel across D (very high resistance).",
+        "Both ammeter and voltmeter are connected strictly in series with extremely high resistance.",
+        "Both ammeter and voltmeter are connected strictly in parallel across the cell with zero resistance."
+      ],
+      "answer": 1,
+      "explanation": "An ammeter has very low resistance and is connected in series to measure full circuit current; a voltmeter has very high resistance and is connected in parallel across the component to measure potential difference.",
+      "adminExplanation": "Directly covers Selina Fig. 9.16 (Ex. 9(A) Q14 & Q16):\n- Ammeter (Part A in Fig. 9.16): Measures magnitude of current; ALWAYS connected in SERIES so the entire circuit current passes through it. Its resistance must be VERY LOW so it does not reduce the current it is measuring.\n- Voltmeter (Part E in Fig. 9.16): Measures potential difference across resistor D; ALWAYS connected in PARALLEL across the two points. Its resistance must be VERY HIGH so it draws negligible current from the main branch.\nCommon ICSE trap: Swapping series/parallel or low/high resistance between ammeter and voltmeter.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q12",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "While completing a circuit containing a cell, bulb, key, and rheostat (Rh), a student inserts an ammeter in series between two terminals A and C (where A leads to the positive terminal of the cell). How must the ammeter's terminals be connected, and what is the exact role of the rheostat (Rh)?",
+      "marks": 1,
+      "options": [
+        "Ammeter (+) to terminal C and (−) to terminal A; rheostat breaks the circuit permanently like a fuse.",
+        "Ammeter (+) to terminal A and (−) to terminal C; rheostat varies current by changing circuit resistance.",
+        "Ammeter polarity does not matter for d.c.; rheostat measures the potential difference across the bulb.",
+        "Ammeter (−) to terminal A and (+) to terminal C; rheostat generates electrical energy like a battery."
+      ],
+      "answer": 1,
+      "explanation": "Current must enter a d.c. ammeter through its positive (+) terminal (connected toward the cell's positive pole) and exit via (−); a rheostat is a variable resistor used to control current.",
+      "adminExplanation": "Directly based on Selina Ex. 9(A) Q13 & Q17 (Fig. 9.17):\n1. Ammeter polarity: In a d.c. circuit, the positive (+) terminal of the ammeter MUST connect to the side leading to the POSITIVE terminal of the cell (terminal A here), and its negative (−) terminal to the side leading toward the negative terminal of the cell (terminal C). Reversing polarity deflects the needle backward and can damage the meter.\n2. Rheostat (Rh): A variable resistor used to smoothly control (increase or decrease) the magnitude of current in a circuit by varying its resistance.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q13",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "What condition is strictly required for an electric circuit to be a CLOSED circuit, and which instrument is specifically used to detect the presence of even a very weak electric current in a circuit?",
+      "marks": 1,
+      "options": [
+        "Continuous unbroken conducting path with key closed; Galvanometer.",
+        "Connection of a silk thread between cell terminals; Voltmeter.",
+        "At least one air gap or open switch in the wire; Rheostat.",
+        "Complete absence of any electric cell or battery; Ammeter."
+      ],
+      "answer": 0,
+      "explanation": "A closed circuit requires a complete, unbroken path of conductors with the switch/key closed so current flows continuously; a galvanometer detects very weak currents and their direction.",
+      "adminExplanation": "Covers Selina Ex. 9(A) Q15, Q21–Q22:\n- Closed circuit: Every part of the path from the positive terminal to the negative terminal of the cell consists of conducting materials with NO break (key/switch is closed), allowing steady current to flow.\n- Open circuit: Path is incomplete/broken (key open, loose wire, or insulator inserted), so current is zero.\n- Galvanometer (symbol: circle with 'G'): Detects the PRESENCE (and direction) of very weak electric currents in a circuit, unlike an ammeter which measures current magnitude in amperes.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q14",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each electrical device in Column I with its exact primary function in an electric circuit in Column II:\nP. Electric cell — (i) Controls current by varying resistance in the circuit\nQ. Plug key — (ii) Measures potential difference across two points in parallel\nR. Rheostat — (iii) Provides a steady source of direct current\nS. Voltmeter — (iv) Completes (switches on) or breaks (switches off) the circuit",
+      "marks": 1,
+      "options": [
+        "P-(iii), Q-(iv), R-(i), S-(ii)",
+        "P-(ii), Q-(iv), R-(i), S-(iii)",
+        "P-(iv), Q-(iii), R-(i), S-(ii)",
+        "P-(iii), Q-(i), R-(iv), S-(ii)"
+      ],
+      "answer": 0,
+      "explanation": "A cell provides current (iii), a plug key switches current on/off (iv), a rheostat controls current by varying resistance (i), and a voltmeter measures p.d. in parallel (ii).",
+      "adminExplanation": "Direct match from Selina Ex. 9(A) Q13, Q15, Q16 & MCQ 1:\n- P (Electric cell) -> (iii) Maintains a potential difference to provide current in a circuit.\n- Q (Plug key / Switch) -> (iv) Puts on (closes) or puts off (opens) current in a circuit.\n- R (Rheostat) -> (i) Variable resistor that controls current magnitude.\n- S (Voltmeter) -> (ii) High-resistance meter connected in parallel to measure potential difference in volts.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q15",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "Two charged conductors A (charge Q = −10 C, potential V = 5 V) and B (charge Q = +5 C, potential V = 10 V) are joined together by a metal wire. State the exact directions of: (i) flow of electrons, and (ii) flow of conventional current.",
+      "marks": 1,
+      "options": [
+        "(i) Electrons flow from A to B; (ii) Conventional current flows from B to A.",
+        "(i) Electrons flow from A to B; (ii) Conventional current also flows from A to B.",
+        "(i) Electrons flow from B to A; (ii) Conventional current flows from A to B.",
+        "No flow occurs in either direction because conductor A has a larger magnitude of charge."
+      ],
+      "answer": 0,
+      "explanation": "Conventional current always flows from higher potential (B, 10 V) to lower potential (A, 5 V), while negatively charged electrons flow in the opposite direction—from lower potential (A) to higher potential (B).",
+      "adminExplanation": "Directly based on Selina Ex. 9(B) Q1 (Fig. 9.26) & Q2 — one of the best HOTS questions in Class 9!\nGiven: Conductor A has V_A = 5 V (lower potential); Conductor B has V_B = 10 V (higher potential).\nKey rule: Direction of charge flow depends ONLY on electric potential difference (just like water flows from higher level to lower level regardless of total water volume), NOT on the magnitude of charge.\n1. Conventional current (positive charge flow): Always from HIGHER potential to LOWER potential => from B (10 V) to A (5 V).\n2. Flow of electrons (negative charge): Always opposite to conventional current, i.e., from LOWER potential to HIGHER potential => from A (5 V) to B (10 V).\nFlow continues until both conductors attain the exact same common potential.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q16",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "What is the exact scientific meaning of the statement: 'The potential difference between two points A and B in a circuit is 1 volt'?",
+      "marks": 1,
+      "options": [
+        "1 J of work is done to transfer 1 C of positive charge between the points.",
+        "1 newton of electrostatic force is required to keep 1 coulomb of charge stationary at point A.",
+        "1 watt of heat energy is produced when 1 electron moves across a 1 metre metal wire.",
+        "1 ampere of current flows steadily between points A and B for exactly 1 minute."
+      ],
+      "answer": 0,
+      "explanation": "Potential difference V = W / Q, so 1 volt means 1 joule of work is done in moving 1 coulomb of charge between those two points (1 V = 1 J C^-1).",
+      "adminExplanation": "Covers Selina Ex. 9(B) Q3–Q6:\n- Definition: Potential difference (V) between two points is the amount of work done (W) in bringing a unit positive charge (Q) from one point to the other: V = W / Q.\n- SI unit: Volt (V), where 1 V = 1 joule / 1 coulomb = 1 J C^-1.\n- Therefore, 'p.d. = 1 volt' strictly means 1 J of work is done in transferring 1 C of positive charge from one conductor/point to the other.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q17",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "In transferring a charge of 2.5 C across a metallic wire, 15 J of electrical work is done. What is the potential difference across the ends of the wire?",
+      "marks": 1,
+      "options": [
+        "0.17 V",
+        "37.5 V",
+        "6.0 V",
+        "12.5 V"
+      ],
+      "answer": 2,
+      "explanation": "Using V = W / Q = 15 J / 2.5 C = 6.0 V.",
+      "adminExplanation": "Given: Charge transferred Q = 2.5 C; Work done W = 15 J.\nFormula: Potential difference V = W / Q\nStep-by-step substitution:\nV = 15 / 2.5 = 150 / 25 = 6.0 V.\nFinal Answer: 6.0 V.\nCommon ICSE traps: Multiplying W × Q (15 × 2.5 = 37.5 V) or inverting the formula as Q / W (2.5 / 15 = 0.17 V).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q18",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A steady current of 0.5 A flows through a resistor for 10 s when a potential difference of 12 V is maintained across its ends. Calculate the charge passed and the total work done.",
+      "marks": 1,
+      "options": [
+        "Charge = 20.0 C; Work done = 240 J",
+        "Charge = 0.05 C; Work done = 0.6 J",
+        "Charge = 5.0 C; Work done = 2.4 J",
+        "Charge = 5.0 C; Work done = 60 J"
+      ],
+      "answer": 3,
+      "explanation": "Charge Q = I × t = 0.5 × 10 = 5.0 C; Work done W = V × Q = 12 × 5.0 = 60 J.",
+      "adminExplanation": "Two-step ICSE numerical combining Ex. 9(A) and Ex. 9(B):\nGiven: Current I = 0.5 A; Time t = 10 s; Potential difference V = 12 V.\nStep 1 (Calculate charge Q):\nFormula: Q = I × t\nSubstitution: Q = 0.5 A × 10 s = 5.0 C.\nStep 2 (Calculate work done W):\nFormula: V = W / Q  =>  W = V × Q\nSubstitution: W = 12 V × 5.0 C = 60 J.\n(Shortcut check: W = V × I × t = 12 × 0.5 × 10 = 60 J.)\nFinal Answer: Charge = 5.0 C; Work done = 60 J.\nCommon ICSE trap: Dividing V by Q (12 / 5 = 2.4 J) instead of multiplying V × Q.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q19",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): When two charged metal spheres are connected by a copper wire, conventional current always flows from the sphere carrying the larger amount of charge to the one carrying the smaller amount of charge.\nReason (R): The direction of flow of conventional current between two conductors is determined solely by their electric potentials, flowing from higher potential to lower potential.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 3,
+      "explanation": "Assertion A is false because total charge quantity does not determine flow direction (a small sphere with less charge can be at a higher potential); Reason R is true.",
+      "adminExplanation": "Classic conceptual trap (Selina Ex. 9(B) Q1–Q2):\n- Assertion A is FALSE: Just as water flows from a narrow tall tube (less water, higher level) into a wide shallow tank (more water, lower level), current can flow from a small conductor holding less charge (at higher potential) to a large conductor holding more charge (at lower potential).\n- Reason R is TRUE: Electric potential alone dictates flow direction—conventional current always moves from higher potential to lower potential.\nTherefore, A is false and R is true -> Answer (3).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q20",
+      "type": "mcq",
+      "subtype": "Competency-Based",
+      "question": "What is the microscopic cause of electrical resistance in a metal wire connected to a cell, and what does it mean to say that the resistance of a wire is 1 ohm?",
+      "marks": 1,
+      "options": [
+        "Friction between the plastic insulation and air; 1 ohm means 1 J work moves 1 electron across the wire.",
+        "Lack of free electrons inside copper atoms; 1 ohm means zero current flows when 1 V is applied.",
+        "Collisions of drifting free electrons with fixed positive metal ions; 1 ohm means 1 A current flows under 1 V p.d.",
+        "Collisions between moving positive nuclei inside the wire; 1 ohm means 1 C charge flows in 1 minute."
+      ],
+      "answer": 2,
+      "explanation": "As free electrons drift through a metal wire, they repeatedly collide with fixed positive ions (causing resistance); 1 ohm is the resistance allowing 1 A current when 1 V p.d. is applied.",
+      "adminExplanation": "Covers Selina Ex. 9(B) Q7–Q9 & Q12:\n1. Cause of resistance: When a cell is connected across a metal wire, free electrons accelerate toward the positive end and collide repeatedly with the fixed positive ions (atoms) of the metal. This obstruction to the smooth flow of electrons is called electrical resistance (R).\n2. Definition of 1 ohm (Ω): From R = V / I, the resistance of a conductor is 1 ohm if a current of 1 ampere flows through it when a potential difference of 1 volt is applied across its ends (1 Ω = 1 V A^-1).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q21",
+      "type": "mcq",
+      "subtype": "Informative MCQ",
+      "question": "According to Ohm's Law, under what essential physical condition is the current (I) flowing through a metallic conductor directly proportional to the potential difference (V) across its ends, and what does the V–I graph look like?",
+      "marks": 1,
+      "options": [
+        "Only when temperature rises rapidly; a downward curving parabola.",
+        "At constant resistance while temperature fluctuates widely; a horizontal line parallel to the current axis.",
+        "At constant temperature and physical state; a straight line passing through the origin.",
+        "Only inside vacuum tubes with no metal wire; a vertical line never touching the origin."
+      ],
+      "answer": 2,
+      "explanation": "Ohm's Law holds only when temperature and other physical conditions of the metallic conductor remain constant, yielding a linear V–I graph passing through the origin (V = IR).",
+      "adminExplanation": "Covers Selina Ex. 9(B) Q10–Q11:\n- Ohm's Law: The current flowing in a conductor is directly proportional to the potential difference applied across its ends, PROVIDED the physical conditions and TEMPERATURE of the conductor remain constant (I ∝ V => V / I = R = constant).\n- V–I Graph: Plotting V on the y-axis and I on the x-axis produces a straight line passing through the origin (0, 0), whose constant slope (ΔV / ΔI) equals the resistance R.\nCommon ICSE trap: Forgetting to mention 'at constant temperature' when stating Ohm's law!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q22",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "At a constant temperature, the V–I graphs (with Potential Difference V on the y-axis and Current I on the x-axis) are plotted for two metallic wires X and Y. Both lines are straight through the origin, but line X is STEEPER (closer to the V-axis) than line Y. Which conclusion is correct?",
+      "marks": 1,
+      "options": [
+        "Both wires X and Y have identical resistance because both graphs pass through the origin.",
+        "Wire Y has greater resistance than wire X because slope (V/I) equals 1/resistance.",
+        "Wire X obeys Ohm's law whereas wire Y is an insulator that conducts zero current.",
+        "Wire X has greater resistance than wire Y because slope (V/I) equals resistance."
+      ],
+      "answer": 3,
+      "explanation": "With V on the y-axis and I on the x-axis, the slope of the line is ΔV / ΔI = R; therefore, the steeper line (Wire X) has the higher resistance.",
+      "adminExplanation": "High-yield ICSE Class 9 & 10 graphical analysis:\n- When V is plotted on the vertical y-axis and I on the horizontal x-axis:\n  Slope = Δy / Δx = ΔV / ΔI = R (Resistance).\n- A steeper slope (larger angle with the I-axis) means a larger V/I ratio => HIGHER resistance. Thus R_X > R_Y.\n- Teacher's exam warning: Always check the axis labels first! If a tricky question puts I on the y-axis and V on the x-axis, then slope = ΔI / ΔV = 1 / R (conductance), so the steeper line would have LOWER resistance!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q23",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A cell of potential difference 12 V is connected to a bulb whose glowing filament has a resistance of 24 Ω. What current is drawn from the cell, and what would the current become if the resistance were doubled at the same 12 V?",
+      "marks": 1,
+      "options": [
+        "0.5 A initially; 1.0 A (doubled) when resistance is doubled.",
+        "2.0 A initially; 4.0 A (doubled) when resistance is doubled.",
+        "0.5 A initially; 0.25 A (halved) when resistance is doubled.",
+        "288 A initially; 144 A when resistance is doubled."
+      ],
+      "answer": 2,
+      "explanation": "Initially I = V / R = 12 / 24 = 0.5 A. Since I = V / R (inversely proportional to R at constant V), doubling R to 48 Ω halves the current to 0.25 A.",
+      "adminExplanation": "Combines Selina Ex. 9(B) Q13, MCQ 3, and Numerical 2:\nGiven: Potential difference V = 12 V; Initial resistance R1 = 24 Ω.\nStep 1 (Calculate initial current I1):\nFormula: V = I × R  =>  I1 = V / R1\nSubstitution: I1 = 12 / 24 = 0.5 A.\nStep 2 (Resistance doubled keeping V = 12 V constant):\nNew resistance R2 = 2 × 24 = 48 Ω.\nNew current I2 = V / R2 = 12 / 48 = 0.25 A (exactly half of 0.5 A).\nFinal Answer: 0.5 A initially; 0.25 A (halved) when resistance is doubled.\nCommon ICSE trap: Inverting V/R as R/V = 24/12 = 2.0 A.",
+      "diagram_required": false
+    },
+    {
+      "id": "Q24",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "Solve both parts using Ohm's Law:\n(i) A glowing bulb draws a current of 1.5 A at 6.0 V. Find the resistance of its filament.\n(ii) A current of 0.2 A flows in a wire of resistance 15 Ω. Find the potential difference across its ends.",
+      "marks": 1,
+      "options": [
+        "(i) 4.0 Ω; (ii) 30.0 V",
+        "(i) 9.0 Ω; (ii) 75.0 V",
+        "(i) 0.25 Ω; (ii) 3.0 V",
+        "(i) 4.0 Ω; (ii) 3.0 V"
+      ],
+      "answer": 3,
+      "explanation": "(i) R = V / I = 6.0 / 1.5 = 4.0 Ω; (ii) V = I × R = 0.2 × 15 = 3.0 V.",
+      "adminExplanation": "Directly covers Selina Ex. 9(B) Numericals 3 & 4:\nPart (i): Given I = 1.5 A, V = 6.0 V.\nFormula: R = V / I\nSubstitution: R = 6.0 / 1.5 = 60 / 15 = 4.0 Ω.\nPart (ii): Given I = 0.2 A, R = 15 Ω.\nFormula: V = I × R\nSubstitution: V = 0.2 × 15 = 3.0 V.\nFinal Answer: (i) 4.0 Ω; (ii) 3.0 V.\nCommon ICSE traps: Multiplying 6.0 × 1.5 = 9.0 Ω in part (i), or misplacing the decimal in 0.2 × 15 = 30.0 V in part (ii).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q25",
+      "type": "mcq",
+      "subtype": "Analytical",
+      "question": "On which set of four physical factors does the electrical resistance of a metallic wire depend, and how does resistance vary with length (l) and area of cross-section (A)?",
+      "marks": 1,
+      "options": [
+        "Material, length, thickness (area), and temperature; R increases with length (R ∝ l) and decreases with area (R ∝ 1/A).",
+        "Voltage of cell, current drawn, length, and volume; R increases whenever the battery voltage is increased.",
+        "Shape of switch, length, thickness, and atmospheric pressure; R is independent of the metal used.",
+        "Material, length, colour of insulation, and mass; R decreases with length and increases with area."
+      ],
+      "answer": 0,
+      "explanation": "Resistance depends on the wire's material, length (R ∝ l), cross-sectional area (R ∝ 1/A), and temperature—longer and thinner wires have greater resistance.",
+      "adminExplanation": "Covers Selina Ex. 9(B) Q14:\nFour factors governing resistance of a conductor:\n1. Material (nature of conductor): Good conductors (Ag, Cu, Al) have low resistance; alloys (nichrome, manganin) have high resistance.\n2. Length (l): Directly proportional (R ∝ l) — longer wire means more collisions.\n3. Thickness / Cross-sectional area (A = πr^2): Inversely proportional (R ∝ 1/A ∝ 1/r^2) — thicker wire provides wider passage, lowering resistance.\n4. Temperature (T): Resistance of metallic conductors increases with rise in temperature.\nImportant conceptual check: Resistance of an ohmic wire does NOT depend on V or I!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q26",
+      "type": "mcq",
+      "subtype": "HOTS",
+      "question": "A uniform copper wire has a resistance of 8 Ω. What will be the resistance of another copper wire at the same temperature if: (i) its length is doubled (keeping radius same), and (ii) its radius is doubled (keeping length same)?",
+      "marks": 1,
+      "options": [
+        "(i) 16 Ω (becomes twice); (ii) 4 Ω (becomes half).",
+        "(i) 16 Ω (becomes twice); (ii) 2 Ω (becomes one-fourth).",
+        "(i) 4 Ω (becomes half); (ii) 32 Ω (becomes four times).",
+        "(i) 32 Ω (becomes four times); (ii) 2 Ω (becomes one-fourth)."
+      ],
+      "answer": 1,
+      "explanation": "Since R ∝ l / r^2, doubling length doubles resistance (8 × 2 = 16 Ω), while doubling radius quadruples area (π(2r)^2 = 4πr^2) and cuts resistance to one-fourth (8 / 4 = 2 Ω).",
+      "adminExplanation": "Directly adapted from Selina Ex. 9(B) Q15 — one of the most repeated ICSE board traps!\nGiven: Original resistance R = 8 Ω (same material & temperature, so R ∝ l / A = l / (πr^2)).\nPart (i) — Length doubled (l' = 2l, radius r unchanged):\nR1 / R = l' / l = 2  =>  R1 = 2 × 8 = 16 Ω (resistance becomes twice).\nPart (ii) — Radius doubled (r' = 2r, length l unchanged):\nNew area A' = π(2r)^2 = 4πr^2 = 4A.\nSince R ∝ 1 / A: R2 = R / 4 = 8 / 4 = 2 Ω (resistance becomes one-fourth).\nFinal Answer: (i) 16 Ω; (ii) 2 Ω.\nCommon ICSE trap: Thinking doubling radius merely halves resistance (4 Ω distractor)—forgetting area depends on radius SQUARED!",
+      "diagram_required": false
+    },
+    {
+      "id": "Q27",
+      "type": "mcq",
+      "subtype": "Numerical MCQ",
+      "question": "A uniform nichrome wire of length l and radius r has a resistance of 4 Ω. What is the resistance of a second nichrome wire of length 2l and radius r/2 at the same temperature?",
+      "marks": 1,
+      "options": [
+        "16 Ω",
+        "32 Ω",
+        "8 Ω",
+        "1 Ω"
+      ],
+      "answer": 1,
+      "explanation": "Since R ∝ l / r^2, doubling length multiplies R by 2 and halving radius divides area by 4 (multiplying R by 4), so R' = 4 × 2 × 4 = 32 Ω.",
+      "adminExplanation": "Given: Initial wire has length l, radius r, resistance R = 4 Ω. Second wire (same material & temperature) has length l' = 2l and radius r' = r / 2.\nFormula: R ∝ l / (πr^2), so R' / R = (l' / l) × (r / r')^2.\nStep-by-step substitution:\n- Length factor: l' / l = 2l / l = 2\n- Radius factor: (r / r')^2 = (r / (r/2))^2 = 2^2 = 4\n- Combined resistance: R' = R × 2 × 4 = 4 Ω × 8 = 32 Ω.\nFinal Answer: 32 Ω.\nCommon ICSE trap: Forgetting to square the radius ratio gives 4 × 2 × 2 = 16 Ω (planted distractor).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q28",
+      "type": "mcq",
+      "subtype": "Case-Study Based",
+      "question": "Case Study (Incandescent Bulb): When an electric torch bulb is switched on, its thin tungsten filament rapidly heats up from room temperature to white-hot glow (~2500°C). How does the resistance of the glowing filament change compared to when it is cold, and what causes this change?",
+      "marks": 1,
+      "options": [
+        "Resistance drops to zero once glowing starts because light rays carry electric current across the glass.",
+        "Resistance decreases because heating melts away positive ions so electrons move without any obstruction.",
+        "Resistance increases as hotter ions vibrate vigorously, causing more electron collisions.",
+        "Resistance stays completely constant because tungsten strictly obeys Ohm's law at every temperature."
+      ],
+      "answer": 2,
+      "explanation": "When a metallic bulb filament glows, its temperature rises sharply, making metal ions vibrate with greater amplitude so free electrons suffer more frequent collisions—increasing its resistance.",
+      "adminExplanation": "Directly covers Selina Ex. 9(B) Q16:\nWhen a metallic conductor (like a tungsten bulb filament) heats up, its fixed positive atoms/ions vibrate more violently about their mean positions. Consequently, drifting free electrons undergo more frequent collisions with these vibrating ions, increasing the obstruction to current flow. Therefore, the resistance of a glowing bulb filament INCREASES significantly compared to its cold resistance (which is why a glowing bulb filament does not obey Ohm's law over wide temperature changes).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q29",
+      "type": "mcq",
+      "subtype": "Match the Column",
+      "question": "Match each SI unit in Column I with the exact physical quantity it measures in Column II:\nP. Volt — (i) Electric current\nQ. Coulomb — (ii) Electrical resistance\nR. Ohm — (iii) Electric potential difference\nS. Ampere — (iv) Electric charge",
+      "marks": 1,
+      "options": [
+        "P-(i), Q-(iv), R-(ii), S-(iii)",
+        "P-(iii), Q-(ii), R-(iv), S-(i)",
+        "P-(iv), Q-(iii), R-(ii), S-(i)",
+        "P-(iii), Q-(iv), R-(ii), S-(i)"
+      ],
+      "answer": 3,
+      "explanation": "Volt measures potential difference (iii), Coulomb measures electric charge (iv), Ohm measures resistance (ii), and Ampere measures electric current (i).",
+      "adminExplanation": "Direct match from Selina Ex. 9(B) Q17:\n- P (Volt, V) -> (iii) Potential difference (V = W/Q = J/C).\n- Q (Coulomb, C) -> (iv) Electric charge (Q = It).\n- R (Ohm, Ω) -> (ii) Electrical resistance (R = V/I).\n- S (Ampere, A) -> (i) Electric current (I = Q/t).",
+      "diagram_required": false
+    },
+    {
+      "id": "Q30",
+      "type": "mcq",
+      "subtype": "Assertion-Reason",
+      "question": "Assertion (A): Thick copper wires are preferred over thin nichrome wires for connecting components in laboratory circuits and household wiring.\nReason (R): Copper has very low resistance (abundant free electrons) and greater thickness lowers resistance further, preventing unnecessary heating and energy loss.",
+      "marks": 1,
+      "options": [
+        "Both A and R are true, and R is the correct explanation of A.",
+        "Both A and R are true, but R is not the correct explanation of A.",
+        "A is true, but R is false.",
+        "A is false, but R is true."
+      ],
+      "answer": 0,
+      "explanation": "Connecting wires must offer negligible resistance so electrical energy is not wasted as heat; using thick copper achieves minimal resistance via both low-resistance material and larger cross-sectional area.",
+      "adminExplanation": "Connects resistance factors (Selina Ex. 9(B) Q14) directly to practical electrical design:\n- Assertion A is TRUE: Connecting leads use thick copper wires (whereas heating coils use thin nichrome wire specifically to get HIGH resistance).\n- Reason R is TRUE and directly explains A: Copper offers very low intrinsic resistance, and making the wire thick increases cross-sectional area A (R ∝ 1/A), keeping total lead resistance negligible and minimizing energy wastage as heat.",
+      "diagram_required": false
+    }
+  ]
+}
